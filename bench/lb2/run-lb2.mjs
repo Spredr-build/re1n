@@ -7,7 +7,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { bm25, compile, createRein } from '../engine-js/src/index.mjs';
+import { bm25, chunk as chunk2, compile, createRein } from '../engine-js/src/index.mjs';
+import { tokensOf } from '../engine-js/src/text.mjs';
 import { chunk } from './chunk-v1.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
@@ -22,6 +23,7 @@ const out = `${HERE}${arg('out', pilot ? 'runs-pilot' : fresh ? 'runs-fresh' : '
 const PER_DOMAIN = 15;
 const PER_DOMAIN_FRESH = 8;
 const PIECES = 8;
+const REIN_BUDGET = 2000;
 const PART = 10_000;
 const TURNS = 8;
 const MODEL = 'claude-haiku-5-5';
@@ -96,6 +98,20 @@ async function setup(cond, item) {
     const found = bm25(pieces, (piece) => piece.text)(queryOf(item), PIECES).map(({ item: piece }) => `[${piece.path}]\n${piece.text}`);
     return { system: undefined, first: promptOf(item, found.join('\n\n')), tools: [], run: () => null };
   }
+  // PREREGISTRO-lb2-rag2.md: RAG on Rein 0.2's chunker, so the chunker stops being a difference between the two.
+  // rag2: the same rule as rag (8 pieces); rag2b: the same budget as Rein (2,000 estimated tokens), best first
+  if (cond === 'rag2' || cond === 'rag2b') {
+    const ranked = bm25(chunk2(partsOf(item)), (piece) => piece.text)(queryOf(item), Infinity).map(({ item: piece }) => piece);
+    const chosen = [];
+    let used = 0;
+    for (const piece of ranked) {
+      if (cond === 'rag2' && chosen.length >= PIECES) break;
+      if (cond === 'rag2b' && used + tokensOf(piece.text) > REIN_BUDGET) continue;
+      chosen.push(piece);
+      used += tokensOf(piece.text);
+    }
+    return { system: undefined, first: promptOf(item, chosen.map((piece) => `[${piece.path}]\n${piece.text}`).join('\n\n')), tools: [], run: () => null };
+  }
   if (cond === 'rein') throw new Error('rein is Rein 0.1, measured at commit a48468f; this engine is 0.2 (rein2)');
   const bill = { dollars: 0 };
   const store = await compile({ docs: partsOf(item), rules: [], ask: (system, content, options) => cachedAsk(system, content, options, bill), lang: 'en' });
@@ -140,7 +156,7 @@ async function pool(jobs, width) {
 mkdirSync(out, { recursive: true });
 const file = `${out}/runs.jsonl`;
 const done = new Set(existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((row) => !row.error).map((row) => `${row.cond} ${row.id}`) : []);
-for (const cond of ['rein', 'rein2', 'rag', 'todo'].filter((one) => conds.includes(one))) {
+for (const cond of ['rein', 'rein2', 'rag', 'rag2', 'rag2b', 'todo'].filter((one) => conds.includes(one))) {
   const jobs = questions.filter((item) => !done.has(`${cond} ${item._id}`)).map((item) => async () => {
     if (spent >= budget) { console.log(`· budget reached ($${spent.toFixed(2)}): ${cond} ${item._id} not run`); return; }
     try {
