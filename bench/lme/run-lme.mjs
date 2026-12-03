@@ -7,7 +7,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { bm25, chunk, compile, createRein } from '../../engine/src/index.mjs';
+import { bm25, chunk, compile, createRein } from '../engine-js/src/index.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
 const arg = (name, fallback) => process.argv.find((one) => one.startsWith(`--${name}=`))?.split('=')[1] ?? fallback;

@@ -7,7 +7,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { bm25, compile, createRein } from '../../engine/src/index.mjs';
+import { bm25, compile, createRein } from '../engine-js/src/index.mjs';
 import { chunk } from './chunk-v1.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;

@@ -1,7 +1,8 @@
-# @spredr/rein (engine)
+# Rein's JavaScript engine (the measured reference)
 
-The engine of [Rein](../README.md): compile what an agent knows once, read it in pieces in every task. No runtime
-dependencies; the model that compiles is a function you pass in.
+Every number in [Rein's README](../../README.md) was measured with this engine, and it stays here frozen so they can be
+run again. The engine in use is the Rust one in [`crates/`](../../crates); `node parity.mjs` writes down what this one
+produces (`crates/rein/tests/parity.json`), and the Rust tests hold the Rust engine to it word for word.
 
 ## API
 
@@ -27,5 +28,5 @@ rein mcp [--store .rein]
 
 ## Tests
 
-`npm test`: 9 tests with a fake `ask`, no API spend. One starts the MCP server as a separate process and talks to it
+`npm test`: 13 tests with a fake `ask`, no API spend. One starts the MCP server as a separate process and talks to it
 over stdio.

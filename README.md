@@ -73,6 +73,7 @@ Rein against RAG, the same question, size and round, in pairs: Haiku **51 wins, 
 - [What it does not show](#what-it-does-not-show)
 - [Using it](#using-it)
 - [Repository](#repository)
+- [License](#license)
 - [What comes next](#what-comes-next)
 
 ## How it works
@@ -199,7 +200,7 @@ And what it is worth:
 
 - **Rein 0.1 lost outside a business's files; 0.2 is measured on few unseen questions.** 45 unseen LongBench v2 questions are enough to say it does not lose to RAG, not that it wins. The whole context was not run on them. On the 90 where it is level with the whole context, the fixes were written after seeing 0.1's results on those same questions, by kind of context.
 - **Several documents at once is still weak.** Rein 0.2 loses to RAG there in both sets (2–4 and 1–3).
-- **Rein 0.2 reads more than horse-6 on the store.** Its budget is 2,000 tokens counted as 4 characters each; Spanish with tables and numbers packs fewer, so it read about 3,000. For the lean form: `{ pieces: 5, budget: Infinity, whole: 0, trimTables: true }`.
+- **Rein 0.2 reads more than horse-6 on the store.** Its budget is 2,000 tokens counted as 4 characters each; Spanish with tables and numbers packs fewer, so it read about 3,000. For the lean form: `Options::horse_6()` (five pieces, no budget, never whole, tables trimmed).
 - **Rein 0.1 on LongBench v2 (thesis 8).** On LongBench v2, across six kinds of real context, Rein scored 47.8 % against 61.1 % for the whole context and 56.7 % for RAG (thesis 8). Its engine assumed the shape of the one kind of data it was tuned on, a store written in markdown: text in any other shape was partly never shown, a long file could not be read, and words outside the Latin alphabet were dropped.
 - **Long conversational memory is a weak spot, measured on 0.1, not yet on 0.2.** On LongMemEval, the public memory benchmark, Rein scored 72.5 % against 85.8 % for the whole history (thesis 7). Questions that gather many sessions need to see them all, and 8 pieces are not enough. Rein is built and measured for what a business knows, not for walking a long chat history.
 
@@ -207,54 +208,85 @@ And what it is worth:
 - **Not compared with market products or public benchmarks yet.** The rivals are techniques built inside the bench (stuffing, RAG, RAG with search), not products such as Mem0, Zep, Letta or a hosted RAG, and not public benchmarks such as LongMemEval or LoCoMo. Published studies point the same way (`bench/ESTADO-DEL-ARTE.md`), but their numbers are not comparable with these.
 - **One author.** The same person wrote the store, the questions, the checks and Rein. Preregistration and unseen questions reduce this bias; they do not remove it.
 - **No embeddings rival.** RAG here searches by words (BM25), not by meaning. A RAG with embeddings would find some answers ours missed.
-- **The table trim and listing questions.** Off by default since 0.2. With Haiku, the trim lost 3 times on «what kinds of paint do you sell?» (0–3 against horse-4 on unseen questions, p = 0.25, not significant). Questions that ask to list want the whole table: if your agent asks many, try `trimTables: false`.
+- **The table trim and listing questions.** Off by default since 0.2. With Haiku, the trim lost 3 times on «what kinds of paint do you sell?» (0–3 against horse-4 on unseen questions, p = 0.25, not significant). Questions that ask to list want the whole table: if your agent asks many, keep `trim_tables` off.
 - **Not measured:** the MCP path, multi-turn conversations, real agents and real files. In the MCP path rules are recalled by their text, since a client does not see Rein's prefix.
 
 ## Using it
 
+Rein is written in Rust: a library with no I/O and no keys (`rein`), the compiler on Anthropic's API
+(`rein-anthropic`), an MCP server (`rein-mcp`) and a command line (`rein`).
+
 ### As a library
 
-```js
-import { compile, createRein, anthropicSystem } from '@spredr/rein';
-import { anthropicAsk } from '@spredr/rein/anthropic';
-
-const { ask, bill } = await anthropicAsk();                 // the model that compiles: Claude Haiku 5.5 by default
-const store = await compile({ docs, rules, ask });          // docs: [{ path, text }], rules: [{ id, text, always? }]
-const rein = createRein(store, { purpose: 'You are the agent of …' });
-
-const { prefix, first, tools, run, withRules } = rein.context({ request, subject: 'Ana Ruiz', memory });
-// system: anthropicSystem(prefix) · messages: [{ role: 'user', content: first }] · tools: [...tools, ...yours]
-// when the model calls `knowledge`: run('knowledge', input)
-// results of your own tools: withRules(text), so the rules that touch that data reach the model
+```toml
+[dependencies]
+rein = { git = "https://github.com/Spredr-build/spredr-rein" }
+rein-anthropic = { git = "https://github.com/Spredr-build/spredr-rein" }
 ```
 
-`compile` takes any `ask(system, content, { schema })`; Rein depends on no provider.
+```rust
+use rein::{Compile, File, Options, Rein, Request, RuleSource};
+use rein_anthropic::{AnthropicAsk, cached_system};
 
-Options of `createRein`: `budget` (tokens read before thinking and per tool answer, 2,000), `whole` (read everything
-when it costs this or less; the budget by default), `pieces` (a cap on pieces, none by default), `trimTables` (off), and
-the v6 choices `listPaths`, `oneTool` and `rulesByNumber`. The horse-6 form measured on the store is
-`{ pieces: 5, budget: Infinity, whole: 0, trimTables: true }`.
+let mut ask = AnthropicAsk::from_env().expect("ANTHROPIC_API_KEY");  // the model that compiles: Claude Haiku 5.5
+let store = Compile::new(&docs).rules(&rules).run(&mut ask)?;       // docs: [File], rules: [RuleSource]
+let rein = Rein::new(store, Options::default().purpose("You are the agent of …"));
 
-### Over MCP, without code
+let mut context = rein.context(Request::new(request).subject("Ana Ruiz", &memory));
+// system: cached_system(context.prefix()) · messages: [{ role: "user", content: context.first }]
+// tools: context.tools() and yours · when the model calls `knowledge`: context.run("knowledge", &input)
+// results of your own tools: context.with_rules(&text), so the rules that touch that data reach the model
+```
+
+`Compile` takes anything that implements `Ask`; Rein depends on no provider. Compiling again with
+`.previous(Some(&store))` asks only about the files and rules that changed.
+
+`Options`: `budget` (tokens read before thinking and per tool answer, 2,000), `whole` (read everything when it costs
+this or less; the budget by default), `pieces` (a cap on pieces, none by default), `trim_tables` (off), and the v6
+choices `list_paths`, `one_tool` and `rules_by_number`. `Options::horse_6()` is the form measured on the store.
+
+### From the command line, and over MCP
 
 ```sh
+cargo install --path crates/rein-cli
 rein compile ./files --rules rules.md    # one rule per line; «!» first marks a rule that always applies (a signature)
 rein context "how much is shipping to Quito?"
 rein mcp                                 # for Claude Code, spredr's agents, or any MCP client
 ```
 
-Tools: `rein_context` (call it first), `search_knowledge`, `read_knowledge`, `rein_remember` and `rein_memory`.
+The store and the memory are two JSON files in `.rein` (or `--store <folder>`), the same format the measured engine
+wrote. Compiling needs `ANTHROPIC_API_KEY` only when something changed. Over MCP the tools are `rein_context` (call it
+first), `search_knowledge`, `read_knowledge`, `rein_remember` and `rein_memory`; `rein mcp` consolidates memory with
+the model when there is a key, and reads the notes with their days when there is not.
+
+### The same engine that was measured
+
+Every number above was measured with Rein's first engine, in JavaScript, kept in `bench/engine-js`. The Rust engine
+gives its contexts byte for byte: `bench/engine-js/parity.mjs` writes down what the measured engine produces (words,
+pieces, search scores to the last bit, compiled stores, and 48 contexts with every tool answer) and the Rust tests
+hold the Rust engine to it. On the full set, the 135 LongBench v2 contexts and the 55 store tasks at three sizes,
+654 contexts in all, they were the same too. It took two things: lengths counted in UTF-16 units, as JavaScript
+counts them, and V8's logarithm instead of the system's, which differs in the last bit often enough to swap two
+pieces with the same score.
 
 ## Repository
 
 ```
-engine/   @spredr/rein: compile, context, memory, the MCP server and the CLI. No runtime dependencies.
-          npm test runs 13 tests that spend nothing, one with the MCP server as a real process.
-bench/    the experiments: the generated world, the conditions, the runners, the analyses, the preregistrations
-          (PREREGISTRO-v2 … v6, -lme, -lb2, -lb2-rein2), the results (RESULTS.md), the state of the art (ESTADO-DEL-ARTE.md), and every answer.
-bench/v1/ the first version, frozen with the code that graded it.
-docs/     the charts in this README (drawn from bench/runs by bench/src/charts.mjs) and spredr's mark.
+crates/rein/            the engine: compile, chunk, search, context, memory. No I/O, no keys, no unsafe code.
+crates/rein-anthropic/  an `Ask` on Anthropic's Messages API, with a running bill.
+crates/rein-mcp/        the MCP server: JSON-RPC 2.0 over stdio, one message per line.
+crates/rein-cli/        the `rein` command.
+bench/                  the experiments: the generated world, the conditions, the runners, the analyses, the
+                        preregistrations (PREREGISTRO-v2 … v6, -lme, -lb2, -lb2-rein2), the results (RESULTS.md), the
+                        state of the art (ESTADO-DEL-ARTE.md), and every answer.
+bench/engine-js/        the JavaScript engine the numbers were measured with, frozen, and parity.mjs.
+bench/v1/               the first version, frozen with the code that graded it.
+docs/                   the charts in this README (drawn from bench/runs by bench/src/charts.mjs) and spredr's mark.
 ```
+
+`cargo test` runs 20 tests that spend nothing: the parity with the measured engine, Rein's behaviour, the MCP server
+message by message, and `rein mcp` as a real process. `REIN_PARITY=<file> cargo test --release` checks a bigger
+parity set written by `node bench/engine-js/parity.mjs --big <file>`.
 
 The research documents in `bench/` are in Spanish, as they were written.
 
@@ -272,6 +304,16 @@ cd v1 && node src/analyze.mjs results/results-v2-haiku results/results-v2-opus -
 To run new experiments, set `ANTHROPIC_API_KEY` (or a `.env` in `bench/`) and run `src/run2.mjs`. It has a `--budget`
 in dollars and stops starting runs when the budget is spent.
 
+## License
+
+Rein is under the [Functional Source License](LICENSE) (FSL-1.1-ALv2), as spredr's engine is. You can read it, run
+it, change it, fork it and send improvements, inside your company too, for any purpose except offering it, or
+something built on it, as a product that competes with Rein or spredr. Two years after each release, that release
+becomes Apache 2.0, with no conditions of this kind.
+
+The names spredr and Rein and spredr's mark are not licensed with the code: you may say that you use them, but a fork
+needs a name of its own. See [TRADEMARKS.md](TRADEMARKS.md).
+
 ## What comes next
 
 1. Wire Rein into spredr's agents and measure it on real tasks replayed from their traces, with no real effects.
@@ -279,7 +321,7 @@ in dollars and stops starting runs when the budget is spent.
 3. A RAG with embeddings as a rival, and a public memory benchmark.
 4. Another domain and another language.
 
-Status: private, inside spredr. License to be decided.
+Status: private, inside spredr, until it is published under the license above.
 
 ---
 

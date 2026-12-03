@@ -1,0 +1,121 @@
+//! Rein's command line.
+//!
+//! ```text
+//! rein compile <folder> [--store .rein] [--rules rules.md] [--lang es] [--model claude-haiku-5-5]
+//! rein context "<request>" [--subject name] [--store .rein]
+//! rein mcp [--store .rein]
+//! ```
+
+mod args;
+mod files;
+
+use args::Args;
+use rein::{Ask, AskError, Compile, Lang, Options, Rein, Request, Store};
+use rein_anthropic::{AnthropicAsk, DEFAULT_MODEL};
+use rein_mcp::Server;
+use serde_json::Value;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+const USAGE: &str = "rein compile <folder> | rein context \"<request>\" | rein mcp   (--store .rein)";
+
+fn main() -> ExitCode {
+    let args = Args::parse(std::env::args().skip(1));
+    let dir = PathBuf::from(args.flag("store").unwrap_or(".rein"));
+    let done = match args.command.as_str() {
+        "compile" => compile(&args, &dir),
+        "context" => context(&args, &dir),
+        "mcp" => mcp(&dir),
+        _ => {
+            println!("{USAGE}");
+            Ok(())
+        }
+    };
+    match done {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(message) => {
+            eprintln!("{message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn compile(args: &Args, dir: &Path) -> Result<(), String> {
+    let root = args.words.first().ok_or("rein compile <folder>")?;
+    let docs = files::files_under(Path::new(root)).map_err(|error| format!("{root}: {error}"))?;
+    let rules = match args.flag("rules") {
+        Some(path) => files::rules_in(&std::fs::read_to_string(path).map_err(|error| format!("{path}: {error}"))?),
+        None => Vec::new(),
+    };
+    let mut model = AnthropicAsk::from_env().map(|ask| ask.model(args.flag("model").unwrap_or(DEFAULT_MODEL)));
+    let previous = files::load_store(dir).map_err(|error| error.to_string())?;
+    let compile = Compile::new(&docs)
+        .rules(&rules)
+        .lang(Lang::from_code(args.flag("lang").unwrap_or("es")))
+        .previous(previous.as_ref());
+    let store = match model.as_mut() {
+        Some(ask) => compile.run(ask),
+        None => compile.run(&mut NoModel),
+    }
+    .map_err(|error| error.to_string())?;
+    files::save_store(dir, &store).map_err(|error| error.to_string())?;
+    let bill = model.map(|ask| ask.bill).unwrap_or_default();
+    println!(
+        "{} files, {} rules → {}/store.json · {} calls to the model · ${:.4}",
+        docs.len(),
+        rules.len(),
+        dir.display(),
+        bill.calls,
+        bill.dollars
+    );
+    Ok(())
+}
+
+fn context(args: &Args, dir: &Path) -> Result<(), String> {
+    let rein = Rein::new(stored(dir)?, Options::default());
+    let memory = files::load_memory(dir).map_err(|error| error.to_string())?;
+    let request = args.words.join(" ");
+    let mut asked = Request::new(&request);
+    if let Some(subject) = args.flag("subject") {
+        asked = asked.subject(subject, &memory);
+    }
+    let built = rein.context(asked);
+    println!("--- prefix (cached) ---\n{}\n\n--- first message ---\n{}", built.prefix(), built.first);
+    Ok(())
+}
+
+fn mcp(dir: &Path) -> Result<(), String> {
+    let memory = files::load_memory(dir).map_err(|error| error.to_string())?;
+    let saved_in = dir.to_owned();
+    let mut server = Server::new(stored(dir)?, memory).on_memory_change(move |memory| {
+        if let Err(error) = files::save_memory(&saved_in, memory) {
+            eprintln!("rein: memory not saved: {error}");
+        }
+    });
+    if let Some(ask) = AnthropicAsk::from_env() {
+        server = server.ask(ask);
+    }
+    server.serve(std::io::stdin().lock(), std::io::stdout().lock()).map_err(|error| error.to_string())
+}
+
+/// Without a key, compiling still works when nothing changed; it fails only when there is something to ask.
+struct NoModel;
+
+impl Ask for NoModel {
+    fn ask(&mut self, _: &str, _: &str) -> Result<String, AskError> {
+        Err(AskError(
+            "something changed and compiling it asks a model: set ANTHROPIC_API_KEY (or ANTHROPIC_AUTH_TOKEN)."
+                .to_owned(),
+        ))
+    }
+
+    fn ask_json(&mut self, system: &str, content: &str, _: &Value) -> Result<Value, AskError> {
+        self.ask(system, content).map(Value::String)
+    }
+}
+
+fn stored(dir: &Path) -> Result<Store, String> {
+    files::load_store(dir)
+        .map_err(|error| error.to_string())?
+        .ok_or_else(|| format!("No store in {}: run rein compile first.", dir.display()))
+}

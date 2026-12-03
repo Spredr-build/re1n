@@ -1,0 +1,29 @@
+//! Rein: context for agents as an index, not a deposit.
+//!
+//! Compile what an agent knows once, when it is written ([`Compile`]); read it in pieces, when a task needs it
+//! ([`Rein::context`]). Rein holds no keys and does no I/O: the model that compiles comes in through [`Ask`].
+
+mod ask;
+mod chunk;
+pub mod clock;
+mod compile;
+mod context;
+mod lang;
+mod log;
+mod memory;
+mod search;
+mod store;
+mod tables;
+mod text;
+mod tools;
+
+pub use ask::{Ask, AskError};
+pub use chunk::{PIECE_MOST, Piece, chunk};
+pub use compile::Compile;
+pub use context::{Context, Found, Options, Rein, Request};
+pub use lang::{Lang, Texts};
+pub use memory::{Consolidated, Memory, Note, Subject};
+pub use search::{Bm25, Hit};
+pub use store::{Doc, File, Rule, RuleSource, STORE_VERSION, Source, Store, digest};
+pub use text::{plain, tokens, tokens_of, words};
+pub use tools::Tool;

@@ -6,8 +6,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { compileBill, compileIndex, compileQuestions, compileTopics, consolidate, linesByPath } from './compile.mjs';
 import { CONDITIONS2, PURPOSE_TEXT, TODAY, bm25, prepare } from './conditions2.mjs';
-import { compile as compilePkg, createRein, emptyMemory, remember, consolidate as consolidatePkg } from '../../engine/src/index.mjs';
-import { anthropicAsk } from '../../engine/src/anthropic.mjs';
+import { compile as compilePkg, createRein, emptyMemory, remember, consolidate as consolidatePkg } from '../engine-js/src/index.mjs';
+import { anthropicAsk } from '../engine-js/src/anthropic.mjs';
 import { makeMessyWorld } from './messy.mjs';
 import { grade, tasksFor } from './tasks.mjs';
 

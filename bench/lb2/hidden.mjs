@@ -5,7 +5,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chunk as chunkV1 } from './chunk-v1.mjs';
-import { chunk } from '../../engine/src/chunk.mjs';
+import { chunk } from '../engine-js/src/chunk.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
 const SHOWN = 900;
