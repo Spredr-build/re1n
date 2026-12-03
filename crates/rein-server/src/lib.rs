@@ -1,4 +1,4 @@
-//! Rein as a resident process: it loads the store and builds its index once, then answers over stdio, JSON-RPC 2.0, one
+//! Rein as a resident process: it loads the store and its index once, then answers over stdio, JSON-RPC 2.0, one
 //! message per line. Two ways to talk to it:
 //!
 //! - **harness**: the code that calls the model asks Rein for the context before the model thinks (`rein/context`)
@@ -11,9 +11,13 @@ mod harness;
 mod mcp;
 mod rpc;
 
-use rein::{Ask, Lang, Memory, Options, Rein, Store, clock};
+use rein::{Ask, Index, Lang, Memory, Options, Rein, Store, clock};
 use serde_json::Value;
 use std::io::{self, BufRead, Write};
+
+fn mcp_options() -> Options {
+    Options { rules_by_number: false, ..Options::default() }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Mode {
@@ -38,7 +42,17 @@ impl Server {
 
     /// For an MCP client: its own prompt holds the instructions, not Rein's prefix, so rules are recalled by their text.
     pub fn mcp(store: Store, memory: Memory) -> Self {
-        Self::new(Mode::Mcp, Rein::new(store, Options { rules_by_number: false, ..Options::default() }), memory)
+        Self::new(Mode::Mcp, Rein::new(store, mcp_options()), memory)
+    }
+
+    /// [`Server::harness`] over the index written when the store was compiled, so starting does not index again.
+    pub fn harness_indexed(store: Store, index: Index, memory: Memory, options: Options) -> Self {
+        Self::new(Mode::Harness, Rein::with_index(store, index, options), memory)
+    }
+
+    /// [`Server::mcp`] over the index written when the store was compiled.
+    pub fn mcp_indexed(store: Store, index: Index, memory: Memory) -> Self {
+        Self::new(Mode::Mcp, Rein::with_index(store, index, mcp_options()), memory)
     }
 
     fn new(mode: Mode, rein: Rein, memory: Memory) -> Self {

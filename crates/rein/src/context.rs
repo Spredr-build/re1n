@@ -3,7 +3,8 @@
 //! the file's note and in the file's own order; the rules those pieces touch; what is true today of the subject; and
 //! a tool to search or read more, page by page.
 
-use crate::chunk::{Piece, chunk};
+use crate::chunk::Piece;
+use crate::index::Index;
 use crate::lang::{Lang, Texts};
 use crate::memory::Memory;
 use crate::search::Bm25;
@@ -128,23 +129,25 @@ pub struct Rein {
 
 impl Rein {
     pub fn new(store: Store, options: Options) -> Self {
+        let index = Index::build(&store);
+        Self::with_index(store, index, options)
+    }
+
+    /// Rein over an index built before, when the store was compiled. An index that does not fit the store (another
+    /// store, or written by another version of Rein) is built again, so the answers are the same either way.
+    pub fn with_index(store: Store, index: Index, options: Options) -> Self {
+        let index = if index.fits(&store) { index } else { Index::build(&store) };
+        let Index { pieces, cost, search, everything, .. } = index;
         let lang = Lang::from_code(&store.lang);
         let say = lang.texts();
         let by_path: HashMap<String, usize> =
             store.docs.iter().enumerate().map(|(at, doc)| (doc.path.clone(), at)).collect();
-        let pieces = chunk(&store.docs);
-        let cost = pieces.iter().map(|piece| tokens_of(&piece.text)).collect();
-        let index = Bm25::new(pieces.iter().map(|piece| {
-            let doc = &store.docs[by_path[&piece.path]];
-            format!("{} {} {} {} {}", piece.title, piece.heading, doc.note, piece.text, doc.questions)
-        }));
         let numbers = store.rules.iter().enumerate().map(|(at, rule)| (rule.id.clone(), at + 1)).collect();
-        let everything = store.docs.iter().map(|doc| tokens_of(&doc.text) + tokens_of(&doc.note)).sum();
         let prefix = prefix(&store, &options, say);
         let mut tools =
             if options.one_tool { tools::knowledge(say) } else { tools::search_and_read(say, options.compact_tools) };
         tools.extend(options.extra_tools.iter().cloned());
-        Self { store, options, lang, pieces, cost, index, by_path, numbers, everything, prefix, tools }
+        Self { store, options, lang, pieces, cost, index: search, by_path, numbers, everything, prefix, tools }
     }
 
     pub fn store(&self) -> &Store {

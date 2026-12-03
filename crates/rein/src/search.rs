@@ -8,6 +8,7 @@ use std::collections::HashMap;
 const K1: f64 = 1.2;
 const B: f64 = 0.75;
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct Bm25 {
     /// Each word once, by the number the index knows it by.
     ids: HashMap<String, usize>,

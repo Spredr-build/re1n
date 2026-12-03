@@ -11,7 +11,7 @@ mod args;
 mod files;
 
 use args::Args;
-use rein::{Ask, AskError, Compile, Lang, Memory, Options, Rein, Request, Store};
+use rein::{Ask, AskError, Compile, Index, Lang, Memory, Options, Rein, Request, Store};
 use rein_anthropic::{AnthropicAsk, DEFAULT_MODEL};
 use rein_server::Server;
 use serde_json::Value;
@@ -26,8 +26,14 @@ fn main() -> ExitCode {
     let done = match args.command.as_str() {
         "compile" => compile(&args, &dir),
         "context" => context(&args, &dir),
-        "serve" => serve(&dir, |store, memory| Server::harness(store, memory, Options::default())),
-        "mcp" => serve(&dir, Server::mcp),
+        "serve" => serve(&dir, |store, index, memory| match index {
+            Some(index) => Server::harness_indexed(store, index, memory, Options::default()),
+            None => Server::harness(store, memory, Options::default()),
+        }),
+        "mcp" => serve(&dir, |store, index, memory| match index {
+            Some(index) => Server::mcp_indexed(store, index, memory),
+            None => Server::mcp(store, memory),
+        }),
         _ => {
             println!("{USAGE}");
             Ok(())
@@ -61,6 +67,7 @@ fn compile(args: &Args, dir: &Path) -> Result<(), String> {
     }
     .map_err(|error| error.to_string())?;
     files::save_store(dir, &store).map_err(|error| error.to_string())?;
+    files::save_index(dir, &Index::build(&store)).map_err(|error| error.to_string())?;
     let bill = model.map(|ask| ask.bill).unwrap_or_default();
     println!(
         "{} files, {} rules → {}/store.json · {} calls to the model · ${:.4}",
@@ -74,7 +81,11 @@ fn compile(args: &Args, dir: &Path) -> Result<(), String> {
 }
 
 fn context(args: &Args, dir: &Path) -> Result<(), String> {
-    let rein = Rein::new(stored(dir)?, Options::default());
+    let store = stored(dir)?;
+    let rein = match files::load_index(dir) {
+        Some(index) => Rein::with_index(store, index, Options::default()),
+        None => Rein::new(store, Options::default()),
+    };
     let memory = files::load_memory(dir).map_err(|error| error.to_string())?;
     let request = args.words.join(" ");
     let mut asked = Request::new(&request);
@@ -86,11 +97,11 @@ fn context(args: &Args, dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// A resident Rein over stdio: the store loaded and indexed once, memory kept on disk as it changes.
-fn serve(dir: &Path, start: impl FnOnce(Store, Memory) -> Server) -> Result<(), String> {
+/// A resident Rein over stdio: the store and its index loaded once, memory kept on disk as it changes.
+fn serve(dir: &Path, start: impl FnOnce(Store, Option<Index>, Memory) -> Server) -> Result<(), String> {
     let memory = files::load_memory(dir).map_err(|error| error.to_string())?;
     let saved_in = dir.to_owned();
-    let mut server = start(stored(dir)?, memory).on_memory_change(move |memory| {
+    let mut server = start(stored(dir)?, files::load_index(dir), memory).on_memory_change(move |memory| {
         if let Err(error) = files::save_memory(&saved_in, memory) {
             eprintln!("rein: memory not saved: {error}");
         }

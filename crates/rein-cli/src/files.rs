@@ -1,7 +1,7 @@
 //! What the command line reads and writes: a folder of `.md` and `.txt` files, a rules file, and the store folder
-//! (`.rein` by default) holding `store.json` and `memory.json`.
+//! (`.rein` by default) holding `store.json`, its `index.json` and `memory.json`.
 
-use rein::{File, Memory, RuleSource, Store};
+use rein::{File, Index, Memory, RuleSource, Store};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::fs;
@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 
 const STORE: &str = "store.json";
 const MEMORY: &str = "memory.json";
+const INDEX: &str = "index.json";
 
 /// Every `.md` and `.txt` file under `root`, in name order, with its path relative to `root`. Hidden entries and
 /// `node_modules` are skipped.
@@ -61,6 +62,15 @@ pub fn load_store(dir: &Path) -> io::Result<Option<Store>> {
 
 pub fn save_store(dir: &Path, store: &Store) -> io::Result<()> {
     save(dir, STORE, store)
+}
+
+/// The index written with the store. A missing or unreadable one is not an error: Rein builds it again.
+pub fn load_index(dir: &Path) -> Option<Index> {
+    load(&dir.join(INDEX)).ok().flatten()
+}
+
+pub fn save_index(dir: &Path, index: &Index) -> io::Result<()> {
+    save(dir, INDEX, index)
 }
 
 pub fn load_memory(dir: &Path) -> io::Result<Memory> {

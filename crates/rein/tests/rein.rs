@@ -253,3 +253,24 @@ fn a_note_never_runs_past_eight_times_the_words_asked_for() {
     let store = Compile::new(&docs()).run(&mut Rambling).unwrap();
     assert!(store.docs.iter().all(|doc| doc.note.split(' ').count() == 12 * 8));
 }
+
+#[test]
+fn an_index_written_once_is_read_back_and_answers_the_same() {
+    let store = compiled();
+    let written = serde_json::to_string(&rein::Index::build(&store)).unwrap();
+    let read: rein::Index = serde_json::from_str(&written).unwrap();
+    assert!(read.fits(&store));
+    let fresh = Rein::new(store.clone(), Options::default());
+    let reopened = Rein::with_index(store.clone(), read, Options::default());
+    let request = Request::new("¿Cuándo me devuelven la plata?");
+    assert_eq!(fresh.context(request).first, reopened.context(request).first);
+
+    let mut changed = docs();
+    changed[0].text.push_str(" Electrodomésticos: 30 días.");
+    let other = Compile::new(&changed).rules(&rules()).previous(Some(&store)).run(&mut Fake::default()).unwrap();
+    let stale: rein::Index = serde_json::from_str(&written).unwrap();
+    assert!(!stale.fits(&other), "an index of another store is not trusted");
+    let rebuilt = Rein::with_index(other.clone(), stale, Options::default());
+    let request = Request::new("¿Devoluciones de electrodomésticos?");
+    assert_eq!(rebuilt.context(request).first, Rein::new(other, Options::default()).context(request).first);
+}

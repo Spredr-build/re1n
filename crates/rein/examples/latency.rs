@@ -1,10 +1,11 @@
-//! How long Rein takes on its own, with no network and no model: indexing a store, building a task's context, and
-//! answering the tool. It reads a parity file (`node bench/engine-js/parity.mjs --big <file>`), so the JavaScript engine
-//! can time the very same work with `bench/engine-js/latency.mjs`.
+//! How long Rein takes on its own, with no network and no model: indexing a store, or opening the index written when
+//! it was compiled; building a task's context; and answering the tool. It reads a parity file
+//! (`node bench/engine-js/parity.mjs --big <file>`), so the JavaScript engine can time the very same work with
+//! `bench/engine-js/latency.mjs`.
 //!
 //!   cargo run --release --example latency -- <parity file> [repetitions] > latency-rust.json
 
-use rein::{Options, Rein, Request, Store};
+use rein::{Index, Options, Rein, Request, Store};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::hint::black_box;
@@ -42,6 +43,7 @@ struct Call {
 #[derive(Default)]
 struct Samples {
     index: Vec<f64>,
+    open: Vec<f64>,
     context: Vec<f64>,
     tool: Vec<f64>,
 }
@@ -74,6 +76,11 @@ fn group(case: &StoreCase, bytes: usize) -> Option<String> {
 fn measure(case: &StoreCase, repetitions: usize, samples: &mut Samples) {
     let options = || Options::default().purpose("You are the agent.");
     samples.index.extend(time(repetitions, || Rein::new(case.store.clone(), options())));
+    let written = serde_json::to_string(&Index::build(&case.store)).expect("an index is JSON");
+    samples.open.extend(time(repetitions, || {
+        let index: Index = serde_json::from_str(&written).expect("the index just written");
+        Rein::with_index(case.store.clone(), index, options())
+    }));
     let rein = Rein::new(case.store.clone(), options());
     for one in case.cases.iter().filter(|one| one.options == "defaults") {
         let request = || {
@@ -117,7 +124,7 @@ fn main() {
         .map(|(name, sizes, samples)| {
             json!({
                 "group": name, "stores": sizes.len(), "kilobytes": sizes.iter().sum::<usize>() / sizes.len() / 1000,
-                "index": summary(samples.index), "context": summary(samples.context), "tool": summary(samples.tool),
+                "index": summary(samples.index), "open": summary(samples.open), "context": summary(samples.context), "tool": summary(samples.tool),
             })
         })
         .collect();
