@@ -1,0 +1,3 @@
+# The research, kept for reproducibility, is not the product: GitHub's language bar shows the engine.
+bench/** linguist-documentation
+crates/rein/tests/parity.json linguist-generated
