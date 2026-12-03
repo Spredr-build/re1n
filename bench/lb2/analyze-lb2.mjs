@@ -8,8 +8,13 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 const HERE = new URL('.', import.meta.url).pathname;
 const folder = process.argv[2] ?? `${HERE}runs`;
 const rows = readFileSync(`${folder}/runs.jsonl`, 'utf8').trim().split('\n').map((line) => JSON.parse(line)).filter((row) => !row.error);
-const compiled = readdirSync(`${HERE}cache`).reduce((sum, name) => sum + (JSON.parse(readFileSync(`${HERE}cache/${name}`, 'utf8')).dollars ?? 0), 0);
-const CONDS = [['todo', 'the whole context'], ['rag', 'RAG'], ['rein', 'Rein']];
+// what compiling cost: each cache entry carries its price and, since 0.2, which engine asked for it (0.1 entries have none)
+const entries = readdirSync(`${HERE}cache`).map((name) => JSON.parse(readFileSync(`${HERE}cache/${name}`, 'utf8')));
+const compiledBy = { rein: entries.filter((one) => !one.engine).reduce((sum, one) => sum + (one.dollars ?? 0), 0), rein2: entries.filter((one) => one.engine === '0.2').reduce((sum, one) => sum + (one.dollars ?? 0), 0) };
+const compiled = compiledBy.rein + compiledBy.rein2;
+// Rein 0.1 rows carry no compile price: its compile is the cache's 0.1 entries spread over its runs; 0.2 rows carry theirs
+const compileOf = (cond, group) => (cond === 'rein' ? compiledBy.rein / Math.max(1, group.length) : cond === 'rein2' ? mean(group.map((row) => row.compileCost ?? 0)) : 0);
+const CONDS = [['todo', 'the whole context'], ['rag', 'RAG'], ['rein', 'Rein 0.1'], ['rein2', 'Rein 0.2']].filter(([cond]) => rows.some((row) => row.cond === cond));
 const mean = (values) => values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
 const pct = (value) => `${(100 * value).toFixed(1)} %`;
 function wilson(successes, total) { if (!total) return [0, 0]; const z = 1.96, p = successes / total, c = (p + z * z / (2 * total)) / (1 + z * z / total), h = (z * Math.sqrt(p * (1 - p) / total + z * z / (4 * total * total))) / (1 + z * z / total); return [Math.max(0, c - h), Math.min(1, c + h)]; }
@@ -23,7 +28,6 @@ function pair(a, b, filter = () => true) {
   }
   return { wins, losses, ties, p: sign(wins, losses) };
 }
-const reinRuns = rows.filter((row) => row.cond === 'rein').length;
 const lines = [`preguntas con las tres condiciones: ${[...new Set(rows.map((row) => row.id))].filter((id) => CONDS.every(([cond]) => rows.some((row) => row.id === id && row.cond === cond))).length}`, ''];
 const figures = { accuracy: [], domains: [], pairs: {}, tokens: {}, cost: {} };
 lines.push('| condición | aciertos (IC 95 %) | arranque medio (tok) | costo por pregunta | corridas |', '|---|---|---|---|---|');
@@ -32,32 +36,35 @@ for (const [cond, name] of CONDS) {
   const hits = group.filter((row) => row.correct).length;
   const [low, high] = wilson(hits, group.length);
   const answer = mean(group.map((row) => row.cost));
-  const total = answer + (cond === 'rein' ? compiled / Math.max(1, reinRuns) : 0);
+  const total = answer + compileOf(cond, group);
   figures.accuracy.push({ cond, name, accuracy: hits / Math.max(1, group.length), low, high, runs: group.length });
   figures.tokens[cond] = mean(group.map((row) => row.start));
   figures.cost[cond] = { answer, total };
-  lines.push(`| ${name} | ${pct(hits / Math.max(1, group.length))} (${pct(low)}–${pct(high)}) | ${Math.round(figures.tokens[cond])} | $${total.toFixed(4)}${cond === 'rein' ? ` (responder $${answer.toFixed(4)} + compilar $${(total - answer).toFixed(4)})` : ''} | ${group.length} |`);
+  lines.push(`| ${name} | ${pct(hits / Math.max(1, group.length))} (${pct(low)}–${pct(high)}) | ${Math.round(figures.tokens[cond])} | $${total.toFixed(4)}${cond.startsWith('rein') ? ` (responder $${answer.toFixed(4)} + compilar $${(total - answer).toFixed(4)})` : ''} | ${group.length} |`);
 }
-lines.push('', `| clase de contexto | ${CONDS.map(([, name]) => name).join(' | ')} | rein contra todo | rein contra rag |`, `|---|${CONDS.map(() => '---').join('|')}|---|---|`);
+const main = CONDS.some(([cond]) => cond === 'rein2') ? 'rein2' : 'rein';
+lines.push('', `| clase de contexto | ${CONDS.map(([, name]) => name).join(' | ')} | ${main} contra todo | ${main} contra rag |`, `|---|${CONDS.map(() => '---').join('|')}|---|---|`);
 for (const domain of [...new Set(rows.map((row) => row.domain))].sort()) {
   const cells = CONDS.map(([cond]) => { const group = rows.filter((row) => row.cond === cond && row.domain === domain); return group.length ? `${pct(mean(group.map((row) => (row.correct ? 1 : 0))))} (${group.length})` : '-'; });
-  const vsTodo = pair('rein', 'todo', (row) => row.domain === domain);
-  const vsRag = pair('rein', 'rag', (row) => row.domain === domain);
+  const vsTodo = pair(main, 'todo', (row) => row.domain === domain);
+  const vsRag = pair(main, 'rag', (row) => row.domain === domain);
   figures.domains.push({ domain, cells, vsTodo, vsRag });
   lines.push(`| ${domain} | ${cells.join(' | ')} | ${vsTodo.wins}–${vsTodo.losses} | ${vsRag.wins}–${vsRag.losses} |`);
 }
 lines.push('');
-for (const [a, b] of [['rein', 'todo'], ['rein', 'rag'], ['rag', 'todo']]) {
+const has = (cond) => CONDS.some(([one]) => one === cond);
+for (const [a, b] of [['rein', 'todo'], ['rein', 'rag'], ['rag', 'todo'], ['rein2', 'rein'], ['rein2', 'todo'], ['rein2', 'rag']].filter(([x, y]) => has(x) && has(y))) {
   const result = pair(a, b);
   figures.pairs[`${a}-${b}`] = result;
   lines.push(`- ${a} contra ${b}: gana ${result.wins}, pierde ${result.losses}, empatan ${result.ties} · p = ${result.p.toFixed(4)}`);
 }
 const noLetter = CONDS.map(([cond]) => `${cond} ${rows.filter((row) => row.cond === cond && !row.letter).length}`).join(', ');
-const h1 = figures.accuracy.find((one) => one.cond === 'rein').accuracy - figures.accuracy.find((one) => one.cond === 'todo').accuracy;
 lines.push('', `respuestas sin letra (cuentan como error): ${noLetter}`);
-lines.push(`H1 · rein − todo = ${(100 * h1).toFixed(1)} puntos (pierde por más de 5: ${h1 < -0.05 ? 'sí' : 'no'}; pares ${JSON.stringify(figures.pairs['rein-todo'])})`);
-lines.push(`H2 · rein contra rag: ${JSON.stringify(figures.pairs['rein-rag'])}`);
-lines.push(`H3 · arranque rein / todo = ${(figures.tokens.rein / figures.tokens.todo * 100).toFixed(2)} % · costo rein (con compilar) $${figures.cost.rein.total.toFixed(4)} contra todo $${figures.cost.todo.total.toFixed(4)}`);
-lines.push('', `gasto: responder $${rows.reduce((sum, row) => sum + row.cost, 0).toFixed(2)} · compilar $${compiled.toFixed(2)} (incluye la prueba piloto)`);
+if (has('rein') && has('todo')) {
+  const h1 = figures.accuracy.find((one) => one.cond === 'rein').accuracy - figures.accuracy.find((one) => one.cond === 'todo').accuracy;
+  lines.push(`0.1 · H1 · rein − todo = ${(100 * h1).toFixed(1)} puntos (pares ${JSON.stringify(figures.pairs['rein-todo'])}) · H2 · rein contra rag: ${JSON.stringify(figures.pairs['rein-rag'])}`);
+}
+for (const cond of ['rein', 'rein2'].filter(has)) lines.push(`${cond}: arranque / todo = ${has('todo') ? `${(figures.tokens[cond] / figures.tokens.todo * 100).toFixed(2)} %` : '-'} · arranque / rag = ${has('rag') ? (figures.tokens[cond] / figures.tokens.rag).toFixed(2) : '-'}× · costo con compilar $${figures.cost[cond].total.toFixed(4)}`);
+lines.push('', `gasto en esta carpeta: responder $${rows.reduce((sum, row) => sum + row.cost, 0).toFixed(2)} · compilar 0.2 $${rows.reduce((sum, row) => sum + (row.compileCost ?? 0), 0).toFixed(2)} · caché entera: 0.1 $${compiledBy.rein.toFixed(2)}, 0.2 $${compiledBy.rein2.toFixed(2)}`);
 console.log(lines.join('\n'));
 writeFileSync(`${folder}/figures.json`, JSON.stringify(figures, null, 2));

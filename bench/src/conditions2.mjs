@@ -209,6 +209,8 @@ export const CONDITIONS2 = {
   'horse-5a': (world, shared, task, minute, compiled) => horsePkg(world, shared, task, minute, compiled, 'h5a'),
   'horse-5b': (world, shared, task, minute, compiled) => horsePkg(world, shared, task, minute, compiled, 'h5b'),
   'horse-6': (world, shared, task, minute, compiled) => horsePkg(world, shared, task, minute, compiled, 'h6'),
+  // Rein 0.2 with its own defaults (PREREGISTRO-lb2-rein2.md): a budget of tokens, whole when it fits, no table trim
+  'rein-2': (world, shared, task, minute, compiled) => horsePkg(world, shared, task, minute, compiled, 'r2'),
 };
 
 export const PURPOSE_TEXT = `${PURPOSE}\n\n${LANGUAGE}`;

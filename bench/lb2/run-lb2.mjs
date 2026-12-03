@@ -7,17 +7,20 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { bm25, chunk, compile, createRein } from '../../engine/src/index.mjs';
+import { bm25, compile, createRein } from '../../engine/src/index.mjs';
+import { chunk } from './chunk-v1.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
 const arg = (name, fallback) => process.argv.find((one) => one.startsWith(`--${name}=`))?.split('=')[1] ?? fallback;
 const pilot = process.argv.includes('--pilot');
+const fresh = arg('set', 'sample') === 'fresh';
 const conds = arg('conds', 'rein,rag,todo').split(',');
 const budget = Number(arg('budget', '1'));
 const parallel = Number(arg('parallel', '6'));
 const parallelTodo = Number(arg('parallel-todo', '3'));
-const out = `${HERE}${arg('out', pilot ? 'runs-pilot' : 'runs')}`;
+const out = `${HERE}${arg('out', pilot ? 'runs-pilot' : fresh ? 'runs-fresh' : 'runs')}`;
 const PER_DOMAIN = 15;
+const PER_DOMAIN_FRESH = 8;
 const PIECES = 8;
 const PART = 10_000;
 const TURNS = 8;
@@ -40,7 +43,16 @@ for (const [domain, items] of [...byDomain.entries()].sort()) {
   if (shuffled[PER_DOMAIN]) pilotSet.push(shuffled[PER_DOMAIN]);
 }
 writeFileSync(`${HERE}sample.json`, JSON.stringify({ perDomain: PER_DOMAIN, ids: sample.map((item) => item._id), pilot: pilotSet.map((item) => item._id) }, null, 2));
-const questions = pilot ? pilotSet : sample;
+// PREREGISTRO-lb2-rein2.md: questions never run before, drawn after Rein 0.2 was written, by the same rule with another
+// seed, from what the sample and the pilot did not take
+const taken = new Set([...sample, ...pilotSet].map((item) => item._id));
+const freshSet = [];
+for (const [domain, items] of [...byDomain.entries()].sort()) {
+  const random = seeded(7919 + domain.length);
+  freshSet.push(...items.filter((item) => !taken.has(item._id)).map((item) => ({ item, key: random() })).sort((a, b) => a.key - b.key).slice(0, PER_DOMAIN_FRESH).map((one) => one.item));
+}
+writeFileSync(`${HERE}sample-fresh.json`, JSON.stringify({ perDomain: PER_DOMAIN_FRESH, ids: freshSet.map((item) => item._id) }, null, 2));
+const questions = pilot ? pilotSet : fresh ? freshSet : sample;
 
 // ── the paper's own answer template (prompts/0shot.txt), word for word ──
 const TEMPLATE = readFileSync(`${HERE}0shot.txt`, 'utf8');
@@ -61,10 +73,10 @@ function partsOf(item) {
 
 mkdirSync(`${HERE}cache`, { recursive: true });
 const compileBill = { calls: 0, dollars: 0 };
-async function cachedAsk(system, content, { schema } = {}) {
+async function cachedAsk(system, content, { schema } = {}, bill = null) {
   const key = createHash('sha256').update(`${MODEL}\n${system}\n${content}\n${JSON.stringify(schema ?? null)}`).digest('hex').slice(0, 32);
   const file = `${HERE}cache/${key}.json`;
-  if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8')).output;
+  if (existsSync(file)) { const kept = JSON.parse(readFileSync(file, 'utf8')); if (bill) bill.dollars += kept.dollars ?? 0; return kept.output; }
   const response = await client.messages.create({ model: MODEL, max_tokens: 2000, system, messages: [{ role: 'user', content }], output_config: { effort: 'low', ...(schema ? { format: { type: 'json_schema', schema } } : {}) } });
   const text = response.content.filter((block) => block.type === 'text').map((block) => block.text).join('').trim();
   const output = schema ? JSON.parse(text) : text;
@@ -72,7 +84,8 @@ async function cachedAsk(system, content, { schema } = {}) {
   compileBill.calls += 1;
   compileBill.dollars += dollars;
   spent += dollars;
-  writeFileSync(file, JSON.stringify({ output, dollars }));
+  if (bill) bill.dollars += dollars;
+  writeFileSync(file, JSON.stringify({ output, dollars, engine: '0.2' }));
   return output;
 }
 
@@ -83,12 +96,15 @@ async function setup(cond, item) {
     const found = bm25(pieces, (piece) => piece.text)(queryOf(item), PIECES).map(({ item: piece }) => `[${piece.path}]\n${piece.text}`);
     return { system: undefined, first: promptOf(item, found.join('\n\n')), tools: [], run: () => null };
   }
-  const store = await compile({ docs: partsOf(item), rules: [], ask: cachedAsk, lang: 'en' });
-  const rein = createRein(store, { purpose: 'You answer questions about a long text. Ask for more of it with the knowledge tool when the pieces you have are not enough.', pieces: PIECES });
+  if (cond === 'rein') throw new Error('rein is Rein 0.1, measured at commit a48468f; this engine is 0.2 (rein2)');
+  const bill = { dollars: 0 };
+  const store = await compile({ docs: partsOf(item), rules: [], ask: (system, content, options) => cachedAsk(system, content, options, bill), lang: 'en' });
+  // rein: Rein 0.1 as preregistered (8 pieces); rein2: Rein 0.2 with its defaults (PREREGISTRO-lb2-rein2.md)
+  const rein = createRein(store, { purpose: 'You answer questions about a long text. Ask for more of it with the knowledge tool when the pieces you have are not enough.', ...(cond === 'rein' ? { pieces: PIECES } : {}) });
   const built = rein.context({ request: 'x', query: queryOf(item) });
   // Rein's first message is its pieces (with its notes and the rules it recalls); the paper's template wraps them
   const pieces = built.first.slice(0, built.first.lastIndexOf('\n\nx')).trim();
-  return { system: [{ type: 'text', text: built.prefix, cache_control: { type: 'ephemeral' } }], first: promptOf(item, pieces), tools: built.tools, run: built.run };
+  return { system: [{ type: 'text', text: built.prefix, cache_control: { type: 'ephemeral' } }], first: promptOf(item, pieces), tools: built.tools, run: built.run, compileCost: bill.dollars };
 }
 
 const costOf = (used) => { const price = used.input + used.read + used.write > 100_000 ? PRICE.long : PRICE.short; return (used.input * price.input + used.output * price.output + used.read * price.read + used.write * price.write) / 1e6; };
@@ -112,7 +128,7 @@ async function answer(cond, item) {
     messages.push({ role: 'user', content: uses.map((use) => { calls.push({ name: use.name, input: use.input }); return { type: 'tool_result', tool_use_id: use.id, content: built.run(use.name, use.input ?? {}) ?? `No tool ${use.name}.` }; }) });
   }
   spent += cost;
-  return { text, usage, start, cost, turns: turns + 1, calls };
+  return { text, usage, start, cost, turns: turns + 1, calls, compileCost: built.compileCost };
 }
 
 async function pool(jobs, width) {
@@ -124,13 +140,13 @@ async function pool(jobs, width) {
 mkdirSync(out, { recursive: true });
 const file = `${out}/runs.jsonl`;
 const done = new Set(existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((row) => !row.error).map((row) => `${row.cond} ${row.id}`) : []);
-for (const cond of ['rein', 'rag', 'todo'].filter((one) => conds.includes(one))) {
+for (const cond of ['rein', 'rein2', 'rag', 'todo'].filter((one) => conds.includes(one))) {
   const jobs = questions.filter((item) => !done.has(`${cond} ${item._id}`)).map((item) => async () => {
     if (spent >= budget) { console.log(`· budget reached ($${spent.toFixed(2)}): ${cond} ${item._id} not run`); return; }
     try {
       const got = await answer(cond, item);
       const letter = letterOf(got.text);
-      const row = { id: item._id, domain: item.domain, length: item.length, difficulty: item.difficulty, cond, letter, answer: item.answer, correct: letter === item.answer, start: got.start, usage: got.usage, cost: got.cost, turns: got.turns, calls: got.calls, text: got.text.slice(0, 2000) };
+      const row = { id: item._id, domain: item.domain, length: item.length, difficulty: item.difficulty, cond, letter, answer: item.answer, correct: letter === item.answer, start: got.start, usage: got.usage, cost: got.cost, ...(got.compileCost !== undefined ? { compileCost: got.compileCost } : {}), turns: got.turns, calls: got.calls, text: got.text.slice(0, 2000) };
       appendFileSync(file, `${JSON.stringify(row)}\n`);
       console.log(`${row.correct ? '✓' : '✗'} ${cond.padEnd(4)} ${item.domain.padEnd(36)} ${item.length.padEnd(6)} ${String(letter)}/${item.answer} start ${String(got.start).padStart(7)} · $${got.cost.toFixed(4)} · ${got.turns}t · total $${spent.toFixed(2)}`);
     } catch (error) {

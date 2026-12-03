@@ -89,8 +89,8 @@ test('the MCP server answers initialize, lists its tools and calls them', async 
 test('v5 options: no paths in the prefix, compact tools, and tables trimmed to the rows that touch the query', async () => {
   const table = ['# Catálogo', '', '| SKU | Producto | Precio |', '|---|---|---|', ...Array.from({ length: 8 }, (_, index) => `| AH-${index} | Lijadora ${index} | $ ${index}0.000 COP |`), '| AH-9 | Taladro TX-405 | $ 319.900 COP |'].join('\n');
   const store = await compile({ docs: [{ path: 'catalogo.md', text: table }], rules: RULES, ask: fakeAsk().ask });
-  const horse4Form = createRein(store, { listPaths: true, trimTables: false, oneTool: false, rulesByNumber: false }).context({ request: '¿Precio del taladro TX-405?' });
-  const lean = createRein(store, { listPaths: false, compactTools: true, trimTables: true, oneTool: false, rulesByNumber: false }).context({ request: '¿Precio del taladro TX-405?' });
+  const horse4Form = createRein(store, { whole: 0, listPaths: true, trimTables: false, oneTool: false, rulesByNumber: false }).context({ request: '¿Precio del taladro TX-405?' });
+  const lean = createRein(store, { whole: 0, listPaths: false, compactTools: true, trimTables: true, oneTool: false, rulesByNumber: false }).context({ request: '¿Precio del taladro TX-405?' });
   assert.match(horse4Form.prefix, /catalogo\.md/);
   assert.doesNotMatch(lean.prefix, /catalogo\.md/);
   assert.ok(JSON.stringify(lean.tools).length < JSON.stringify(horse4Form.tools).length);
@@ -100,7 +100,7 @@ test('v5 options: no paths in the prefix, compact tools, and tables trimmed to t
   assert.ok(lean.first.length < horse4Form.first.length);
 });
 
-test('the defaults are the measured horse-6: one tool that searches or reads, and rules recalled by number', async () => {
+test('the defaults keep horse-6\'s tool and rules: one tool that searches or reads, and rules recalled by number', async () => {
   const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask });
   const built = createRein(store).context({ request: '¿Precio del taladro TX-405?' });
   assert.deepEqual(built.tools.map((tool) => tool.name), ['knowledge']);
@@ -109,4 +109,46 @@ test('the defaults are the measured horse-6: one tool that searches or reads, an
   assert.doesNotMatch(built.first, /Recuerda, para estos datos: Nunca/);
   assert.match(built.run('knowledge', { query: 'devoluciones reembolso' }), /devoluciones/);
   assert.match(built.run('knowledge', { path: 'politicas/devoluciones.md' }), /45 días/);
+});
+
+test('0.2: a store that fits in the budget is read whole; one that does not, in the best pieces that fit', async () => {
+  const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask });
+  const small = createRein(store).context({ request: '¿Precio del taladro?' });
+  assert.equal(small.whole, true);
+  for (const doc of DOCS) assert.ok(small.first.includes(doc.text.split('\n').pop()), `${doc.path} is in whole`);
+  const tight = createRein(store, { budget: 60 }).context({ request: '¿Cuándo me devuelven la plata?' });
+  assert.equal(tight.whole, false);
+  assert.match(tight.first, /devoluciones/);
+  assert.doesNotMatch(tight.first, /Lista de precios/);
+});
+
+test('0.2: no piece is ever cut off when shown, whatever the shape of the text', () => {
+  const json = `{"concepts": {${Array.from({ length: 300 }, (_, index) => `"Q${index}": {"name": "thing ${index}", "subclassOf": ["Q${index + 1}"]}`).join(', ')}}}`;
+  const csv = `artist,album,rating\n${Array.from({ length: 200 }, (_, index) => `Artist ${index},Album ${index},${index}`).join('\n')}`;
+  const code = Array.from({ length: 150 }, (_, index) => `  const value${index} = compute(${index});`).join('\n');
+  for (const text of [json, csv, code]) {
+    const parts = chunk([{ path: 'x', text }]);
+    assert.ok(parts.every((part) => part.text.length <= 950), 'every piece fits');
+    assert.ok(parts.map((part) => part.text).join(' ').includes('199') || !text.includes('Artist 199'), 'the end of the text is in a piece');
+  }
+  const rows = chunk([{ path: 'x', text: csv }]);
+  assert.ok(rows.every((part) => part.text.startsWith('artist,album,rating')), 'each run of rows repeats the header');
+  assert.ok(!chunk([{ path: 'x', text: code }]).slice(1).every((part) => part.text.startsWith('  const value0 ')), 'code is not taken for rows');
+});
+
+test('0.2: a long file is read page by page, and «contains» ranks its parts instead of asking for every word', async () => {
+  const long = { path: 'notes.md', text: Array.from({ length: 60 }, (_, index) => `Paragraph ${index} talks about item ${index} and nothing else at all, for a while longer.`).join('\n\n') };
+  const store = await compile({ docs: [long], ask: fakeAsk().ask, lang: 'en' });
+  const built = createRein(store, { budget: 300 }).context({ request: 'item 7' });
+  const first = built.run('knowledge', { path: 'notes.md' });
+  assert.match(first, /page 1 of \d+; ask for 2/);
+  assert.match(built.run('knowledge', { path: 'notes.md', page: 2 }), /page 2 of/);
+  assert.match(built.run('knowledge', { path: 'notes.md', contains: 'item 42 unrelated words' }), /item 42/);
+});
+
+test('0.2: words in any script, and code names split where their case changes', async () => {
+  const { words } = await import('../src/text.mjs');
+  assert.deepEqual(words('getUserName'), ['get', 'user', 'name']);
+  assert.deepEqual(words('北京大学'), ['北京', '京大', '大学']);
+  assert.ok(words('Москва столица').includes('москва'));
 });

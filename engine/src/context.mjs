@@ -1,16 +1,15 @@
-// The context of one task, as Rein builds it (measured in ../bench as horse-4, then horse-6): a fixed prefix (purpose, every rule, the files' paths) that
-// the cache keeps between tasks; the pieces most like the request grouped by file under the file's compiled note; the
-// rules recalled next to the data they touch; what is true today of the subject; and two tools to ask for more.
+// The context of one task, as Rein builds it: a fixed prefix (purpose, every rule) that the cache keeps between tasks;
+// then, within a budget of tokens, everything when everything fits, or else the pieces most like the request, grouped
+// by file under the file's compiled note and in the file's own order; the rules recalled next to the data they touch;
+// what is true today of the subject; and one tool to search or read more, page by page.
 // Provider-neutral: the prefix and the first message are text; the tools are plain JSON Schema, and `anthropic()`
 // shapes them for the Messages API.
 
 import { chunk } from './chunk.mjs';
 import { bm25 } from './search.mjs';
-import { words } from './text.mjs';
+import { tokensOf, words } from './text.mjs';
 import { recallSubject } from './memory.mjs';
 import { WORDS } from './words.mjs';
-
-const PIECE_SHOWN = 900;
 
 /** Keeps a table piece's header and the rows that share words with the query (up to `most`), saying how many were
  *  left out; with no row in common, its first 3. Prose pieces pass whole. */
@@ -28,38 +27,58 @@ function trimRows(text, query, path, say, most = 6) {
 }
 
 /**
- * One Rein over one compiled store. Build it once; build a context per task. The defaults are horse-6, the form that
- * read less than RAG before thinking and did not lose accuracy to horse-4 (../bench/PREREGISTRO-v6.md). Every
- * option can be turned back to horse-4 (listPaths: true, trimTables: false, oneTool: false, rulesByNumber: false).
+ * One Rein over one compiled store. Build it once; build a context per task.
+ *   budget        tokens of the store a task reads before thinking, and at most per answer of the tool (0.2)
+ *   whole         when the whole store costs this many tokens or fewer, a task reads all of it (0.2; default: the budget)
+ *   pieces        at most this many pieces, if given; the budget decides otherwise (in 0.1 it was the only limit: 5)
  *   listPaths     the files' paths in the prefix (horse-4); off, the paths show only in the pieces (v5)
  *   compactTools  tools described in one sentence (v5)
- *   trimTables    table pieces keep only the rows that touch the query (v5)
- *   oneTool       one tool, `knowledge`, that searches (query) or reads (path) (v6)
+ *   trimTables    table pieces keep only the rows that touch the query (v5; off since 0.2: it assumes a lookup, and
+ *                 a question that counts or compares needs every row)
+ *   oneTool       one tool, `knowledge`, that searches (query) or reads (path, contains, page) (v6)
  *   rulesByNumber the rules are numbered in the prefix and recalled by number, not repeated (v6)
  */
-export function createRein(store, { purpose = '', pieces = 5, extraTools = [], listPaths = false, compactTools = false, trimTables = true, oneTool = true, rulesByNumber = true } = {}) {
+export function createRein(store, { purpose = '', budget = 2000, whole = budget, pieces = null, extraTools = [], listPaths = false, compactTools = false, trimTables = false, oneTool = true, rulesByNumber = true } = {}) {
   const say = WORDS[store.lang] ?? WORDS.es;
   const byPath = new Map(store.docs.map((doc) => [doc.path, doc]));
   const parts = chunk(store.docs);
-  const search = bm25(parts, (part) => `${part.title} ${byPath.get(part.path)?.note ?? ''} ${part.text} ${byPath.get(part.path)?.questions ?? ''}`);
+  const cost = new Map(parts.map((part) => [part.id, tokensOf(part.text)]));
+  const search = bm25(parts, (part) => `${part.title} ${part.heading} ${byPath.get(part.path)?.note ?? ''} ${part.text} ${byPath.get(part.path)?.questions ?? ''}`);
+  const everything = store.docs.reduce((sum, doc) => sum + tokensOf(doc.text) + tokensOf(doc.note ?? ''), 0);
   const rules = store.rules ?? [];
   const number = new Map(rules.map((rule, index) => [rule.id, index + 1]));
   const ruleLine = (rule) => (rulesByNumber ? `${number.get(rule.id)}. ${rule.text}` : `- ${rule.text}`);
   const prefix = [purpose, rules.length ? [say.rules, ...rules.map(ruleLine)].join('\n') : '', listPaths ? say.paths(store.docs.map((doc) => doc.path).join(', ')) : oneTool ? say.moreOne : say.more].filter(Boolean).join('\n\n');
 
+  /** The best pieces for a query that fit in the budget, best first; a piece too big for what is left is skipped. */
+  const pick = (query, within = budget, among = parts) => {
+    const ranked = among === parts ? search(query, Infinity).map(({ item }) => item) : bm25(among, (part) => `${part.heading} ${part.text}`)(query, Infinity).map(({ item }) => item);
+    const chosen = [];
+    let used = 0;
+    for (const part of ranked) {
+      if (pieces && chosen.length >= pieces) break;
+      if (used + cost.get(part.id) > within) continue;
+      chosen.push(part);
+      used += cost.get(part.id);
+    }
+    return chosen;
+  };
+
+  /** Pieces grouped by file, the file with the best piece first, and inside each file in the file's own order. */
   const grouped = (found, query = '') => {
     const files = new Map();
     for (const part of found) files.set(part.path, [...(files.get(part.path) ?? []), part]);
-    const shown = (part) => (trimTables && query ? trimRows(part.text, query, part.path, say) : part.text).slice(0, PIECE_SHOWN);
-    return [...files.entries()].map(([path, list]) => `[${path}] ${byPath.get(path)?.note ?? ''}\n${list.map((part) => `› ${shown(part)}`).join('\n')}`).join('\n\n');
+    const shown = (part) => (trimTables && query ? trimRows(part.text, query, part.path, say) : part.text);
+    return [...files.entries()].map(([path, list]) => `[${path}] ${byPath.get(path)?.note ?? ''}\n${list.sort((a, b) => a.index - b.index).map((part) => `› ${shown(part)}`).join('\n')}`).join('\n\n');
   };
+  const wholeStore = () => store.docs.map((doc) => `[${doc.path}] ${doc.note ?? ''}\n${doc.text}`).join('\n\n');
 
   const tools = oneTool ? [
-    { name: 'knowledge', description: say.oneTool, input_schema: { type: 'object', properties: { query: { type: 'string' }, path: { type: 'string' }, contains: { type: 'string' } } } },
+    { name: 'knowledge', description: say.oneTool, input_schema: { type: 'object', properties: { query: { type: 'string' }, path: { type: 'string' }, contains: { type: 'string' }, page: { type: 'integer' } } } },
     ...extraTools,
   ] : [
     { name: 'search_knowledge', description: compactTools ? say.searchShort : say.searchTool, input_schema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
-    { name: 'read_knowledge', description: compactTools ? say.readShort : say.readTool, input_schema: { type: 'object', properties: { path: { type: 'string' }, contains: { type: 'string' } }, required: ['path'] } },
+    { name: 'read_knowledge', description: compactTools ? say.readShort : say.readTool, input_schema: { type: 'object', properties: { path: { type: 'string' }, contains: { type: 'string' }, page: { type: 'integer' } }, required: ['path'] } },
     ...extraTools,
   ];
 
@@ -74,9 +93,10 @@ export function createRein(store, { purpose = '', pieces = 5, extraTools = [], l
       if (!due.length) return '';
       return rulesByNumber ? `\n\n${say.recallNumbers(due.map((rule) => number.get(rule.id)))}` : `\n\n${say.recall} ${due.map((rule) => rule.text).join(' ')}`;
     };
-    const found = grouped(search(query, pieces).map(({ item }) => item), query);
+    const all = everything <= whole;
+    const found = all ? wholeStore() : grouped(pick(query), query);
     const first = [
-      found ? `${say.pieces}\n\n${found}${recall(found)}` : '',
+      found ? `${all ? say.everything : say.pieces}\n\n${found}${recall(found)}` : '',
       subject && memory ? recallSubject(memory, subject, store.lang) : '',
       now ? String(now) : '',
       request,
@@ -85,7 +105,7 @@ export function createRein(store, { purpose = '', pieces = 5, extraTools = [], l
     function run(name, input = {}) {
       if (name === 'knowledge') return input.path ? run('read_knowledge', input) : run('search_knowledge', { query: input.query ?? input.contains ?? '' });
       if (name === 'search_knowledge') {
-        const text = grouped(search(String(input.query ?? ''), pieces).map(({ item }) => item), String(input.query ?? '')) || say.nothing;
+        const text = grouped(pick(String(input.query ?? '')), String(input.query ?? '')) || say.nothing;
         return text + recall(text);
       }
       if (name === 'read_knowledge') {
@@ -94,10 +114,22 @@ export function createRein(store, { purpose = '', pieces = 5, extraTools = [], l
         const own = parts.filter((part) => part.path === doc.path);
         let text;
         if (input.contains) {
-          const wanted = words(String(input.contains));
-          const hits = own.filter((part) => { const have = new Set(words(part.text)); return wanted.every((word) => have.has(word)); });
-          text = hits.length ? grouped(hits.slice(0, 3)) : say.noPart(doc.path);
-        } else text = doc.text.length <= 6_000 ? `[${doc.path}] ${doc.note}\n${doc.text}` : say.long(doc.path, own.length);
+          const hits = pick(String(input.contains), budget, own);
+          text = hits.length ? grouped(hits) : say.noPart(doc.path);
+        } else if (tokensOf(doc.text) <= budget) text = `[${doc.path}] ${doc.note ?? ''}\n${doc.text}`;
+        else {
+          // a long file is read page by page, each page as many of its pieces, in order, as fit in the budget
+          const pages = [];
+          let page = [], used = 0;
+          for (const part of own) {
+            if (page.length && used + cost.get(part.id) > budget) { pages.push(page); page = []; used = 0; }
+            page.push(part);
+            used += cost.get(part.id);
+          }
+          if (page.length) pages.push(page);
+          const at = Math.min(Math.max(1, Number(input.page) || 1), pages.length);
+          text = `${say.page(doc.path, at, pages.length)}\n${grouped(pages[at - 1])}`;
+        }
         return text + recall(text);
       }
       return null;
@@ -105,10 +137,10 @@ export function createRein(store, { purpose = '', pieces = 5, extraTools = [], l
 
     /** Recalls the rules a result of one of the app's own tools touches: wrap the text before giving it to the model. */
     const withRules = (text) => text + recall(text);
-    return { prefix, first, tools, run, withRules };
+    return { prefix, first, tools, run, withRules, whole: all };
   }
 
-  return { context, tools, prefix, search: (query, limit = pieces) => search(query, limit).map(({ item, score }) => ({ ...item, note: byPath.get(item.path)?.note ?? '', score })) };
+  return { context, tools, prefix, search: (query, limit = pieces ?? 5) => search(query, limit).map(({ item, score }) => ({ ...item, note: byPath.get(item.path)?.note ?? '', score })) };
 }
 
 /** The prefix as Anthropic's Messages API caches it: a system block with a breakpoint. */

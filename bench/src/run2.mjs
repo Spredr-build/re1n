@@ -113,7 +113,7 @@ for (const size of sizes) {
     writeFileSync(`${out}/compile-${size}.json`, JSON.stringify({ index: compiled.index, questions: compiled.questions ? Object.fromEntries(compiled.questions) : undefined, topics: Object.fromEntries(compiled.topics), memory: Object.fromEntries(compiled.memory), cost: compileCosts[size], perCustomerUpperBound: perCustomer }, null, 2));
     console.log(`compiled ${size}: $${(compileBill.cost - before).toFixed(4)} (cached ${compileBill.cached.toFixed(4)})`);
   }
-  if (conditions.some((condition) => ['horse-pkg', 'horse-5a', 'horse-5b', 'horse-6'].includes(condition))) {
+  if (conditions.some((condition) => ['horse-pkg', 'horse-5a', 'horse-5b', 'horse-6', 'rein-2'].includes(condition))) {
     // the package compiles with its own words and keeps its own memory; what it costs is counted apart
     const { ask, bill } = await anthropicAsk({ client: new Anthropic(), model: 'claude-haiku-5-5' });
     const rules = world.rules.map((rule) => ({ id: rule.id, text: rule.text, always: Boolean(rule.always) }));
@@ -124,7 +124,7 @@ for (const size of sizes) {
       for (const note of notes) remember(memory, name, note.text, note.noted);
       await consolidatePkg(memory, name, { ask, today: TODAY, lang: 'es' });
     }
-    compiled = { ...(compiled ?? {}), pkg: { rein: createRein(store, { purpose: PURPOSE_TEXT }), h5a: createRein(store, { purpose: PURPOSE_TEXT, listPaths: false, compactTools: true }), h5b: createRein(store, { purpose: PURPOSE_TEXT, listPaths: false, compactTools: true, trimTables: true }), h6: createRein(store, { purpose: PURPOSE_TEXT, listPaths: false, trimTables: true, oneTool: true, rulesByNumber: true }), memory } };
+    compiled = { ...(compiled ?? {}), pkg: { rein: createRein(store, { purpose: PURPOSE_TEXT }), h5a: createRein(store, { purpose: PURPOSE_TEXT, listPaths: false, compactTools: true }), h5b: createRein(store, { purpose: PURPOSE_TEXT, listPaths: false, compactTools: true, trimTables: true }), h6: createRein(store, { purpose: PURPOSE_TEXT, pieces: 5, budget: Infinity, whole: 0, listPaths: false, trimTables: true, oneTool: true, rulesByNumber: true }), r2: createRein(store, { purpose: PURPOSE_TEXT }), memory } };
     compileCosts[`${size}-pkg`] = { dollars: bill.dollars, calls: bill.calls };
     console.log(`package compiled ${size}: $${bill.dollars.toFixed(4)} in ${bill.calls} calls`);
   }

@@ -1,0 +1,201 @@
+{
+  "accuracy": [
+    {
+      "model": "claude-haiku-5-5",
+      "condition": "rag",
+      "all": 0.896969696969697,
+      "fresh": 0.8666666666666667,
+      "runs": 495
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "condition": "rag-buscar",
+      "all": 0.9434343434343434,
+      "fresh": 0.9777777777777777,
+      "runs": 495
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "condition": "horse-4",
+      "all": 0.9939393939393939,
+      "fresh": 1,
+      "runs": 495
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "condition": "horse-6",
+      "all": 0.9919191919191919,
+      "fresh": 0.9666666666666667,
+      "runs": 495
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "condition": "rein-2",
+      "all": 0,
+      "fresh": 0,
+      "runs": 0
+    }
+  ],
+  "pairs": [
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "rein-2",
+      "rival": "horse-6",
+      "all": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "p": 1
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "rein-2",
+      "rival": "horse-4",
+      "all": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "p": 1
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "rein-2",
+      "rival": "rag",
+      "all": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "p": 1
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "rein-2",
+      "rival": "rag-buscar",
+      "all": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "p": 1
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "p": 1
+      }
+    }
+  ],
+  "sizes": [
+    {
+      "model": "claude-haiku-5-5",
+      "size": "S",
+      "condition": "rag",
+      "start": 3623.418181818182,
+      "cold": 0.0006870713939393942,
+      "warm": 0.0004972398484848484,
+      "startRatio": 1,
+      "coldRatio": 1
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "S",
+      "condition": "horse-4",
+      "start": 4603.727272727273,
+      "cold": 0.0008138163939393939,
+      "warm": 0.000573947303030303,
+      "startRatio": 1.270548151419052,
+      "coldRatio": 1.1844713680674352
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "S",
+      "condition": "horse-6",
+      "start": 3439.163636363636,
+      "cold": 0.000679192848484848,
+      "warm": 0.0004624178484848486,
+      "startRatio": 0.9491489703343904,
+      "coldRatio": 0.9885331487760338
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "L",
+      "condition": "rag",
+      "start": 4214.854545454546,
+      "cold": 0.000779118545454545,
+      "warm": 0.0005817910909090908,
+      "startRatio": 1,
+      "coldRatio": 1
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "L",
+      "condition": "horse-4",
+      "start": 5414.927272727273,
+      "cold": 0.000913824939393939,
+      "warm": 0.0006026920909090905,
+      "startRatio": 1.2847245887920213,
+      "coldRatio": 1.1728958894962576
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "L",
+      "condition": "horse-6",
+      "start": 3578,
+      "cold": 0.0007247178181818185,
+      "warm": 0.0005079428181818182,
+      "startRatio": 0.8489023669532433,
+      "coldRatio": 0.9301765724996461
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "XXL",
+      "condition": "rag",
+      "start": 4163.890909090909,
+      "cold": 0.0007645741818181819,
+      "warm": 0.0005672467272727272,
+      "startRatio": 1,
+      "coldRatio": 1
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "XXL",
+      "condition": "horse-4",
+      "start": 5376.181818181818,
+      "cold": 0.0009265221212121213,
+      "warm": 0.0006134921212121211,
+      "startRatio": 1.2911437728697808,
+      "coldRatio": 1.2118145540944398
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "XXL",
+      "condition": "horse-6",
+      "start": 3628.3818181818183,
+      "cold": 0.0007384940909090908,
+      "warm": 0.000521719090909091,
+      "startRatio": 0.87139214196512,
+      "coldRatio": 0.9658893910763874
+    }
+  ]
+}
