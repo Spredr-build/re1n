@@ -9,6 +9,22 @@
       "runs": 45
     },
     {
+      "cond": "rag2",
+      "name": "RAG, divisor 0.2",
+      "accuracy": 0.4444444444444444,
+      "low": 0.30938708549039107,
+      "high": 0.5882411658363468,
+      "runs": 45
+    },
+    {
+      "cond": "rag2b",
+      "name": "RAG, divisor 0.2, presupuesto de Rein",
+      "accuracy": 0.4222222222222222,
+      "low": 0.2896848798168781,
+      "high": 0.566994672040555,
+      "runs": 45
+    },
+    {
       "cond": "rein2",
       "name": "Rein 0.2",
       "accuracy": 0.5555555555555556,
@@ -21,6 +37,8 @@
     {
       "domain": "Code Repository Understanding",
       "cells": [
+        "80.0 % (5)",
+        "100.0 % (5)",
         "80.0 % (5)",
         "60.0 % (5)"
       ],
@@ -41,6 +59,8 @@
       "domain": "Long In-context Learning",
       "cells": [
         "37.5 % (8)",
+        "50.0 % (8)",
+        "25.0 % (8)",
         "37.5 % (8)"
       ],
       "vsTodo": {
@@ -60,6 +80,8 @@
       "domain": "Long Structured Data Understanding",
       "cells": [
         "75.0 % (8)",
+        "50.0 % (8)",
+        "37.5 % (8)",
         "62.5 % (8)"
       ],
       "vsTodo": {
@@ -79,6 +101,8 @@
       "domain": "Long-dialogue History Understanding",
       "cells": [
         "37.5 % (8)",
+        "25.0 % (8)",
+        "25.0 % (8)",
         "75.0 % (8)"
       ],
       "vsTodo": {
@@ -98,6 +122,8 @@
       "domain": "Multi-Document QA",
       "cells": [
         "62.5 % (8)",
+        "37.5 % (8)",
+        "50.0 % (8)",
         "37.5 % (8)"
       ],
       "vsTodo": {
@@ -117,6 +143,8 @@
       "domain": "Single-Document QA",
       "cells": [
         "37.5 % (8)",
+        "25.0 % (8)",
+        "50.0 % (8)",
         "62.5 % (8)"
       ],
       "vsTodo": {
@@ -139,16 +167,44 @@
       "losses": 7,
       "ties": 30,
       "p": 1
+    },
+    "rein2-rag2": {
+      "wins": 12,
+      "losses": 7,
+      "ties": 26,
+      "p": 0.359283447265625
+    },
+    "rein2-rag2b": {
+      "wins": 10,
+      "losses": 4,
+      "ties": 31,
+      "p": 0.1795654296875
+    },
+    "rag2-rag": {
+      "wins": 2,
+      "losses": 6,
+      "ties": 37,
+      "p": 0.2890625
     }
   },
   "tokens": {
     "rag": 8305.355555555556,
+    "rag2": 2920.8888888888887,
+    "rag2b": 3606.9777777777776,
     "rein2": 4339.866666666667
   },
   "cost": {
     "rag": {
       "answer": 0.0013263355555555554,
       "total": 0.0013263355555555554
+    },
+    "rag2": {
+      "answer": 0.0007328777777777777,
+      "total": 0.0007328777777777777
+    },
+    "rag2b": {
+      "answer": 0.0007787088888888891,
+      "total": 0.0007787088888888891
     },
     "rein2": {
       "answer": 0.0023700777777777783,

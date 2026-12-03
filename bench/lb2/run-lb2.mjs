@@ -173,5 +173,5 @@ for (const cond of ['rein', 'rein2', 'rag', 'rag2', 'rag2b', 'todo'].filter((one
   });
   await pool(jobs, cond === 'todo' ? parallelTodo : parallel);
 }
-writeFileSync(`${out}/compile.json`, JSON.stringify(compileBill));
+if (compileBill.calls) writeFileSync(`${out}/compile.json`, JSON.stringify(compileBill));
 console.log(`spent $${spent.toFixed(2)} (compile $${compileBill.dollars.toFixed(2)} in ${compileBill.calls} calls)`);
