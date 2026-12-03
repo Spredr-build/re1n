@@ -82,5 +82,6 @@ Las 90 preguntas, con las tres condiciones y sin errores.
 - **H2: no se cumple.** Rein acierta menos que rag: 9 a 17 (p = 0,17, no significativo).
 - **H3: se cumple.** Lee el 2,4 % de los tokens y cuesta $0,042 contra $0,068, compilación incluida.
 - **Lectura:** Rein no sirve para cualquier contexto tal como está. Solo gana con un documento. Pierde fuerte en datos estructurados, donde el recorte de tablas (`trimTables`, medido en una tienda) esconde las filas que la pregunta necesita recorrer, y en varios documentos.
+- **Corrección (mismo día, después de leer los contextos):** la causa escrita arriba está mal. En esos contextos no hay ninguna tabla con `|`, así que el recorte de tablas no tocó nada. La causa es el divisor de la 0.1: un JSON de una línea o un CSV quedaban como un solo pedazo cortado en 900 caracteres al mostrarlo, y el modelo nunca veía el 74 % del texto de datos estructurados. Ver PREREGISTRO-lb2-rein2.md.
 - **8 respuestas de Rein no tienen letra:** buscó, no encontró y no quiso adivinar. Cuentan como error, como estaba escrito. Al azar habría acertado unas 2.
 - **Gasto:** $6,48 en responder y $3,58 en compilar, con la prueba piloto incluida.

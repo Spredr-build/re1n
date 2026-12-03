@@ -1,0 +1,91 @@
+✓ rein2 Code Repository Understanding        short  C/C start    3861 · $0.0005 · 1t · total $0.22
+✗ rein2 Long In-context Learning             medium B/D start    3958 · $0.0018 · 2t · total $0.23
+✓ rein2 Code Repository Understanding        short  D/D start    4207 · $0.0007 · 1t · total $0.24
+✗ rein2 Code Repository Understanding        medium C/D start    5268 · $0.0010 · 1t · total $0.31
+✓ rein2 Long In-context Learning             short  D/D start    4776 · $0.0025 · 2t · total $0.33
+✓ rein2 Long In-context Learning             short  B/B start    4059 · $0.0008 · 1t · total $0.37
+✗ rein2 Long In-context Learning             medium D/A start    5369 · $0.0015 · 1t · total $0.40
+✗ rein2 Long In-context Learning             medium B/C start    4000 · $0.0007 · 1t · total $0.45
+✓ rein2 Code Repository Understanding        medium C/C start    4696 · $0.0007 · 1t · total $0.51
+✗ rein2 Code Repository Understanding        medium C/B start    4099 · $0.0009 · 1t · total $0.51
+✗ rein2 Long Structured Data Understanding   short  B/C start    3568 · $0.0005 · 1t · total $0.51
+✓ rein2 Long In-context Learning             medium D/D start    5652 · $0.0011 · 1t · total $0.52
+✗ rein2 Long In-context Learning             medium null/D start    3924 · $0.0048 · 4t · total $0.58
+✗ rein2 Long In-context Learning             medium null/C start    3741 · $0.0021 · 2t · total $0.59
+✓ rein2 Long Structured Data Understanding   medium B/B start    5964 · $0.0018 · 1t · total $0.81
+✓ rein2 Long Structured Data Understanding   medium D/D start    4414 · $0.0046 · 3t · total $0.89
+✓ rein2 Long-dialogue History Understanding  short  D/D start    3693 · $0.0216 · 8t · total $1.00
+✗ rein2 Long-dialogue History Understanding  short  B/A start    4231 · $0.0043 · 3t · total $1.07
+✓ rein2 Long Structured Data Understanding   medium C/C start    4403 · $0.0007 · 1t · total $1.08
+✓ rein2 Long-dialogue History Understanding  medium C/C start    3504 · $0.0019 · 2t · total $1.09
+✗ rein2 Long Structured Data Understanding   medium null/D start    4230 · $0.0153 · 5t · total $1.12
+✓ rein2 Long-dialogue History Understanding  short  D/D start    4588 · $0.0024 · 2t · total $1.24
+✗ rein2 Multi-Document QA                    short  A/C start    3889 · $0.0008 · 1t · total $1.33
+✓ rein2 Long Structured Data Understanding   short  A/A start    7135 · $0.0012 · 1t · total $1.36
+✓ rein2 Multi-Document QA                    short  B/B start    5389 · $0.0009 · 1t · total $1.44
+✗ rein2 Long-dialogue History Understanding  medium B/C start    3219 · $0.0004 · 1t · total $1.45
+✗ rein2 Long Structured Data Understanding   medium A/C start    5692 · $0.0057 · 3t · total $1.47
+✓ rein2 Long-dialogue History Understanding  medium B/B start    4036 · $0.0016 · 2t · total $1.51
+✓ rein2 Long-dialogue History Understanding  medium A/A start    4073 · $0.0005 · 1t · total $1.52
+✓ rein2 Multi-Document QA                    short  A/A start    3691 · $0.0016 · 2t · total $1.53
+✓ rein2 Long-dialogue History Understanding  medium C/C start    3775 · $0.0034 · 3t · total $1.56
+✗ rein2 Multi-Document QA                    short  B/C start    3918 · $0.0006 · 1t · total $1.60
+✓ rein2 Single-Document QA                   short  B/B start    4168 · $0.0009 · 1t · total $1.66
+✗ rein2 Multi-Document QA                    medium A/D start    3734 · $0.0008 · 1t · total $1.67
+✗ rein2 Multi-Document QA                    short  A/B start    4137 · $0.0024 · 2t · total $1.67
+✓ rein2 Long Structured Data Understanding   medium B/B start    4598 · $0.0017 · 2t · total $1.68
+✗ rein2 Multi-Document QA                    short  A/D start    4079 · $0.0006 · 1t · total $1.69
+✓ rein2 Single-Document QA                   short  B/B start    4098 · $0.0005 · 1t · total $1.69
+✓ rein2 Single-Document QA                   medium B/B start    3566 · $0.0008 · 1t · total $1.75
+✓ rein2 Single-Document QA                   short  A/A start    5189 · $0.0035 · 2t · total $1.76
+✗ rein2 Single-Document QA                   short  C/B start    4230 · $0.0007 · 1t · total $1.76
+✗ rein2 Single-Document QA                   medium A/C start    3464 · $0.0006 · 1t · total $1.83
+✓ rein2 Multi-Document QA                    medium C/C start    4387 · $0.0026 · 2t · total $1.84
+✗ rein2 Single-Document QA                   medium A/B start    4670 · $0.0009 · 1t · total $1.84
+✓ rein2 Single-Document QA                   medium D/D start    3952 · $0.0019 · 2t · total $1.86
+✗ rag  Long In-context Learning             medium B/D start    2938 · $0.0005 · 1t · total $1.86
+✓ rag  Code Repository Understanding        medium C/C start    3293 · $0.0005 · 1t · total $1.86
+✓ rag  Code Repository Understanding        medium B/B start    3862 · $0.0006 · 1t · total $1.86
+✗ rag  Long In-context Learning             medium D/C start    2605 · $0.0006 · 1t · total $1.86
+✓ rag  Code Repository Understanding        short  D/D start    8117 · $0.0011 · 1t · total $1.86
+✓ rag  Code Repository Understanding        short  C/C start    2536 · $0.0005 · 1t · total $1.87
+✗ rag  Long In-context Learning             short  B/D start    3313 · $0.0006 · 1t · total $1.87
+✗ rag  Code Repository Understanding        medium C/D start    6338 · $0.0012 · 1t · total $1.87
+✗ rag  Long Structured Data Understanding   short  D/C start    2794 · $0.0006 · 1t · total $1.87
+✗ rag  Long In-context Learning             short  C/B start    3053 · $0.0007 · 1t · total $1.87
+✓ rag  Long Structured Data Understanding   medium C/C start   33982 · $0.0036 · 1t · total $1.87
+✓ rag  Long In-context Learning             medium D/D start    3973 · $0.0012 · 1t · total $1.87
+✓ rag  Long In-context Learning             medium D/D start    3532 · $0.0009 · 1t · total $1.87
+✗ rag  Long In-context Learning             medium D/A start    3400 · $0.0009 · 1t · total $1.87
+✓ rag  Long Structured Data Understanding   medium D/D start   28450 · $0.0031 · 1t · total $1.88
+✓ rag  Long Structured Data Understanding   short  A/A start   62998 · $0.0066 · 1t · total $1.88
+✓ rag  Long Structured Data Understanding   medium B/B start    2699 · $0.0006 · 1t · total $1.89
+✓ rag  Long In-context Learning             medium C/C start    3301 · $0.0010 · 1t · total $1.89
+✓ rag  Long-dialogue History Understanding  medium C/C start    2192 · $0.0004 · 1t · total $1.89
+✗ rag  Long-dialogue History Understanding  medium B/C start    2126 · $0.0002 · 1t · total $1.89
+✗ rag  Long-dialogue History Understanding  medium c/A start    3776 · $0.0006 · 1t · total $1.89
+✗ rag  Long Structured Data Understanding   medium C/D start   30105 · $0.0035 · 1t · total $1.89
+✗ rag  Long-dialogue History Understanding  medium null/B start    2061 · $0.0004 · 1t · total $1.89
+✓ rag  Long Structured Data Understanding   medium C/C start   30778 · $0.0036 · 1t · total $1.89
+✓ rag  Long-dialogue History Understanding  medium C/C start    3124 · $0.0005 · 1t · total $1.90
+✓ rag  Long Structured Data Understanding   medium B/B start    4705 · $0.0013 · 1t · total $1.90
+✗ rag  Multi-Document QA                    short  B/C start    2735 · $0.0005 · 1t · total $1.90
+✗ rag  Multi-Document QA                    medium D/C start    3034 · $0.0007 · 1t · total $1.90
+✓ rag  Multi-Document QA                    short  A/A start    2730 · $0.0005 · 1t · total $1.90
+✗ rag  Multi-Document QA                    medium A/D start    2540 · $0.0004 · 1t · total $1.90
+✓ rag  Multi-Document QA                    short  B/B start    3940 · $0.0009 · 1t · total $1.90
+✗ rag  Long-dialogue History Understanding  short  C/A start   21156 · $0.0030 · 1t · total $1.90
+✓ rag  Multi-Document QA                    short  C/C start    2965 · $0.0007 · 1t · total $1.90
+✓ rag  Single-Document QA                   short  B/B start    2813 · $0.0004 · 1t · total $1.90
+✓ rag  Multi-Document QA                    short  D/D start    2722 · $0.0006 · 1t · total $1.90
+✓ rag  Single-Document QA                   medium B/B start    2292 · $0.0005 · 1t · total $1.90
+✓ rag  Single-Document QA                   short  B/B start    2820 · $0.0006 · 1t · total $1.91
+✓ rag  Multi-Document QA                    short  B/B start    2982 · $0.0008 · 1t · total $1.91
+✗ rag  Single-Document QA                   medium A/C start    2123 · $0.0004 · 1t · total $1.91
+✗ rag  Single-Document QA                   medium A/B start    3269 · $0.0006 · 1t · total $1.91
+✗ rag  Long-dialogue History Understanding  short  A/D start   21478 · $0.0041 · 1t · total $1.91
+✗ rag  Single-Document QA                   medium B/D start    2624 · $0.0010 · 1t · total $1.91
+✗ rag  Single-Document QA                   short  C/B start    2639 · $0.0007 · 1t · total $1.91
+✓ rag  Long-dialogue History Understanding  short  D/D start   23936 · $0.0049 · 1t · total $1.92
+✗ rag  Single-Document QA                   short  B/A start    4892 · $0.0031 · 1t · total $1.92
+spent $1.92 (compile $1.75 in 3507 calls)

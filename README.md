@@ -23,10 +23,24 @@ Rein is the engine that decides how a model behaves when it works with what an a
 - **how the owner's rules reach it**;
 - **what it remembers** of each person.
 
-It was built and measured over six preregistered versions (once under the working name *horse*), against stuffing
-everything into the prompt and against RAG, with Claude Haiku 5.5 and Claude Opus 5.5.
+It was built and measured over six preregistered versions on one business's files (once under the working name
+*horse*), then against public benchmarks, where version 0.1 lost and 0.2 was written to fix what they showed. Rivals:
+stuffing everything into the prompt and RAG, with Claude Haiku 5.5 and Claude Opus 5.5.
 
-| On 55 questions, 10 of them written before any run | Rein | RAG | Everything in the prompt |
+**On any kind of context.** LongBench v2, the public long-context benchmark, multiple choice, Haiku 5.5:
+
+| | Rein 0.2 | RAG | The whole context | Rein 0.1 |
+|---|---|---|---|---|
+| 45 questions never run before | **55.6 %** | 53.3 % | not run | not run |
+| The 90 questions that showed 0.1's flaws (not independent) | **64.4 %** | 56.7 % | 61.1 % | 47.8 % |
+| Tokens read before thinking, on those 90 | 4,165 | 7,534 | 147,373 | 3,494 |
+
+On unseen questions Rein 0.2 ties RAG (8 wins, 7 losses) reading half its tokens. On the 90 it is level with the whole
+context (7–4, p = 0.55) reading 2.8 % of it. It still loses on several documents at once. See thesis 9.
+
+**On one business's files**, the form measured in v6 (*horse-6*, available as options):
+
+| On 55 questions, 10 of them written before any run | Rein (horse-6) | RAG | Everything in the prompt |
 |---|---|---|---|
 | Correct answers, Haiku 5.5 | **99.2 %** | 89.7 % | not run in v6 (97–99 % in v2) |
 | Correct answers, Opus 5.5 | **99.7 %** | 90.3 % | not run in v6 (97–99 % in v2) |
@@ -60,17 +74,21 @@ Rein against RAG, the same question, size and round, in pairs: Haiku **51 wins, 
 ┌──────────────────────────────────────┐   ┌────────────────────────────────────────────────────┐
 │ compile, with a model you choose     │   │ prefix (cached between tasks):                     │
 │  · a short note per file             │──▶│   purpose · every rule, numbered                   │
-│    («2025 list, no longer valid»)    │   │ first message:                                     │
-│  · the questions each file answers,  │   │   the 5 pieces most like the request, grouped by   │
-│    in a customer's words (doc2query) │   │   file under its note; tables trimmed to the rows  │
-│  · the subjects of each rule         │   │   that touch the request; «remember rules 4, 5»;   │
+│    («2025 list, no longer valid»)    │   │ first message, within a budget of tokens: all of   │
+│  · the questions each file answers,  │   │   it if it fits, else the pieces most like it, by  │
+│    in other words (doc2query)        │   │   file under its note, in the file's order;        │
+│  · the subjects of each rule         │   │   «remember rules 4, 5»;                           │
 │  · a person's notes → what is true   │   │   what is true today of the person                 │
-│    today (only when they change)     │   │ one tool, `knowledge`, to search or read for more  │
+│    today (only when they change)     │   │ one tool, `knowledge`, to search or read by pages  │
 └──────────────────────────────────────┘   └────────────────────────────────────────────────────┘
 ```
 
 **The search** is BM25 over each piece. It also reads, alongside the piece, its file's compiled note and the questions
 the file answers. That is how «when do I get my money back?» finds «refund» without embeddings.
+
+**The pieces** are at most about 900 characters whatever the text's shape: rows (markdown, CSV, TSV, aligned
+columns) in runs that repeat the header, code and dialogue in whole lines, prose in sentences, and anything still too
+long cut at the last comma, brace or space. Nothing is ever cut off when shown. Words are read in any script.
 
 **Compiling again** only asks about what changed. Compiling 489 KB of files costs about $0.07 with Claude Haiku 5.5.
 
@@ -85,10 +103,11 @@ retracted stays here.
 | 2 | When there is much to know, reading pieces costs a fraction of stuffing everything. | **Held, against that rival only** | The same tasks under both, cost from the API's usage, with a warm and an expired cache. | 489 KB, Opus: $0.017 vs $0.102 warm, $0.026 vs $1.547 cold. **With few files and a warm cache there is no saving:** at 11 KB, $0.015 vs $0.010. |
 | 3 | Stuffing everything makes a cheap model worse as the files grow. | **Retracted** | v1 showed Haiku falling from 91 % to 81 %. v2 gave every condition the same tools and the same memory. | With equal tools and memory, stuffing scored 97–99 % even at 489 KB. The v1 drop came from those differences, not from the context's size. |
 | 4 | Compiling when something is written answers what retrieval alone cannot: stale data, today's facts about a person, rules tied to data. | **Held** | RAG and RAG-with-search as rivals, the same tools and notes for all, a 2025 price list left in the files as a trap, 10 questions unseen by any version (v2, v3). | Opus on unseen questions: 100 % vs 90 % (6–0, p = 0.031). On the stale price, RAG was right 13 % of the time; Rein 100 %. |
-| 5 | Rein can read less than RAG and still be right more often. | **Held** | Four cuts measured one by one (v5, v6), with 10 more unseen questions built to break the table trim. | v6: 0.85–0.95× RAG's tokens, 0.93–0.97× its cold cost, 51–4 and 32–1 against it. |
+| 5 | Rein can read less than RAG and still be right more often. | **Held, in the horse-6 form** (Rein 0.2's defaults read 1.6× RAG on the store, see thesis 9) | Four cuts measured one by one (v5, v6), with 10 more unseen questions built to break the table trim. | v6: 0.85–0.95× RAG's tokens, 0.93–0.97× its cold cost, 51–4 and 32–1 against it. |
 | 6 | Writing table rows in TOON instead of JSON saves meaningfully. | **Not supported** | The same condition with TOON and with JSON rows (v1, v2). | No change in accuracy, under 5 % fewer input tokens: Rein already brings few rows. |
 | 7 | Reading in pieces is enough for an agent's memory of long conversations. | **Not supported** | LongMemEval (ICLR 2025), the public memory benchmark: 120 questions sampled by type from `longmemeval_s_cleaned`, about 167,000 tokens of chat history each, Haiku 5.5, graded with the benchmark's own prompts (by Claude Opus 5.5, not GPT-4o). Preregistered in `bench/PREREGISTRO-lme.md`. | The whole history: 85.8 %. Rein: 72.5 %, losing 5–21 in pairs (p = 0.0025), level with RAG (70.8 %). Rein fails where answers gather many sessions: 35 % vs 70 % on multi-session questions. It reads 1.6 % of the tokens and costs $0.052 vs $0.084 per question, compile included. |
-| 8 | Rein works for any kind of context, not only a business's files. | **Not supported** | LongBench v2, the public long-context benchmark: 90 multiple-choice questions, 15 from each of its 6 kinds of context (one document, several documents, long in-context learning, dialogue history, code repositories, structured data), short and medium lengths, Haiku 5.5, graded by the letter with no judge. Preregistered in `bench/PREREGISTRO-lb2.md`. | The whole context 61.1 %, RAG 56.7 %, Rein 47.8 % (7–19 against the whole context, p = 0.029). Rein wins only on single documents (86.7 % vs 66.7 %) and loses hardest on structured data (26.7 % vs 73.3 %), where its table trim hides the rows a question has to walk. |
+| 8 | Rein works for any kind of context, not only a business's files. | **Not supported** | LongBench v2, the public long-context benchmark: 90 multiple-choice questions, 15 from each of its 6 kinds of context (one document, several documents, long in-context learning, dialogue history, code repositories, structured data), short and medium lengths, Haiku 5.5, graded by the letter with no judge. Preregistered in `bench/PREREGISTRO-lb2.md`. | The whole context 61.1 %, RAG 56.7 %, Rein 47.8 % (7–19 against the whole context, p = 0.029). Rein wins only on single documents (86.7 % vs 66.7 %) and loses hardest on structured data (26.7 % vs 73.3 %). The cause was in the code, not in the idea: Rein 0.1's chunker assumed markdown, so a one-line JSON or a CSV became one piece cut at 900 characters when shown, and the model never saw 74 % of the structured-data text (23 % of code). Rein 0.2 is the fix, preregistered in `bench/PREREGISTRO-lb2-rein2.md`. |
+| 9 | Rein 0.2, with a budget of tokens instead of a count of pieces, reading everything when it fits, and a chunker that hides nothing, works on any kind of context without losing the store. | **Held against RAG; level with the whole context only on questions already seen** | Preregistered in `bench/PREREGISTRO-lb2-rein2.md` after reading 0.1's code, committed before running. 45 LongBench v2 questions never run before (Rein 0.2 and RAG), the same 90 as thesis 8, and the 55 store tasks against horse-6 (Haiku, 495 runs). RAG's baseline frozen on the 0.1 chunker. | Unseen: 55.6 % vs RAG 53.3 % (8–7), 0.52× its tokens. The 90: 64.4 % vs the whole context 61.1 % (7–4, p = 0.55) and Rein 0.1 47.8 % (19–4, p = 0.003); structured data 26.7 % → 73.3 %. Store: 99.4 % vs horse-6 99.2 % (4–3), but 1.6× RAG's tokens instead of 0.9×. |
 
 What did not reach its preregistered goal, and was reported as such:
 
@@ -139,14 +158,17 @@ And what it is worth:
 
 ## What it does not show
 
-- **Outside a business's files, Rein loses, measured.** On LongBench v2, across six kinds of real context, Rein scored 47.8 % against 61.1 % for the whole context and 56.7 % for RAG (thesis 8). Its defaults were tuned on one kind of data, a store, and they do not carry over: the table trim hurts structured data, and 8 pieces are not enough for several documents or a code repository.
-- **Long conversational memory is a weak spot, measured.** On LongMemEval, the public memory benchmark, Rein scored 72.5 % against 85.8 % for the whole history (thesis 7). Questions that gather many sessions need to see them all, and 8 pieces are not enough. Rein is built and measured for what a business knows, not for walking a long chat history.
+- **Rein 0.1 lost outside a business's files; 0.2 is measured on few unseen questions.** 45 unseen LongBench v2 questions are enough to say it does not lose to RAG, not that it wins. The whole context was not run on them. On the 90 where it is level with the whole context, the fixes were written after seeing 0.1's results on those same questions, by kind of context.
+- **Several documents at once is still weak.** Rein 0.2 loses to RAG there in both sets (2–4 and 1–3).
+- **Rein 0.2 reads more than horse-6 on the store.** Its budget is 2,000 tokens counted as 4 characters each; Spanish with tables and numbers packs fewer, so it read about 3,000. For the lean form: `{ pieces: 5, budget: Infinity, whole: 0, trimTables: true }`.
+- **Rein 0.1 on LongBench v2 (thesis 8).** On LongBench v2, across six kinds of real context, Rein scored 47.8 % against 61.1 % for the whole context and 56.7 % for RAG (thesis 8). Its engine assumed the shape of the one kind of data it was tuned on, a store written in markdown: text in any other shape was partly never shown, a long file could not be read, and words outside the Latin alphabet were dropped.
+- **Long conversational memory is a weak spot, measured on 0.1, not yet on 0.2.** On LongMemEval, the public memory benchmark, Rein scored 72.5 % against 85.8 % for the whole history (thesis 7). Questions that gather many sessions need to see them all, and 8 pieces are not enough. Rein is built and measured for what a business knows, not for walking a long chat history.
 
 - **One business, one language.** One invented store, in Spanish, with single-turn questions. Rein ships English texts, but they are not measured.
 - **Not compared with market products or public benchmarks yet.** The rivals are techniques built inside the bench (stuffing, RAG, RAG with search), not products such as Mem0, Zep, Letta or a hosted RAG, and not public benchmarks such as LongMemEval or LoCoMo. Published studies point the same way (`bench/ESTADO-DEL-ARTE.md`), but their numbers are not comparable with these.
 - **One author.** The same person wrote the store, the questions, the checks and Rein. Preregistration and unseen questions reduce this bias; they do not remove it.
 - **No embeddings rival.** RAG here searches by words (BM25), not by meaning. A RAG with embeddings would find some answers ours missed.
-- **The table trim and listing questions.** With Haiku, the trim lost 3 times on «what kinds of paint do you sell?» (0–3 against horse-4 on unseen questions, p = 0.25, not significant). Questions that ask to list want the whole table: if your agent asks many, try `trimTables: false`.
+- **The table trim and listing questions.** Off by default since 0.2. With Haiku, the trim lost 3 times on «what kinds of paint do you sell?» (0–3 against horse-4 on unseen questions, p = 0.25, not significant). Questions that ask to list want the whole table: if your agent asks many, try `trimTables: false`.
 - **Not measured:** the MCP path, multi-turn conversations, real agents and real files. In the MCP path rules are recalled by their text, since a client does not see Rein's prefix.
 
 ## Using it
@@ -167,8 +189,12 @@ const { prefix, first, tools, run, withRules } = rein.context({ request, subject
 // results of your own tools: withRules(text), so the rules that touch that data reach the model
 ```
 
-`compile` takes any `ask(system, content, { schema })`; Rein depends on no provider. Each v6 choice is an option that can
-go back to the measured horse-4 form: `listPaths`, `trimTables`, `oneTool` and `rulesByNumber`.
+`compile` takes any `ask(system, content, { schema })`; Rein depends on no provider.
+
+Options of `createRein`: `budget` (tokens read before thinking and per tool answer, 2,000), `whole` (read everything
+when it costs this or less; the budget by default), `pieces` (a cap on pieces, none by default), `trimTables` (off), and
+the v6 choices `listPaths`, `oneTool` and `rulesByNumber`. The horse-6 form measured on the store is
+`{ pieces: 5, budget: Infinity, whole: 0, trimTables: true }`.
 
 ### Over MCP, without code
 
@@ -184,9 +210,9 @@ Tools: `rein_context` (call it first), `search_knowledge`, `read_knowledge`, `re
 
 ```
 engine/   @spredr/rein: compile, context, memory, the MCP server and the CLI. No runtime dependencies.
-          npm test runs 9 tests that spend nothing, one with the MCP server as a real process.
+          npm test runs 13 tests that spend nothing, one with the MCP server as a real process.
 bench/    the experiments: the generated world, the conditions, the runners, the analyses, the preregistrations
-          (PREREGISTRO-v2 … v6), the results (RESULTS.md), the state of the art (ESTADO-DEL-ARTE.md), and every answer.
+          (PREREGISTRO-v2 … v6, -lme, -lb2, -lb2-rein2), the results (RESULTS.md), the state of the art (ESTADO-DEL-ARTE.md), and every answer.
 bench/v1/ the first version, frozen with the code that graded it.
 docs/     the charts in this README (drawn from bench/runs by bench/src/charts.mjs) and spredr's mark.
 ```
@@ -198,6 +224,8 @@ To reproduce the analyses without spending anything:
 ```sh
 cd bench && npm install && npm run analyze                 # v5 and v6, graded again from the stored answers
 node src/charts.mjs                                       # the README's charts, from those numbers
+node src/analyze-v7.mjs                                   # Rein 0.2 on the store
+node lb2/analyze-lb2.mjs; node lb2/analyze-lb2.mjs lb2/runs-fresh   # LongBench v2 (the data: lb2/data, not in git)
 node src/analyze2.mjs runs/v2-haiku runs/v2-opus          # v2
 cd v1 && node src/analyze.mjs results/results-v2-haiku results/results-v2-opus --drop=cotizacion --set=dev
 ```

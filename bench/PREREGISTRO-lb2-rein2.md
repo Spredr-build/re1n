@@ -89,3 +89,52 @@ Rein 0.1 vive en el commit `a48468f`, y sus 90 respuestas se reusan sin volver a
 ## Cambios después de escribir esto
 
 (ninguno)
+
+## Resultado (3 de diciembre, después de correr; nada de lo de arriba se cambió)
+
+Todas las corridas terminaron, sin errores y dentro de los topes. Gasto: piloto $0,30, tienda $0,51 (con compilar),
+preguntas nuevas $1,92, las 90 de siempre $3,12. Total $5,85.
+
+**B. 45 preguntas nuevas (la que cuenta)**
+
+| condición | aciertos (IC 95 %) | arranque (tok) | costo por pregunta |
+|---|---|---|---|
+| RAG | 53,3 % (39,1–67,1) | 8.305 | $0,0013 |
+| Rein 0.2 | 55,6 % (41,2–69,1) | 4.340 | $0,042 (compilar $0,039) |
+
+- **H1: se cumple.** Rein 0.2 no pierde contra RAG: gana 8, pierde 7 (p = 1). Arranca con 0,52× los tokens de RAG.
+  Con 45 preguntas el intervalo es ancho: es un empate, no una victoria.
+- Por clase (Rein contra RAG): diálogo 3 a 0, un documento 2 a 0, aprendizaje con ejemplos 2 a 2, código 0 a 1, datos
+  estructurados 0 a 1, varios documentos 1 a 3.
+
+**A. Las mismas 90 (no independiente)**
+
+| condición | aciertos (IC 95 %) | arranque (tok) | costo por pregunta |
+|---|---|---|---|
+| contexto completo | 61,1 % (50,8–70,5) | 147.373 | $0,068 |
+| RAG | 56,7 % (46,4–66,4) | 7.534 | $0,001 |
+| Rein 0.1 | 47,8 % (37,8–58,0) | 3.494 | $0,042 |
+| Rein 0.2 | **64,4 %** (54,1–73,6) | 4.165 | $0,038 |
+
+- **H2: se cumple.** Rein 0.2 le gana a Rein 0.1: 19 a 4 (p = 0,0026).
+- **H3 (sin meta):** contra el contexto completo, 7 a 4 (p = 0,55): no hay diferencia significativa, leyendo el 2,8 % de
+  los tokens. Contra RAG, 15 a 8 (p = 0,21).
+- Por clase: datos estructurados pasa de 26,7 % a 73,3 %, igual al contexto completo. Código de 33,3 % a 46,7 %. Diálogo
+  de 53,3 % a 80,0 %. Varios documentos sigue mal: 33,3 %, contra 40,0 % del contexto completo y 46,7 % de RAG.
+- Respuestas sin letra: 2, contra 8 de la 0.1.
+
+**C. La tienda (Haiku 5.5, 495 corridas)**
+
+- **H4: se cumple.** Contra horse-6: 4 a 3 en las 55 tareas (p = 1), 3 a 0 en las 10 nuevas (p = 0,25). Aciertos 99,4 %
+  (horse-6 99,2 %). Ya no falla «¿qué tipos de pintura venden?», que horse-6 fallaba porque recortaba la tabla.
+- **Lee más, como se esperaba, y más de lo estimado:** 1,57–1,61× el arranque de RAG (horse-6: 0,85–0,95×), con
+  costo frío 1,41–1,44× RAG. El presupuesto de 2.000 se calcula con 4 caracteres por token, y en español con tablas y
+  números cada token lleva menos caracteres: en la tienda, los pedazos ocupan unos 3.000 tokens reales.
+- Contra RAG sigue ganando: 51 a 3 (p < 0,001).
+
+**Decisión (la fijada):** H1 y H4 se cumplen, así que la 0.2 queda como la forma por defecto. La tesis 5 del README
+(«lee menos que RAG») vale para la forma horse-6, que sigue disponible con opciones, y no para los valores por defecto
+de la 0.2.
+
+**Lo que queda abierto:** varios documentos (Rein pierde contra RAG en las dos tandas), la estimación de tokens, el
+contexto completo en preguntas nuevas (no se corrió), y LongMemEval con la 0.2 (no se corrió).

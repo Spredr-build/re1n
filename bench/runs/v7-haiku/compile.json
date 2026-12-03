@@ -1,0 +1,19 @@
+{
+  "S-pkg": {
+    "dollars": 0.0042572,
+    "calls": 30
+  },
+  "L-pkg": {
+    "dollars": 0.0171776,
+    "calls": 96
+  },
+  "XXL-pkg": {
+    "dollars": 0.06836560000000001,
+    "calls": 96
+  },
+  "bill": {
+    "calls": 0,
+    "cost": 0,
+    "cached": 0
+  }
+}

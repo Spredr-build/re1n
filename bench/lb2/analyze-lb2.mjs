@@ -28,7 +28,7 @@ function pair(a, b, filter = () => true) {
   }
   return { wins, losses, ties, p: sign(wins, losses) };
 }
-const lines = [`preguntas con las tres condiciones: ${[...new Set(rows.map((row) => row.id))].filter((id) => CONDS.every(([cond]) => rows.some((row) => row.id === id && row.cond === cond))).length}`, ''];
+const lines = [`preguntas con todas las condiciones: ${[...new Set(rows.map((row) => row.id))].filter((id) => CONDS.every(([cond]) => rows.some((row) => row.id === id && row.cond === cond))).length}`, ''];
 const figures = { accuracy: [], domains: [], pairs: {}, tokens: {}, cost: {} };
 lines.push('| condición | aciertos (IC 95 %) | arranque medio (tok) | costo por pregunta | corridas |', '|---|---|---|---|---|');
 for (const [cond, name] of CONDS) {
