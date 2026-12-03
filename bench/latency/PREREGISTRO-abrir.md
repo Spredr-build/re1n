@@ -26,3 +26,23 @@ lo mismo.
 ## Cambios después de escribir esto
 
 (ninguno)
+
+## Resultado (3 de diciembre, después de medir; nada de lo de arriba se cambió)
+
+Carga de la máquina: 3,1 al empezar, 4,0 al terminar. Resultados en `after-b/`. Mediana, en ms:
+
+| grupo | indexar (Rust) | abrir (Rust) | indexar ÷ abrir | indexar en JavaScript ÷ abrir |
+|---|---|---|---|---|
+| store S | 0,37 | 0,09 | 4,0× | 7,6× |
+| store L | 2,21 | 0,36 | 6,1× | 11,8× |
+| store XXL | 13,65 | 1,77 | 7,7× | 19,5× |
+| LongBench v2, menos de 150 KB | 2,46 | 0,39 | 6,4× | 18,2× |
+| LongBench v2, 150 a 400 KB | 7,91 | 1,08 | 7,3× | 20,2× |
+| LongBench v2, más de 400 KB | 17,09 | 2,11 | 8,1× | 16,5× |
+
+- **La tesis se cumple:** abrir es entre 4,0 y 8,1 veces más rápido que indexar en los seis grupos (la meta era 3×).
+- **Misma salida:** 26 tests, la paridad grande y un test que compara el contexto de un índice leído con uno construido.
+- **De punta a punta,** con el binario real: `rein context` sobre el store XXL tarda 7,0 ms de mediana con `index.json` y
+  19,1 ms sin él (40 arranques de cada uno, mientras corría esta medida, así que con la máquina ocupada para los dos).
+- **El costo:** `index.json` pesa 1,1 MB con el store XXL, el doble que `store.json`, porque guarda los pedazos y la
+  búsqueda ya armada.

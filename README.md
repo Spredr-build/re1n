@@ -262,10 +262,11 @@ SDK: `node harness.mjs <store> "<request>"`. `tools` come in the shape of Anthro
 `input_schema` to its own.
 
 Beside an agent in a VM, the process is a 5 MB binary with nothing to install. Serving the largest store of the
-bench (489 KB of files), it starts in 0.04 s and holds 12 MB of memory; the JavaScript engine held 82 MB, 43 of them
-Node itself. It builds a task's context in under 1 ms at the median, 1.3 to 1.8 times faster than JavaScript, though indexing a
-store is not faster (38 ms for the largest, once at start); the numbers, percentiles and machine are in
-[`bench/latency`](bench/latency/README.md). Either way Rein's time is nothing next to the model's.
+bench (489 KB of files), it holds 12 MB of memory; the JavaScript engine held 82 MB, 43 of them Node itself.
+`rein compile` writes the index beside the store (`index.json`), so starting opens it in 0.1 to 2 ms instead of
+indexing again, and a task's context takes under 0.35 ms at the median, 3.3 to 3.7 times faster than JavaScript. The
+numbers, percentiles and machine are in [`bench/latency`](bench/latency/README.md). Either way Rein's time is nothing
+next to the model's.
 
 ### As a Rust library
 
@@ -336,7 +337,7 @@ docs/                   the charts in this README (drawn from bench/runs by benc
 
 The branch `js` keeps the repository as it was before Rust, with the JavaScript engine as the package.
 
-`cargo test` runs 25 tests that spend nothing: the parity with the measured engine, Rein's behaviour, the resident
+`cargo test` runs 26 tests that spend nothing: the parity with the measured engine, Rein's behaviour, the resident
 process message by message for a harness and for MCP, and `rein mcp` as a real process.
 `REIN_PARITY=<file> cargo test --release` checks a bigger parity set, written by
 `node bench/engine-js/parity.mjs --big <file>`.
