@@ -4,3 +4,5 @@ node_modules/
 
 bench/lme/data/
 bench/lme/cache/
+bench/lb2/data/
+bench/lb2/cache/

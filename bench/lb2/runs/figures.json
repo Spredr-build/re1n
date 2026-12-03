@@ -1,0 +1,189 @@
+{
+  "accuracy": [
+    {
+      "cond": "todo",
+      "name": "the whole context",
+      "accuracy": 0.6111111111111112,
+      "low": 0.5078226845453937,
+      "high": 0.7053024113608994,
+      "runs": 90
+    },
+    {
+      "cond": "rag",
+      "name": "RAG",
+      "accuracy": 0.5666666666666667,
+      "low": 0.4636391101764269,
+      "high": 0.664235947367349,
+      "runs": 90
+    },
+    {
+      "cond": "rein",
+      "name": "Rein",
+      "accuracy": 0.4777777777777778,
+      "low": 0.37761880660358116,
+      "high": 0.5797561742151601,
+      "runs": 90
+    }
+  ],
+  "domains": [
+    {
+      "domain": "Code Repository Understanding",
+      "cells": [
+        "46.7 % (15)",
+        "46.7 % (15)",
+        "33.3 % (15)"
+      ],
+      "vsTodo": {
+        "wins": 0,
+        "losses": 2,
+        "ties": 13,
+        "p": 0.5
+      },
+      "vsRag": {
+        "wins": 1,
+        "losses": 3,
+        "ties": 11,
+        "p": 0.625
+      }
+    },
+    {
+      "domain": "Long In-context Learning",
+      "cells": [
+        "66.7 % (15)",
+        "60.0 % (15)",
+        "60.0 % (15)"
+      ],
+      "vsTodo": {
+        "wins": 2,
+        "losses": 3,
+        "ties": 10,
+        "p": 1
+      },
+      "vsRag": {
+        "wins": 2,
+        "losses": 2,
+        "ties": 11,
+        "p": 1
+      }
+    },
+    {
+      "domain": "Long Structured Data Understanding",
+      "cells": [
+        "73.3 % (15)",
+        "60.0 % (15)",
+        "26.7 % (15)"
+      ],
+      "vsTodo": {
+        "wins": 0,
+        "losses": 7,
+        "ties": 8,
+        "p": 0.015625
+      },
+      "vsRag": {
+        "wins": 0,
+        "losses": 5,
+        "ties": 10,
+        "p": 0.0625
+      }
+    },
+    {
+      "domain": "Long-dialogue History Understanding",
+      "cells": [
+        "73.3 % (15)",
+        "60.0 % (15)",
+        "53.3 % (15)"
+      ],
+      "vsTodo": {
+        "wins": 1,
+        "losses": 4,
+        "ties": 10,
+        "p": 0.375
+      },
+      "vsRag": {
+        "wins": 2,
+        "losses": 3,
+        "ties": 10,
+        "p": 1
+      }
+    },
+    {
+      "domain": "Multi-Document QA",
+      "cells": [
+        "40.0 % (15)",
+        "46.7 % (15)",
+        "26.7 % (15)"
+      ],
+      "vsTodo": {
+        "wins": 0,
+        "losses": 2,
+        "ties": 13,
+        "p": 0.5
+      },
+      "vsRag": {
+        "wins": 1,
+        "losses": 4,
+        "ties": 10,
+        "p": 0.375
+      }
+    },
+    {
+      "domain": "Single-Document QA",
+      "cells": [
+        "66.7 % (15)",
+        "66.7 % (15)",
+        "86.7 % (15)"
+      ],
+      "vsTodo": {
+        "wins": 4,
+        "losses": 1,
+        "ties": 10,
+        "p": 0.375
+      },
+      "vsRag": {
+        "wins": 3,
+        "losses": 0,
+        "ties": 12,
+        "p": 0.25
+      }
+    }
+  ],
+  "pairs": {
+    "rein-todo": {
+      "wins": 7,
+      "losses": 19,
+      "ties": 64,
+      "p": 0.028959274291992188
+    },
+    "rein-rag": {
+      "wins": 9,
+      "losses": 17,
+      "ties": 64,
+      "p": 0.16863754391670227
+    },
+    "rag-todo": {
+      "wins": 11,
+      "losses": 15,
+      "ties": 64,
+      "p": 0.557197093963623
+    }
+  },
+  "tokens": {
+    "todo": 147372.83333333334,
+    "rag": 7533.888888888889,
+    "rein": 3493.5666666666666
+  },
+  "cost": {
+    "todo": {
+      "answer": 0.06836755777777778,
+      "total": 0.06836755777777778
+    },
+    "rag": {
+      "answer": 0.0011490055555555554,
+      "total": 0.0011490055555555554
+    },
+    "rein": {
+      "answer": 0.002469366666666667,
+      "total": 0.042212449999999915
+    }
+  }
+}
