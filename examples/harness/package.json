@@ -1,0 +1,8 @@
+{
+  "name": "rein-harness-example",
+  "private": true,
+  "type": "module",
+  "description": "An agent's harness with Rein: the context before the model thinks, Rein answering its tool.",
+  "scripts": { "start": "node harness.mjs" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.16.0" }
+}

@@ -172,6 +172,12 @@ impl Rein {
             .collect()
     }
 
+    /// A task picked up where it was left, in another call or another process: `recalled` are the rules it already
+    /// recalled, as [`Context::recalled`] gave them.
+    pub fn resume(&self, recalled: impl IntoIterator<Item = String>) -> Context<'_> {
+        Context { rein: self, recalled: recalled.into_iter().collect(), first: String::new(), whole: false }
+    }
+
     pub fn context(&self, request: Request<'_>) -> Context<'_> {
         let mut context = Context { rein: self, recalled: HashSet::new(), first: String::new(), whole: false };
         let say = self.lang.texts();
@@ -324,6 +330,13 @@ impl Context<'_> {
     }
     pub fn tools(&self) -> &[Tool] {
         &self.rein.tools
+    }
+
+    /// The rules this task already recalled, in order, to [`Rein::resume`] it later.
+    pub fn recalled(&self) -> Vec<String> {
+        let mut recalled: Vec<String> = self.recalled.iter().cloned().collect();
+        recalled.sort();
+        recalled
     }
 
     /// Answers a call to one of Rein's tools; `None` for a tool that is not Rein's.

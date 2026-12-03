@@ -463,13 +463,13 @@ version = "0.2.0"
 dependencies = [
  "rein",
  "rein-anthropic",
- "rein-mcp",
+ "rein-server",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "rein-mcp"
+name = "rein-server"
 version = "0.2.0"
 dependencies = [
  "rein",

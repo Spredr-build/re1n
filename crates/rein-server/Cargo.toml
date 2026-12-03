@@ -1,6 +1,6 @@
 [package]
-name = "rein-mcp"
-description = "Rein as an MCP server over stdio: context, search, reading and memory for any agent."
+name = "rein-server"
+description = "Rein as a resident process over stdio: for the harness that calls the model, and for any MCP client."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

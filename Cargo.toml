@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/rein", "crates/rein-anthropic", "crates/rein-mcp", "crates/rein-cli"]
+members = ["crates/rein", "crates/rein-anthropic", "crates/rein-server", "crates/rein-cli"]
 
 [workspace.package]
 version = "0.2.0"
@@ -14,7 +14,7 @@ publish = false
 [workspace.dependencies]
 rein = { path = "crates/rein" }
 rein-anthropic = { path = "crates/rein-anthropic" }
-rein-mcp = { path = "crates/rein-mcp" }
+rein-server = { path = "crates/rein-server" }
 regex = "1.13"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

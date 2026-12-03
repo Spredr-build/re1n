@@ -1,0 +1,158 @@
+//! The resident process as its callers meet it, one JSON-RPC message at a time: an MCP client, and a harness.
+
+use rein::{Ask, AskError, Compile, File, Memory, Options, RuleSource, Store};
+use rein_server::Server;
+use serde_json::{Value, json};
+
+struct Fake;
+
+impl Ask for Fake {
+    fn ask(&mut self, system: &str, _content: &str) -> Result<String, AskError> {
+        Ok(if system.contains("Escribe de 5") { "¿Cuándo me devuelven la plata?" } else { "Plazos de devolución." }
+            .to_owned())
+    }
+
+    fn ask_json(&mut self, _: &str, _: &str, _: &Value) -> Result<Value, AskError> {
+        Ok(json!({ "rules": [{ "id": "R1", "topics": ["reembolso"] }] }))
+    }
+}
+
+fn store() -> Store {
+    let docs = [File::new("politicas/devoluciones.md", "# Devoluciones\n\nEl reembolso llega en 5 a 10 días hábiles.")];
+    let rules = [RuleSource::new("R1", "Nunca prometas un reembolso el mismo día.")];
+    Compile::new(&docs).rules(&rules).run(&mut Fake).unwrap()
+}
+
+fn server() -> Server {
+    Server::mcp(store(), Memory::default())
+}
+
+fn harness() -> Server {
+    Server::harness(store(), Memory::default(), Options::default())
+}
+
+fn request(server: &mut Server, id: u32, method: &str, params: &Value) -> Value {
+    let reply = server.handle(&json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params })).unwrap();
+    reply.get("result").cloned().unwrap_or_else(|| panic!("{method}: {reply}"))
+}
+
+fn call(server: &mut Server, id: u32, name: &str, arguments: &Value) -> Value {
+    server
+        .handle(&json!({ "jsonrpc": "2.0", "id": id, "method": "tools/call", "params": { "name": name, "arguments": arguments } }))
+        .expect("a call with an id is answered")
+}
+
+#[test]
+fn answers_initialize_and_lists_its_tools() {
+    let mut server = server();
+    let init = server.handle(
+        &json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18" } }),
+    );
+    assert_eq!(init.unwrap()["result"]["serverInfo"]["name"], "rein");
+    let list = server.handle(&json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" })).unwrap();
+    let names: Vec<&str> =
+        list["result"]["tools"].as_array().unwrap().iter().map(|tool| tool["name"].as_str().unwrap()).collect();
+    assert_eq!(names, ["rein_context", "search_knowledge", "read_knowledge", "rein_remember", "rein_memory"]);
+    assert_eq!(server.handle(&json!({ "jsonrpc": "2.0", "method": "notifications/initialized" })), None);
+}
+
+#[test]
+fn the_context_recalls_rules_by_their_text() {
+    let mut server = server();
+    let reply = call(&mut server, 3, "rein_context", &json!({ "request": "¿cuándo me devuelven la plata?" }));
+    let text = reply["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(text.contains("devoluciones"));
+    assert!(text.contains("Nunca prometas un reembolso"), "over MCP a rule is recalled by its text: {text}");
+}
+
+#[test]
+fn keeps_notes_and_reads_them_back() {
+    let mut server = server();
+    assert_eq!(
+        call(&mut server, 4, "rein_remember", &json!({ "subject": "Ana", "note": "Se mudó a Quito." }))["result"]["content"]
+            [0]["text"],
+        "ok"
+    );
+    let memory = call(&mut server, 5, "rein_memory", &json!({ "subject": "Ana" }));
+    assert!(memory["result"]["content"][0]["text"].as_str().unwrap().contains("Se mudó a Quito."));
+    assert_eq!(
+        call(&mut server, 6, "rein_memory", &json!({ "subject": "Nadie" }))["result"]["content"][0]["text"],
+        "-"
+    );
+}
+
+#[test]
+fn errors_are_answered_as_json_rpc_says() {
+    let mut server = server();
+    assert_eq!(call(&mut server, 7, "nope", &json!({}))["error"]["code"], -32602);
+    assert_eq!(call(&mut server, 8, "rein_remember", &json!({ "subject": "Ana" }))["result"]["isError"], true);
+    assert_eq!(
+        server.handle(&json!({ "jsonrpc": "2.0", "id": 9, "method": "nope" })).unwrap()["error"]["code"],
+        -32601
+    );
+    let mut out = Vec::new();
+    server.serve("not json\n\n".as_bytes(), &mut out).unwrap();
+    let reply: Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(reply["error"]["code"], -32700);
+    assert_eq!(reply["id"], Value::Null);
+}
+
+#[test]
+fn the_harness_gets_the_context_before_the_model_thinks() {
+    let mut server = harness();
+    let context = request(&mut server, 1, "rein/context", &json!({ "request": "¿cuándo me devuelven la plata?" }));
+    assert!(
+        context["system"].as_str().unwrap().contains("1. Nunca prometas un reembolso"),
+        "rules go in the cached system"
+    );
+    assert!(context["first"].as_str().unwrap().contains("devoluciones"));
+    assert!(context["first"].as_str().unwrap().contains("Recuerda tu regla 1"));
+    assert_eq!(context["tools"][0]["name"], "knowledge");
+    assert!(context["tools"][0]["input_schema"].is_object(), "tools come in the shape of Anthropic's API");
+    assert_eq!(context["recalled"], json!(["R1"]));
+}
+
+#[test]
+fn what_a_task_recalled_travels_with_it() {
+    let mut server = harness();
+    let search = json!({ "query": "reembolso" });
+    let fresh = request(&mut server, 1, "rein/run", &json!({ "name": "knowledge", "input": search }));
+    assert!(fresh["text"].as_str().unwrap().contains("Recuerda tu regla 1"));
+    assert_eq!(fresh["recalled"], json!(["R1"]));
+    let again =
+        request(&mut server, 2, "rein/run", &json!({ "name": "knowledge", "input": search, "recalled": ["R1"] }));
+    assert!(!again["text"].as_str().unwrap().contains("Recuerda"), "a rule is recalled once per task");
+    let own = request(
+        &mut server,
+        3,
+        "rein/with_rules",
+        &json!({ "text": "Pedido P-1: reembolso pendiente.", "recalled": [] }),
+    );
+    assert!(own["text"].as_str().unwrap().contains("Recuerda tu regla 1"));
+    assert_eq!(request(&mut server, 4, "rein/run", &json!({ "name": "send_mail", "input": {} }))["text"], Value::Null);
+}
+
+#[test]
+fn memory_is_consolidated_after_answering_not_before() {
+    let mut server = harness().ask(Fake);
+    request(&mut server, 1, "rein/remember", &json!({ "subject": "Ana", "note": "Se mudó a Quito." }));
+    let before = request(&mut server, 2, "rein/memory", &json!({ "subject": "Ana" }));
+    assert!(
+        before["text"].as_str().unwrap().contains("Se mudó a Quito."),
+        "until it is settled, the notes are read with their days"
+    );
+    server.settle();
+    let after = request(&mut server, 3, "rein/memory", &json!({ "subject": "Ana" }));
+    assert!(after["text"].as_str().unwrap().contains("compilado de tus notas"));
+    let context = request(&mut server, 4, "rein/context", &json!({ "request": "hola", "subject": "Ana" }));
+    assert!(context["first"].as_str().unwrap().contains("compilado de tus notas"));
+}
+
+#[test]
+fn the_harness_is_told_when_it_asks_wrong() {
+    let mut server = harness();
+    let reply = server.handle(&json!({ "jsonrpc": "2.0", "id": 1, "method": "rein/context", "params": {} })).unwrap();
+    assert_eq!(reply["error"]["code"], -32602);
+    let reply = server.handle(&json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" })).unwrap();
+    assert_eq!(reply["error"]["code"], -32601, "a harness process is not an MCP server");
+}

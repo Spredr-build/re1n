@@ -3,21 +3,22 @@
 //! ```text
 //! rein compile <folder> [--store .rein] [--rules rules.md] [--lang es] [--model claude-haiku-5-5]
 //! rein context "<request>" [--subject name] [--store .rein]
-//! rein mcp [--store .rein]
+//! rein serve [--store .rein]       for the harness that calls the model
+//! rein mcp [--store .rein]         for an MCP client
 //! ```
 
 mod args;
 mod files;
 
 use args::Args;
-use rein::{Ask, AskError, Compile, Lang, Options, Rein, Request, Store};
+use rein::{Ask, AskError, Compile, Lang, Memory, Options, Rein, Request, Store};
 use rein_anthropic::{AnthropicAsk, DEFAULT_MODEL};
-use rein_mcp::Server;
+use rein_server::Server;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-const USAGE: &str = "rein compile <folder> | rein context \"<request>\" | rein mcp   (--store .rein)";
+const USAGE: &str = "rein compile <folder> | rein context \"<request>\" | rein serve | rein mcp   (--store .rein)";
 
 fn main() -> ExitCode {
     let args = Args::parse(std::env::args().skip(1));
@@ -25,7 +26,8 @@ fn main() -> ExitCode {
     let done = match args.command.as_str() {
         "compile" => compile(&args, &dir),
         "context" => context(&args, &dir),
-        "mcp" => mcp(&dir),
+        "serve" => serve(&dir, |store, memory| Server::harness(store, memory, Options::default())),
+        "mcp" => serve(&dir, Server::mcp),
         _ => {
             println!("{USAGE}");
             Ok(())
@@ -84,10 +86,11 @@ fn context(args: &Args, dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn mcp(dir: &Path) -> Result<(), String> {
+/// A resident Rein over stdio: the store loaded and indexed once, memory kept on disk as it changes.
+fn serve(dir: &Path, start: impl FnOnce(Store, Memory) -> Server) -> Result<(), String> {
     let memory = files::load_memory(dir).map_err(|error| error.to_string())?;
     let saved_in = dir.to_owned();
-    let mut server = Server::new(stored(dir)?, memory).on_memory_change(move |memory| {
+    let mut server = start(stored(dir)?, memory).on_memory_change(move |memory| {
         if let Err(error) = files::save_memory(&saved_in, memory) {
             eprintln!("rein: memory not saved: {error}");
         }

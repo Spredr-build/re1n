@@ -12,7 +12,7 @@
 <p align="center"><b>Context for agents as an index, not a deposit.</b><br>
 Compile what an agent knows once, when it is written. Read it in pieces, when a task needs it.</p>
 
-<p align="center">Part of <a href="https://spredr.cloud">spredr</a> · works on any platform, through a library or MCP · every claim below was measured, and every answer is kept in this repository</p>
+<p align="center">Part of <a href="https://spredr.cloud">spredr</a> · written in Rust: one binary next to your agent, a library, or MCP · every claim below was measured, and every answer is kept in this repository</p>
 
 ---
 
@@ -213,10 +213,53 @@ And what it is worth:
 
 ## Using it
 
-Rein is written in Rust: a library with no I/O and no keys (`rein`), the compiler on Anthropic's API
-(`rein-anthropic`), an MCP server (`rein-mcp`) and a command line (`rein`).
+Rein is written in Rust, in four crates: the engine (`rein`, no I/O and no keys), the compiler on Anthropic's API
+(`rein-anthropic`), the resident process (`rein-server`) and the command line (`rein`).
 
-### As a library
+```sh
+cargo install --path crates/rein-cli
+rein compile ./files --rules rules.md    # when the files change; one rule per line, «!» first = always applies
+rein context "how much is shipping to Quito?"   # what a task would read, to look at it
+```
+
+Compiling needs `ANTHROPIC_API_KEY` only when something changed. The store and the memory are two JSON files in
+`.rein` (or `--store <folder>`), the format the measured engine wrote.
+
+### Next to your agent: the harness asks first
+
+This is the form Rein was measured in, and the one to use when you write the code that calls the model. Rein runs as
+one process beside the agent (`rein serve`): it loads the store and builds its index once, and answers in about a
+millisecond, in JSON-RPC over stdio. For each task, the harness:
+
+```
+ task ──▶ rein/context ──▶ system: your instructions + Rein's prefix (purpose, rules)   ← cached, the same every task
+                          first message: the pieces that matter, the rules they touch, the person
+                          tools: `knowledge` + yours
+       ──▶ the model ──▶ calls `knowledge` ──▶ rein/run          ──▶ back to the model
+                    └──▶ calls a tool of yours ──▶ you run it ──▶ rein/with_rules ──▶ back to the model
+```
+
+The model never spends a turn asking for context: it starts with it. The process keeps nothing between calls; the
+rules a task already recalled travel with it (`recalled`), so one process serves every task.
+
+| Method | Params | Result |
+|---|---|---|
+| `rein/context` | `request`, `query?`, `subject?`, `now?` | `system`, `first`, `tools`, `whole`, `recalled` |
+| `rein/run` | `name`, `input`, `recalled` | `text` (null for a tool that is not Rein's), `recalled` |
+| `rein/with_rules` | `text`, `recalled` | `text` with the rules its data touches, `recalled` |
+| `rein/remember` | `subject`, `note` | `{}`; consolidated after answering, never while a task waits |
+| `rein/memory` | `subject` | `text` |
+
+[`examples/harness`](examples/harness/harness.mjs) is a whole harness in about 100 lines of JavaScript with Anthropic's
+SDK: `node harness.mjs <store> "<request>"`. `tools` come in the shape of Anthropic's API; for another provider, map
+`input_schema` to its own.
+
+Beside an agent in a VM, the process is a 5 MB binary with nothing to install. Serving the largest store of the
+bench (489 KB of files), it starts in 0.04 s and holds 12 MB of memory; the JavaScript engine held 82 MB, 43 of them
+Node itself. Over the 311 tasks of the parity set it built each context 1.4 times faster (1.2 ms against 1.7 ms),
+though Rein's time is nothing next to the model's either way.
+
+### As a Rust library
 
 ```toml
 [dependencies]
@@ -225,39 +268,36 @@ rein-anthropic = { git = "https://github.com/Spredr-build/spredr-rein" }
 ```
 
 ```rust
-use rein::{Compile, File, Options, Rein, Request, RuleSource};
+use rein::{Compile, Options, Rein, Request};
 use rein_anthropic::{AnthropicAsk, cached_system};
 
 let mut ask = AnthropicAsk::from_env().expect("ANTHROPIC_API_KEY");  // the model that compiles: Claude Haiku 5.5
 let store = Compile::new(&docs).rules(&rules).run(&mut ask)?;       // docs: [File], rules: [RuleSource]
 let rein = Rein::new(store, Options::default().purpose("You are the agent of …"));
 
-let mut context = rein.context(Request::new(request).subject("Ana Ruiz", &memory));
-// system: cached_system(context.prefix()) · messages: [{ role: "user", content: context.first }]
-// tools: context.tools() and yours · when the model calls `knowledge`: context.run("knowledge", &input)
-// results of your own tools: context.with_rules(&text), so the rules that touch that data reach the model
+let mut task = rein.context(Request::new(request).subject("Ana Ruiz", &memory));
+// system: cached_system(task.prefix()) · messages: [{ role: "user", content: task.first }] · tools: task.tools()
+// when the model calls `knowledge`: task.run("knowledge", &input)
+// results of your own tools: task.with_rules(&text), so the rules that touch that data reach the model
 ```
 
-`Compile` takes anything that implements `Ask`; Rein depends on no provider. Compiling again with
-`.previous(Some(&store))` asks only about the files and rules that changed.
+`Compile` takes anything that implements `Ask`; Rein depends on no provider. `.previous(Some(&store))` asks only about
+what changed.
 
 `Options`: `budget` (tokens read before thinking and per tool answer, 2,000), `whole` (read everything when it costs
 this or less; the budget by default), `pieces` (a cap on pieces, none by default), `trim_tables` (off), and the v6
 choices `list_paths`, `one_tool` and `rules_by_number`. `Options::horse_6()` is the form measured on the store.
 
-### From the command line, and over MCP
+### Over MCP, for clients you cannot change
 
 ```sh
-cargo install --path crates/rein-cli
-rein compile ./files --rules rules.md    # one rule per line; «!» first marks a rule that always applies (a signature)
-rein context "how much is shipping to Quito?"
-rein mcp                                 # for Claude Code, spredr's agents, or any MCP client
+rein mcp    # for Claude Code, or any MCP client
 ```
 
-The store and the memory are two JSON files in `.rein` (or `--store <folder>`), the same format the measured engine
-wrote. Compiling needs `ANTHROPIC_API_KEY` only when something changed. Over MCP the tools are `rein_context` (call it
-first), `search_knowledge`, `read_knowledge`, `rein_remember` and `rein_memory`; `rein mcp` consolidates memory with
-the model when there is a key, and reads the notes with their days when there is not.
+The model calls Rein itself: `rein_context` (first), `search_knowledge`, `read_knowledge`, `rein_remember` and
+`rein_memory`. It is the easy way in, but not the measured one: the model spends a turn asking for context, and the
+rules reach it inside a tool's answer, by their text, outside the cached prefix. With a key, memory is consolidated
+by the model; without one, notes are read with their days.
 
 ### The same engine that was measured
 
@@ -274,8 +314,9 @@ pieces with the same score.
 ```
 crates/rein/            the engine: compile, chunk, search, context, memory. No I/O, no keys, no unsafe code.
 crates/rein-anthropic/  an `Ask` on Anthropic's Messages API, with a running bill.
-crates/rein-mcp/        the MCP server: JSON-RPC 2.0 over stdio, one message per line.
+crates/rein-server/     the resident process: the harness's protocol and MCP, JSON-RPC 2.0 over stdio.
 crates/rein-cli/        the `rein` command.
+examples/harness/       an agent's harness with Rein, in JavaScript with Anthropic's SDK.
 bench/                  the experiments: the generated world, the conditions, the runners, the analyses, the
                         preregistrations (PREREGISTRO-v2 … v6, -lme, -lb2, -lb2-rein2), the results (RESULTS.md), the
                         state of the art (ESTADO-DEL-ARTE.md), and every answer.
@@ -284,9 +325,12 @@ bench/v1/               the first version, frozen with the code that graded it.
 docs/                   the charts in this README (drawn from bench/runs by bench/src/charts.mjs) and spredr's mark.
 ```
 
-`cargo test` runs 20 tests that spend nothing: the parity with the measured engine, Rein's behaviour, the MCP server
-message by message, and `rein mcp` as a real process. `REIN_PARITY=<file> cargo test --release` checks a bigger
-parity set written by `node bench/engine-js/parity.mjs --big <file>`.
+The branch `js` keeps the repository as it was before Rust, with the JavaScript engine as the package.
+
+`cargo test` runs 24 tests that spend nothing: the parity with the measured engine, Rein's behaviour, the resident
+process message by message for a harness and for MCP, and `rein mcp` as a real process.
+`REIN_PARITY=<file> cargo test --release` checks a bigger parity set, written by
+`node bench/engine-js/parity.mjs --big <file>`.
 
 The research documents in `bench/` are in Spanish, as they were written.
 
@@ -316,10 +360,12 @@ needs a name of its own. See [TRADEMARKS.md](TRADEMARKS.md).
 
 ## What comes next
 
-1. Wire Rein into spredr's agents and measure it on real tasks replayed from their traces, with no real effects.
-2. Multi-turn conversations and tool use with real apps.
-3. A RAG with embeddings as a rival, and a public memory benchmark.
-4. Another domain and another language.
+1. Put Rein beside spredr's agents through the harness (`rein serve`), and measure it on real tasks replayed from
+   their traces, with no real effects.
+2. Several documents at once, where Rein 0.2 still loses.
+3. Multi-turn conversations and tool use with real apps.
+4. A RAG with embeddings as a rival, and a public memory benchmark.
+5. Another domain and another language.
 
 Status: private, inside spredr, until it is published under the license above.
 
