@@ -1,0 +1,340 @@
+{
+  "index": "- politicas/devoluciones.md: Política de devoluciones vigente desde el 1 de julio de 2026: plazos por categoría (15 a 45 días según tipo de producto, pinturas solo con envase sin abrir), aclara que los 60 días anteriores ya no aplican a compras nuevas, y explica cómo solicitar la devolución y el reembolso en 5 a 10 días hábiles.\n- politicas/envios.md: Tarifas de envío por ciudad (Colombia, Perú y Ecuador), condiciones de envío gratis en Colombia y sin envío gratis en Perú y Ecuador, y tiempos de entrega por país; responde cuánto cuesta enviar a cada ciudad y cuándo llega.\n- politicas/garantias.md: Políticas de garantías: cubre la garantía estándar por línea (según su catálogo) y la extendida cuando la ficha del producto la indique, prevaleciendo la ficha; explica cómo reclamar con factura, foto o video de la falla, y que el diagnóstico tarda hasta 8 días hábiles.\n- faq.md: Preguntas frecuentes en formato de lista (pregunta seguida de una respuesta breve sobre registros, plazos, formatos, excepciones y temporada alta, con numerosos duplicados \"(caso N)\"), que responde dudas de clientes sobre pagos contra entrega, instalación, puntos, venta al por mayor, cambios de pedido, envíos, catálogo impreso y apartados; el archivo no contiene información de precios ni políticas concretas, y sus respuestas remiten a procesos internos y formatos de intranet sin detallarlos.\n- catalogo/herramientas-electricas.md: Catálogo de herramientas eléctricas con SKU, precio, stock, garantía y notas: taladros, pulidoras, sierras, atornilladores, lijadoras, caladoras, rotomartillos y esmeriles. Responde qué herramientas hay, cuánto cuestan y cuántas quedan; incluye la garantía extendida de 36 meses para el taladro TX-450 (con registro en 10 días) y señala que el TX-405 es versión anterior sin ella.\n- catalogo/pinturas.md: Catálogo de pinturas con 375 productos (SKU, nombre, precio en COP, stock, garantía de 6 meses y una nota ocasional); responde qué pinturas hay, cuánto cuestan, cuál tiene stock o está agotada, y cuánto rinde el Blanco Hueso 2,5 gal.\n- catalogo/iluminacion.md: Catálogo de iluminación en tabla con SKU, nombre, precio COP, stock, garantía (6 meses) y nota; cubre lámparas, apliques, bombillos, paneles, reflectores, tiras LED y plafones. Las notas de las lámparas colgantes Nórdicas LC-200 y LC-210 dan detalles de material y tamaño.\n- catalogo/herramientas-manuales.md: Catálogo de 600 herramientas manuales (destornilladores, martillos, llaves, alicates, niveles, flexómetros y serruchos) con SKU, precio en COP, stock y garantía de 24 meses; responde cuánto cuesta cada herramienta, cuántas unidades hay disponibles y cuáles están agotadas.\n- catalogo/jardin.md: Catálogo de jardín con 180 productos (SKU, nombre, precio COP, stock, garantía de 6 meses y notas, que están vacías), útil para consultar disponibilidad, precios y agotados de mangueras, podadoras, tijeras, aspersores, pals, rastrillos y materas.\n- catalogo/plomeria.md: Catálogo de plomería con 374 productos (SKU, nombre, precio en COP, stock, garantía de 12 meses y notas) de grifería, sifones, tubos PVC, llaves de paso, tanques, bombas y su disponibilidad.\n- catalogo/electricidad.md: Catálogo de electricidad con unos 600 SKU de productos eléctricos (tomas, interruptores, cables, breakers, extensiones y reguladores); cada fila trae precio en COP, stock, garantía de 12 meses y una nota vacía. Responde cuánto cuesta y cuántas unidades hay de cada referencia.\n- catalogo/bano.md: Catálogo de baño con 600 productos (sanitarios, lavamanos, duchas, espejos, muebles y cortinas) y, por cada uno, SKU, precio en COP, stock y garantía de 12 meses; responde qué hay disponible, a qué precio y cuánto stock queda.\n- catalogo/cocina.md: Catálogo de cocina con 180 productos (campanas, estufas, lavaplatos, organizadores y filtros de agua) y de cada uno su SKU, precio en COP, stock, garantía de 12 meses y nota; sirve para consultar disponibilidad y precios.\n- catalogo/organizacion.md: Catálogo de 582 productos de una tienda, con SKU, nombre, precio en COP, stock y garantía de 6 meses (sin notas); responde cuántos productos hay, qué precio y existencias tiene cada uno y cuáles están agotados o con poco stock.\n- procedimientos/facturacion-electronica.md: Procedimiento de facturación electrónica: plazo de 24 horas para enviar la factura al correo del cliente tras el pago, requisito del NIT con dígito de verificación para empresas, y revisión de registros al cierre de cada turno con reporte de diferencias al jefe de sede.\n- procedimientos/cotizaciones-empresas.md: Explica cómo se preparan las cotizaciones para empresas: las de más de 20 unidades las hace el equipo comercial en 2 días hábiles, con validez de 15 días, con posible retraso de hasta 50 % en temporada alta y excepciones aprobadas por escrito por la gerencia regional.\n- procedimientos/pagos-rechazados.md: Procedimiento de pagos rechazados: si un pago con tarjeta es rechazado, el pedido queda pendiente 48 horas antes de cancelarse, pudiendo extenderse hasta 50 % en temporada alta; responde cuánto tiempo esperar y qué formato usar.\n- procedimientos/inventario-de-fin-de-mes.md: Procedimiento de inventario de fin de mes: qué hacer con las diferencias (reportarlas al jefe de sede en 24 horas), quién aprueba excepciones (gerencia regional, por escrito), uso del formato vigente de la intranet, entrega de la guía al personal nuevo en su primera semana y ajuste de tiempos en temporada alta (hasta 50 %).\n- procedimientos/recepcion-de-mercancia.md: Procedimiento de recepción de mercancía: reglas para personal nuevo (guía en la primera semana), uso del formato vigente de la intranet, revisión de registros al final de cada turno por el responsable, excepciones aprobadas por escrito por gerencia regional y revisión trimestral con operaciones; responde qué debe hacer el personal y quién autoriza excepciones.\n- procedimientos/garantias-con-el-fabricante.md: Procedimiento de garantías con el fabricante: el responsable revisa el registro al final de cada turno, conserva los registros cinco años, reporta diferencias al jefe de sede en 24 horas, y explica tiempos de temporada alta y la inducción del personal nuevo.\n- procedimientos/turnos-de-bodega.md: Procedimiento de turnos de bodega: explica que debe usarse el formato vigente de la intranet, que el proceso se revisa trimestralmente con operaciones, que en temporada alta los tiempos pueden subir hasta 50 % y que cualquier diferencia se reporta al jefe de sede en 24 horas; no define los horarios ni los roles.\n- procedimientos/capacitacion-de-vendedores.md: Procedimiento de capacitación de vendedores: cubre la regla de tiempos (ampliables hasta 50 % en temporada alta), la revisión de registros por turno, la revisión trimestral con operaciones, las excepciones aprobadas por gerencia regional por escrito y el formato vigente en intranet; responde cómo se aplican y supervisan los tiempos de capacitación.\n- procedimientos/exhibicion-en-tienda.md: Procedimiento de exhibición en tienda: indica que los registros se conservan cinco años (excepciones por escrito de gerencia regional), que en temporada alta los tiempos pueden extenderse hasta 50 %, que debe usarse el formato vigente de la intranet y que las diferencias se reportan al jefe de sede en 24 horas.\n- procedimientos/manejo-de-efectivo.md: Procedimiento de manejo de efectivo: el responsable revisa el registro de caja al final de cada turno, reporta diferencias al jefe de sede en 24 horas, conserva registros cinco años y explica quién aprueba excepciones y cómo se ajustan los tiempos en temporada alta.\n- procedimientos/seguridad-en-bodega.md: Procedimiento de seguridad en bodega: indica que el personal nuevo recibe la guía en su primera semana, que los registros se conservan cinco años, que el responsable revisa el registro cada turno y que las excepciones las aprueba por escrito la gerencia regional; responde cuándo y quién debe hacer cada cosa.\n- procedimientos/reciclaje-de-empaques.md: Procedimiento de reciclaje de empaques: reglas de uso del formato vigente de la intranet, conservación de registros por cinco años según norma contable, revisión trimestral con operaciones y excepciones aprobadas por escrito por la gerencia regional; responde qué formato usar, cuánto guardar registros y quién autoriza excepciones.\n- procedimientos/atencion-de-quejas.md: Procedimiento para atender quejas: diferencias se reportan al jefe de sede en 24 horas con el formato vigente de la intranet, tiempos pueden extenderse hasta 50 % en temporada alta, revisión de registro al final de cada turno y excepciones aprobadas por gerencia regional por escrito.\n- procedimientos/pedidos-mayoristas.md: Procedimiento para pedidos mayoristas: explica que los registros se conservan cinco años, que el personal nuevo recibe la guía en su primera semana, que las diferencias se reportan al jefe de sede en 24 horas, que los tiempos pueden extenderse un 50 % en temporada alta y que el responsable revisa el registro cada turno.\n- procedimientos/cambio-de-direccion.md: Procedimiento para cambiar la dirección de un pedido según su estado: directo si está «preparando», con la transportadora si está «enviado» (1 a 2 días hábiles, $ 9.000 COP a cargo del cliente) y no se puede si está «entregado»; también indica la conservación de registros por cinco años y el formato vigente de la intranet.\n- procedimientos/control-de-calidad.md: Guía de control de calidad: obligatoria para personal nuevo en su primera semana, excepciones aprobadas por escrito por gerencia regional, registro de turno revisado en el sistema, tiempos extensibles 50 % en temporada alta, y cuándo revisar el proceso.\n- procedimientos/muestras-gratis.md: Procedimiento que regula las muestras gratis: quién aprueba excepciones (gerencia regional, por escrito), retención de registros por cinco años, uso del formato vigente de la intranet, reporte de diferencias al jefe de sede en 24 horas y entrega de la guía al personal nuevo en su primera semana.\n- procedimientos/alianzas-con-constructoras.md: Procedimiento sobre alianzas con constructoras: reglas de excepciones (aprobadas por escrito por la gerencia regional), extensión de tiempos de hasta 50 % en temporada alta, uso del formato vigente en intranet y conservación de registros por cinco años; responde qué autoriza, cuánto se amplían plazos y cuánto se guardan los registros.\n- procedimientos/mantenimiento-de-montacargas.md: Guía de mantenimiento de montacargas que explica que el personal nuevo la recibe en su primera semana, cómo se aprueban excepciones (gerencia regional, por escrito), el reporte de diferencias al jefe de sede en 24 horas y la conservación de registros por cinco años.\n- procedimientos/etiquetado-de-precios.md: Procedimiento de etiquetado de precios: el responsable revisa el registro al final de cada turno y deja constancia en el sistema, usando el formato vigente de la intranet; en temporada alta los tiempos pueden extenderse hasta 50 %, y las excepciones las aprueba por escrito la gerencia regional.\n- procedimientos/auditoria-interna.md: Procedimiento de auditoría interna: quién aprueba excepciones (gerencia regional, por escrito), revisión de registros al final de cada turno por el responsable, ampliación de tiempos de hasta 50 % en temporada alta, conservación de registros cinco años y revisión trimestral con operaciones.\n- procedimientos/compras-a-proveedores.md: Procedimiento de compras a proveedores: cómo se revisa el proceso (trimestral con operaciones), quién aprueba excepciones (gerencia regional por escrito), plazo de conservación de registros (cinco años), reporte de diferencias (al jefe de sede en 24 horas) y revisión de cada turno.\n- procedimientos/devoluciones-a-proveedores.md: Procedimiento para devoluciones a proveedores: el responsable revisa el registro al final de cada turno, deja constancia en el sistema con el formato vigente de la intranet, y el proceso se revisa trimestralmente con operaciones; no indica montos, plazos de proveedor ni pasos de envío.\n- procedimientos/ventas-por-catalogo.md: Procedimiento para registrar ventas por catálogo: reglas de entrega de la guía al personal nuevo, reporte de diferencias en 24 horas, conservación de registros por cinco años, ampliación de tiempos hasta 50 % en temporada alta, formato vigente de la intranet, revisión al final de cada turno y aprobación de excepciones por escrito de gerencia regional.\n- procedimientos/instalaciones-a-domicilio.md: Procedimiento de instalaciones a domicilio: regla de conservación de registros por cinco años, reporte de diferencias al jefe de sede en 24 horas, revisión de registro al cierre de turno, excepciones aprobadas por escrito por gerencia regional y uso del formato vigente de la intranet; responde cómo registrar, reportar y aprobar excepciones.\n- procedimientos/programa-de-puntos.md: Procedimiento del programa de puntos: el personal nuevo recibe la guía en su primera semana, los registros se conservan cinco años según norma contable, el responsable revisa el registro al final de cada turno y deja constancia en el sistema, y en temporada alta los tiempos pueden extenderse hasta 50 %.\n- procedimientos/tarjetas-regalo.md: Procedimiento sobre tarjetas regalo: tiempos de entrega en temporada alta (hasta +50 %), guía obligatoria para personal nuevo, conservación de registros por cinco años, y reporte de diferencias al jefe de sede en 24 horas; responde cuánto tiempo, quién recibe la guía y a quién reportar.\n- procedimientos/eventos-en-tienda.md: Procedimiento de eventos en tienda: reglas de conservación de registros (cinco años), reporte de diferencias al jefe de sede en 24 horas, entrega de la guía al personal nuevo en su primera semana, excepciones aprobadas por escrito por gerencia regional y uso obligatorio del formato vigente de la intranet.\n- procedimientos/uniformes.md: Procedimiento de uniformes: reglas sobre excepciones (aprobadas por escrito por gerencia regional), conservación de registros por cinco años y reporte de diferencias al jefe de sede en 24 horas; no detalla tipos de uniforme ni tallas, y indica que el personal nuevo recibe la guía en su primera semana.\n- procedimientos/reportes-semanales.md: Procedimiento de reportes semanales: el responsable revisa el registro al final de cada turno y lo documenta en el sistema, reporta diferencias al jefe de sede en 24 horas, y explica la extensión de tiempos en temporada alta (hasta 50 %) y las excepciones aprobadas por gerencia regional.\n- sedes.md: Lista de sedes de la tienda por ciudad, con su horario de atención (días y horas, incluidos domingos y festivos) y los servicios que ofrece (recogida, asesoría y devoluciones), más una nota de procedimiento por sede; responde cuándo abre cada sede y qué hacer ante diferencias o excepciones.\n- precios/lista-2025.md: Lista de precios de 2025 en pesos colombianos, con SKU, nombre y precio de herramientas eléctricas, pinturas y lámparas; sirve como referencia histórica, pero ya no vale para cotizar, así que los precios actuales están en otra fuente.",
+  "questions": {
+    "politicas/devoluciones.md": "¿Hasta cuándo puedo devolver un taladro?\n¿Y las pinturas, cuánto tiempo tengo para devolverlas?\n¿Cuántos días tengo para devolver una lámpara?\n¿Desde cuándo se cuentan los días para devolver algo?\n¿Qué pasa si compré algo antes del 1 de julio? ¿Sigo teniendo 60 días?\n¿Cuándo me devuelven la plata?\n¿Dónde pido la devolución de mi compra?\n¿Me devuelven la plata a la misma tarjeta con la que pagué?",
+    "politicas/envios.md": "¿Cuánto me cobran de envío si vivo en Bogotá?\n¿Cuánto cuesta el envío a Medellín o Cali?\n¿A partir de cuánto el envío me sale gratis en Colombia?\n¿Si compro en Perú o Ecuador, me sale gratis el envío alguna vez?\n¿Cuánto cuesta mandar un pedido a Lima?\n¿Cuánto cuesta el envío a Quito o Guayaquil?\n¿En cuántos días me llega el pedido si vivo en Bucaramanga?\n¿Cuánto demora en llegar a Arequipa?",
+    "politicas/garantias.md": "¿Cuánto dura la garantía de lo que compré?\n¿Si el producto tiene garantía extendida, cuál aplica?\n¿Qué necesito para reclamar la garantía?\n¿Me piden el número de factura para hacer el reclamo?\n¿Tengo que mandar foto o video del problema?\n¿Cuánto demoran en revisar mi reclamo?\n¿En cuántos días me responden si mi producto está en garantía?",
+    "faq.md": "El archivo tiene un problema: casi todas las respuestas no corresponden a sus preguntas. Por ejemplo, «¿Puedo pagar contra entrega?» se responde con una norma sobre revisar registros al final del turno. Además, las 152 entradas repiten solo 8 preguntas. Las siguientes preguntas se basan en el contenido que sí aparece, aunque no siempre responda lo que el cliente pregunta:\n\n¿Cuánto se demoran las entregas o instalaciones en temporada alta?\n¿Hasta cuándo me avisan si hay algún problema con mi pedido?\n¿Quién aprueba una excepción si necesito que me hagan una excepción?\n¿Por cuánto tiempo guardan los registros de mis compras?\n¿Qué formulario tengo que usar para hacer el trámite?\n¿Cada cuánto revisan el funcionamiento del programa de puntos?\n¿Quién revisa el registro al final de cada turno?\n¿Me dan alguna guía cuando entro a trabajar acá?",
+    "catalogo/herramientas-electricas.md": "¿Cuánto vale el taladro percutor TX-450?\n¿Me puedo quedar con la garantía de 3 años del taladro TX-450? ¿Cómo la activo?\n¿Hasta cuándo puedo registrar el TX-450 para que me den la garantía extendida?\n¿Cuál es la diferencia entre el TX-450 y el TX-405?\n¿El TX-405 también tiene garantía extendida?\n¿Cuántas unidades del taladro inalámbrico Compacto TA-450 quedan disponibles?\n¿Qué herramientas están agotadas en este momento?\n¿Cuánto tiempo de garantía tienen las herramientas eléctricas en general?",
+    "catalogo/pinturas.md": "¿Cuánto cuesta la pintura lavable Blanco Hueso de 2,5 galones?\n¿Cuántos galones necesito para pintar una pared de 40 metros cuadrados?\n¿Me pueden decir cuántos metros rinde el galón de la pintura Blanco Hueso?\n¿Tienen esmalte sintético Sierra ES-731 disponible ahora?\n¿Hasta cuándo tengo garantía si compro una pintura de ustedes?\n¿Cuánto vale el impermeabilizante Andes IM-810 y cuántas unidades quedan?\n¿Qué productos tienen menos de dos unidades en stock?\n¿Qué pintura lavable tienen para interiores y cuánto cuesta?",
+    "catalogo/iluminacion.md": "¿Cuánto me cuesta la lámpara colgante Nórdica LC-210?\n¿Hay alguna lámpara colgante que todavía pueda comprar hoy?\n¿La lámpara Nórdica LC-210 trae bombillo?\n¿Cuál es la versión más pequeña de la lámpara Nórdica LC-210?\n¿Cuánto tiempo de garantía tienen los productos de iluminación?\n¿Qué panel LED Pro tienen disponible y a cuánto está?\n¿Tienen algún reflector que sea barato, por debajo de 50.000 pesos?\n¿Cuántas unidades quedan del reflector Terra RE-102?",
+    "catalogo/herramientas-manuales.md": "¿Cuánto cuesta el juego de destornilladores Pro JU-446?\n¿Me queda el martillo Terra MA-613 en stock?\n¿Cuántas unidades quedan del serrucho Compacto SE-322?\n¿Qué garantía tienen las herramientas y por cuánto tiempo?\n¿Cuál es el flexómetro más barato que tienen?\n¿Qué llave inglesa tienen disponible por menos de 50 mil pesos?\n¿Cuánto vale el alicate Max AL-205?\n¿Qué herramientas están agotadas y no puedo comprar ahora?\n¿Cuál es el código de referencia del nivel de burbuja Plus NI-433?",
+    "catalogo/jardin.md": "¿Cuánto cuesta la manguera Max MA-706?\n¿Me queda alguna podadora Clásico PO-128 en stock?\n¿Hasta cuándo tengo garantía si compro la tijera de podar Plus TI-281?\n¿Qué aspersores tienen menos de 5 unidades disponibles?\n¿Cuáles productos ya no tienen existencias para comprar?\n¿Cuál es la matera más barata que tienen?\n¿Qué pala tienen por menos de 100 mil pesos?\n¿Cómo puedo saber el código de un producto para pedirlo?",
+    "catalogo/plomeria.md": "¿Ya tienen la grifería Terra GR-559? Me aparece agotada, ¿cuándo vuelve a estar disponible?\n¿Cuánto cuesta el sifón Terra SI-700?\n¿Qué productos tienen agotados en este momento?\n¿Cuánto tiempo de garantía tienen los tanques de agua?\n¿Tienen tubos de PVC que cuesten menos de 100.000 pesos?\n¿Cuántas bombas de presión Plus tienen disponibles?\n¿Qué llaves de paso tienen en stock con el nombre de Sierra?\n¿Me pueden decir cuál es el tanque de agua más barato que tienen?",
+    "catalogo/electricidad.md": "¿Cuánto me cuesta la toma doble Sierra TO-736?\n¿Tienen stock de extensiones Plus?\n¿Qué garantía dan en los productos de electricidad?\n¿Cuántas unidades quedan del regulador de voltaje Terra RE-111?\n¿Cuál es el cable THHN más barato que tienen?\n¿Hay algún breaker que ya no esté disponible?\n¿Cuánto cuesta el interruptor Pro IN-630?\n¿Qué modelos de regulador de voltaje tienen en stock?",
+    "catalogo/bano.md": "¿Cuánto cuesta el sanitario Urbano SA-293?\n¿Me queda algún sanitario sin agotar, o ya se acabó?\n¿Qué duchas eléctricas tienen para vender y a qué precio?\n¿Cuánto tiempo de garantía tienen los productos de baño?\n¿Qué muebles de baño tienen disponibles por menos de 500 mil pesos?\n¿Quedan espejos en stock? ¿Cuál es el más barato?\n¿Cuántas cortinas de baño hay disponibles?\n¿Cuál es el lavamanos más económico que tengan?",
+    "catalogo/cocina.md": "¿Cuánto cuesta la campana extractora Delta CA-207?\n¿Tienen estufas de empotrar en stock?\n¿Qué lavaplatos tienen disponibles ahorita?\n¿Hasta cuándo tengo garantía si compro un filtro de agua?\n¿Cuál es el organizador más barato que tienen?\n¿Cuántas unidades quedan de la estufa Sierra ES-364?\n¿Qué campanas extractoras tienen menos de cinco unidades?\n¿Cuál es el filtro de agua Eco FI-102 y cuánto vale?",
+    "catalogo/organizacion.md": "¿Cuánto cuesta la Estantería Plus ES-528?\n¿Tienen algún zapatero en stock?\n¿Qué productos ya se agotaron?\n¿Cuánto tiempo de garantía tiene la Cajonera Max CA-720?\n¿Hay alguna repisa Nórdico disponible?\n¿Cuál es el gancho más barato que tienen?\n¿Cuántas unidades quedan de la Caja plástica Plus CA-321?\n¿Cuál es el zapatero más económico?",
+    "procedimientos/facturacion-electronica.md": "¿En cuánto tiempo me llega la factura al correo después de pagar?\n¿Me pueden mandar la factura electrónica a mi email?\n¿Qué necesito dar para que la factura salga a nombre de mi empresa?\n¿Por qué me piden el NIT con el dígito de verificación?\n¿Si pagué y no me ha llegado la factura, a quién le reporto?\n¿Quién revisa que las facturas se hayan enviado bien?\n¿Qué pasa si hay un error en la factura que me enviaron?",
+    "procedimientos/cotizaciones-empresas.md": "¿Cuánto demoran en mandarme la cotización si pido más de 20 unidades?\n¿Hasta cuándo sirve la cotización que me envían?\n¿Por qué me tardaron más de dos días en responder mi cotización?\n¿Puedo pedir una cotización por menos de 20 unidades?\n¿Qué pasa si la cotización ya venció?\n¿Quién me puede dar una excepción en los tiempos o condiciones de la cotización?\n¿Cambia el tiempo de respuesta en temporada alta?",
+    "procedimientos/pagos-rechazados.md": "¿Qué pasa con mi pedido si me rechazaron la tarjeta?\n¿Cuánto tiempo tengo para pagar después de que falló el cobro?\n¿Cuándo se cancela automáticamente mi compra si no pago?\n¿Por qué mi pedido sigue apareciendo como pendiente si el pago no pasó?\n¿Los plazos para arreglar un pago rechazado cambian en temporada alta?\n¿Hasta cuánto se puede alargar el tiempo de espera en épocas de mucha venta?\n¿Qué formato tengo que usar para esto y dónde lo encuentro?",
+    "procedimientos/inventario-de-fin-de-mes.md": "¿Qué hago si el conteo no cuadra con lo que hay en el sistema?\n¿A quién tengo que avisarle si encuentro una diferencia en el inventario?\n¿Cuánto tiempo tengo para reportar un faltante al jefe de sede?\n¿Quién puede darme permiso para saltarme el procedimiento de inventario?\n¿Tengo que pedir el permiso por escrito o basta con avisar de palabra?\n¿Dónde saco el formulario para el inventario de fin de mes?\n¿Cuánto más se demora el inventario en temporada alta?\n¿Me van a explicar cómo se hace el inventario si recién entro a trabajar?",
+    "procedimientos/recepcion-de-mercancia.md": "¿Con qué formato tengo que anotar la mercancía que llega?\n¿Quién revisa lo que registré al final del turno?\n¿Tengo que dejar algún rastro en el sistema cuando termino de revisar?\n¿Cuándo me dan la guía de recepción si recién entro?\n¿Quién me puede autorizar a saltarme el procedimiento?\n¿Las excepciones se aprueban de palabra o tienen que quedar por escrito?\n¿Cada cuánto revisan si el proceso de recepción sigue funcionando bien?\n¿Con quién se revisan los cambios al proceso de recepción?",
+    "procedimientos/garantias-con-el-fabricante.md": "¿Cuánto tiempo guardan los registros de garantías?\n¿Quién tiene que revisar el registro de garantías y cada cuánto?\n¿Qué pasa si encuentro una diferencia en el registro?\n¿En cuántas horas tengo que avisarle al jefe de sede?\n¿Cuánto más puede demorarse una garantía en temporada alta?\n¿Dónde se deja constancia de la revisión del registro?\n¿Quiénes tienen que leer esta guía y cuándo?",
+    "procedimientos/turnos-de-bodega.md": "¿Qué formato tengo que usar para los turnos de bodega?\n¿Dónde encuentro la versión actual del formato?\n¿Cada cuánto revisan este proceso?\n¿Qué pasa con los tiempos en temporada alta?\n¿Cuánto tiempo tengo para avisar si hay una diferencia?\n¿A quién le tengo que reportar una diferencia?\n¿El proceso de turnos cambia con el tiempo?",
+    "procedimientos/capacitacion-de-vendedores.md": "¿Cuánto tiempo más se demora la capacitación en temporada alta?\n¿Quién tiene que revisar el registro al final del turno?\n¿Dónde saco el formato actualizado para llenar?\n¿Cada cuánto cambian las reglas de la capacitación?\n¿Quién puede darme una excepción a la regla?\n¿Tengo que pedir la excepción por escrito o basta con avisar de palabra?\n¿Qué pasa con la capacitación si soy nuevo en la tienda?\n¿En qué semana me tienen que dar esta guía?\n¿Con quién se revisa el proceso cada trimestre?",
+    "procedimientos/exhibicion-en-tienda.md": "¿Cuánto tiempo guardan los registros de la tienda?\n¿Quién me autoriza una excepción a la regla de conservación?\n¿Qué pasa con los plazos en temporada alta?\n¿Tengo que usar algún formato especial para los registros?\n¿Dónde consigo el formato correcto?\n¿A quién le aviso si encuentro una diferencia?\n¿En cuánto tiempo tengo que reportar una diferencia?\n¿Los tiempos se alargan en fechas de mucha venta?",
+    "procedimientos/manejo-de-efectivo.md": "¿Quién tiene que revisar la caja al terminar mi turno?\n¿Dónde saco el formato para anotar el cierre de caja?\n¿Qué pasa si el dinero no cuadra al final del día?\n¿En cuánto tiempo tengo que avisarle al jefe si hay una diferencia en la caja?\n¿Durante cuánto tiempo guardan los registros de caja?\n¿Quién puede darme permiso para saltarme el procedimiento de caja?\n¿Los tiempos de revisión de caja cambian en temporada alta?\n¿Cada cuánto revisan este proceso?",
+    "procedimientos/seguridad-en-bodega.md": "¿Tengo que leer la guía de seguridad si recién empiezo a trabajar?\n¿Cuántos años guardan los papeles de los turnos?\n¿Quién tiene que revisar el registro al terminar el turno?\n¿Hay que dejar anotado en el sistema que se revisó el registro?\n¿Quién me puede dar permiso si necesito saltarme una regla?\n¿Con qué formato tengo que hacer los registros?\n¿Dónde encuentro la versión actual del formato?",
+    "procedimientos/reciclaje-de-empaques.md": "¿Cuánto tiempo guardan los papeles de reciclaje?\n¿Qué formato tengo que usar para reciclar los empaques?\n¿Dónde encuentro la versión actual del formato de reciclaje?\n¿Cada cuánto revisan cómo se recicla en la tienda?\n¿Quién puede darme permiso para no seguir la regla del reciclaje?\n¿Las excepciones al reciclaje se piden por escrito?\n¿Quién se encarga de aprobar cambios en el reciclaje de empaques?",
+    "procedimientos/atencion-de-quejas.md": "¿A quién tengo que avisar si hay un problema con un cliente?\n¿En cuánto tiempo tengo que reportar una queja?\n¿Qué formato tengo que usar para reportar la queja?\n¿Dónde encuentro el formato actualizado para las quejas?\n¿Cuánto más pueden demorar las respuestas en temporada alta?\n¿Quién revisa el registro de las quejas y cada cuándo?\n¿Dónde queda constancia de la revisión de las quejas?\n¿Quién puede autorizar una excepción a este procedimiento?",
+    "procedimientos/pedidos-mayoristas.md": "¿Cuánto tiempo guardan los papeles de mis pedidos?\n¿Qué pasa si me equivoco en un pedido al por mayor?\n¿En cuánto tiempo tengo que avisar al jefe si algo no cuadra?\n¿Cuánto más tarda mi pedido en temporada alta?\n¿Cuándo me dan la guía de trabajo si entro nuevo?\n¿Quién revisa el registro al final del turno y dónde queda anotado?",
+    "procedimientos/cambio-de-direccion.md": "¿Puedo cambiar la dirección a donde me llega mi pedido?\n¿Hasta cuándo puedo pedir que cambien la dirección de mi compra?\n¿Cuánto me cobran si quiero cambiar la dirección de un pedido que ya salió?\n¿Cuánto demora el cambio de dirección si mi paquete ya va en camino?\n¿Qué pasa si ya me entregaron el pedido y me equivoqué de dirección?\n¿Por cuánto tiempo guardan los datos de mis pedidos?\n¿Qué formulario tengo que usar para cambiar la dirección de un envío?",
+    "procedimientos/control-de-calidad.md": "¿Quién tiene que leer esta guía y cuándo?\n¿Quién puede darme permiso para saltarme una regla?\n¿Dónde encuentro el formato correcto para llenar esto?\n¿Cuánto más tiempo me pueden dar en temporada alta?\n¿Cada cuánto cambian las reglas del control de calidad?\n¿Quién revisa el registro y cuándo tiene que hacerlo?\n¿Dónde queda constancia de la revisión del turno?",
+    "procedimientos/muestras-gratis.md": "¿Quién me puede autorizar una excepción para dar muestras gratis?\n¿Por cuánto tiempo guardan los registros de las muestras que entregamos?\n¿En qué formato tengo que anotar las muestras gratis?\n¿Dónde encuentro el formulario actualizado para las muestras?\n¿A quién le aviso si las cuentas de muestras no cuadran?\n¿En cuánto tiempo tengo que reportar una diferencia en las muestras?\n¿Me toca leer esta guía de muestras si recién entré a trabajar?",
+    "procedimientos/alianzas-con-constructoras.md": "¿Quién me aprueba una excepción si lo que necesito no encaja en las reglas?\n¿Cuánto más puedo esperar que tarde todo en temporada alta?\n¿Cuánto tiempo guardan los papeles o registros de la constructora?\n¿Dónde saco el formato correcto para pedir algo con las constructoras?\n¿Las excepciones se pueden pedir de palabra o tienen que quedar escritas?\n¿Si en temporada alta me demoran, cuánto es lo máximo que se puede estirar el plazo?\n¿Qué formulario tengo que usar cuando trabajo con una constructora?",
+    "procedimientos/mantenimiento-de-montacargas.md": "¿Cuándo me tienen que dar esta guía si recién entro a trabajar?\n¿Quién me autoriza si necesito saltarme una regla del mantenimiento de los montacargas?\n¿Por escrito a quién tengo que avisar si algo no coincide con lo que dice la guía?\n¿En cuánto tiempo tengo que avisarle al jefe de sede si encuentro una diferencia?\n¿Cuántos años hay que guardar los papeles de mantenimiento de los montacargas?\n¿Los registros de los montacargas los puedo tirar después de un tiempo?\n¿Qué norma dice cuánto tiempo guardar los registros de los montacargas?",
+    "procedimientos/etiquetado-de-precios.md": "¿Quién tiene que revisar el registro al final de mi turno?\n¿Qué pasa con los tiempos en temporada alta?\n¿Cuánto puede alargarse el tiempo en temporada alta?\n¿Quién me autoriza una excepción?\n¿Tiene que ser por escrito la aprobación de una excepción?\n¿Dónde encuentro el formato que tengo que usar?\n¿Dónde dejo constancia de la revisión del registro?\n¿Qué formato tengo que usar para el etiquetado de precios?",
+    "procedimientos/auditoria-interna.md": "¿Quién tiene que autorizar una excepción y en qué forma?\n¿Cada cuánto tiene que revisar alguien el registro?\n¿Dónde dejo constancia de que revisé el registro?\n¿Los tiempos pueden alargarse en temporada alta y cuánto?\n¿Cuánto tiempo guardan los registros?\n¿Qué formato tengo que usar y dónde lo encuentro?\n¿Cada cuánto revisan el proceso y con quién?\n¿Puedo aprobar una excepción por teléfono o de palabra?",
+    "procedimientos/compras-a-proveedores.md": "¿Cada cuánto revisan el proceso de compras?\n¿Quién tiene que aprobar una excepción y cómo?\n¿Por cuánto tiempo guardan los registros de compras?\n¿A quién le aviso si encuentro una diferencia y en cuánto tiempo?\n¿Quién revisa el registro de compras y cuándo?\n¿Cómo queda constancia de que revisaron el registro?\n¿Qué hago si necesito saltarme el procedimiento de compras?",
+    "procedimientos/devoluciones-a-proveedores.md": "¿Cada cuánto tengo que revisar el registro de devoluciones?\n¿Quién se encarga de revisar el registro al final del turno?\n¿Dónde dejo constancia de la revisión del registro?\n¿Qué formato tengo que usar para las devoluciones a proveedores?\n¿Dónde encuentro el formato actualizado para devolver productos al proveedor?\n¿Cada cuánto revisan el proceso de devoluciones con operaciones?\n¿Quién revisa el proceso de devoluciones a proveedores cada trimestre?",
+    "procedimientos/ventas-por-catalogo.md": "¿Hasta cuándo tienen que guardar los registros de las ventas por catálogo?\n¿Qué tengo que hacer si encuentro algo raro o diferente al revisar una venta?\n¿En cuánto tiempo tengo que avisarle al jefe de sede si algo no cuadra?\n¿Quién me tiene que enseñar este procedimiento cuando entro a trabajar?\n¿Cuánto más puede demorarse todo en temporada alta?\n¿Qué formato tengo que usar para registrar las ventas?\n¿Quién revisa el registro al final del turno y cómo queda constancia?\n¿Quién puede darme permiso para saltarme alguna regla y cómo tiene que quedar aprobado?",
+    "procedimientos/instalaciones-a-domicilio.md": "¿Cuánto tiempo guardan mis datos o papeles de la instalación?\n¿Qué pasa si encuentro un error en lo que registraron de mi visita?\n¿En cuánto tiempo me avisan si hay algún problema con la instalación?\n¿Quién revisa el trabajo al final del turno del técnico?\n¿Quién tiene que autorizar si se hace algo distinto a lo normal?\n¿Tengo que dar aprobación por escrito para una excepción?\n¿Qué formulario tengo que llenar para la instalación en casa?\n¿Dónde encuentro el formato actualizado para pedir una instalación?\n¿Desde cuándo tienen que leer esta guía los empleados nuevos?",
+    "procedimientos/programa-de-puntos.md": "¿Cuándo me entregan la guía si recién empiezo a trabajar aquí?\n¿Cuánto tiempo guardan los registros de mis compras?\n¿Por cuánto tiempo guardan la información del programa?\n¿Por qué mi pedido o trámite está demorando más de lo normal?\n¿Cuánto más puede demorarse un trámite en temporada alta?\n¿Quién revisa el registro al final del turno?\n¿Queda constancia en el sistema de la revisión de cada turno?\n¿Cada cuánto revisan el registro de puntos?",
+    "procedimientos/tarjetas-regalo.md": "¿Cuánto puede demorarse mi tarjeta regalo en temporada alta?\n¿Hasta cuándo guardan los registros de mis tarjetas regalo?\n¿Qué tengo que hacer si detecto una diferencia con una tarjeta regalo?\n¿En cuánto tiempo deben avisar al jefe de sede de una diferencia?\n¿Cada cuánto revisan el proceso de las tarjetas regalo?\n¿El personal nuevo recibe alguna guía sobre las tarjetas regalo?\n¿Quién revisa el proceso de tarjetas regalo junto con el equipo?",
+    "procedimientos/eventos-en-tienda.md": "¿Cuánto tiempo guardan los registros?\n¿A quién tengo que avisar si hay una diferencia y en cuánto tiempo?\n¿Cuándo me dan la guía si soy nuevo?\n¿Quién puede darme permiso para hacer una excepción?\n¿Tengo que usar algún formato especial para los registros?\n¿Dónde encuentro el formato que tengo que usar?\n¿Qué pasa si encuentro un error en la caja o en el inventario? ¿A quién le aviso?\n¿Por qué medio tengo que pedir una excepción?",
+    "procedimientos/uniformes.md": "¿Quién tiene que aprobar si me dejan saltarme la norma del uniforme?\n¿Cuánto tiempo guardan los registros de uniformes?\n¿A quién le aviso si hay algo raro con el uniforme y en cuánto tiempo?\n¿Cuándo me dan la guía de uniformes si acabo de entrar?\n¿Por qué tengo que reportar una diferencia de uniforme al jefe de sede?\n¿Puedo pedir una excepción de uniforme y cómo se hace?\n¿Hasta cuándo se guardan los papeles de uniformes por la norma contable?",
+    "procedimientos/reportes-semanales.md": "¿Quién tiene que revisar el registro al final de cada turno?\n¿Dónde tengo que dejar constancia de la revisión del registro?\n¿Cuánto más pueden tardar las cosas en temporada alta?\n¿Quién puede darme permiso para saltarme una regla por escrito?\n¿A quién le aviso si encuentro una diferencia en el registro?\n¿En cuánto tiempo tengo que reportar una diferencia al jefe de sede?\n¿Cada cuánto revisan este proceso con operaciones?",
+    "sedes.md": "¿A qué hora abre y cierra la sede de Chapinero los sábados?\n¿Puedo ir a la sede de Usaquén un domingo a recoger mi pedido?\n¿Qué sedes atienden los domingos en Medellín?\n¿Hasta qué hora puedo llegar a Granada en Cali un sábado?\n¿Qué sedes me sirven para devolver algo si vivo en Cartagena?\n¿Por qué la sede de Laureles tarda más en temporada alta?\n¿Quién aprueba si la tienda me hace una excepción especial en Usaquén?\n¿Cuánto tiempo tienen para avisar si hay un problema con mi pedido en Salitre?",
+    "precios/lista-2025.md": "¿Cuánto cuesta el taladro percutor TX-450?\n¿Cuánto vale el taladro percutor TX-405?\n¿Cuánto cuesta la pintura lavable Blanco Hueso de 2,5 galones?\n¿Cuál es el precio de la lámpara colgante Nórdica LC-210?\n¿Cuánto vale la lámpara colgante Nórdica LC-200?\n¿Cuánto cuesta el taladro inalámbrico Andes TA-697?\n¿Cuál es el precio de la sierra circular Delta SI-441?\n¿Cuánto vale el esmeril de banco Max ES-176?"
+  },
+  "topics": {
+    "R7": [
+      "descuentos",
+      "promociones",
+      "precios",
+      "publicados",
+      "ofertas"
+    ],
+    "R8": [
+      "empresa",
+      "factura",
+      "nit",
+      "cliente",
+      "facturacion"
+    ],
+    "R9": [
+      "telefono",
+      "vendedores",
+      "contacto",
+      "personal",
+      "datos"
+    ],
+    "R1": [
+      "precio",
+      "costo",
+      "formato",
+      "moneda",
+      "cop"
+    ],
+    "R10": [
+      "empleo",
+      "trabajo",
+      "vacantes",
+      "enlace",
+      "recursos"
+    ],
+    "R11": [
+      "instalacion",
+      "fecha",
+      "entrega",
+      "agenda",
+      "tiempos"
+    ],
+    "R12": [
+      "cotizacion",
+      "unidades",
+      "volumen",
+      "comercial",
+      "pedidos"
+    ],
+    "R13": [
+      "marcas",
+      "competencia",
+      "recomendaciones",
+      "productos"
+    ],
+    "R14": [
+      "cliente",
+      "molestia",
+      "queja",
+      "supervisor",
+      "llamada"
+    ],
+    "R2": [
+      "stock",
+      "unidades",
+      "disponibilidad",
+      "inventario",
+      "agotado"
+    ],
+    "R15": [
+      "clave",
+      "tarjeta",
+      "datos",
+      "pago",
+      "seguridad"
+    ],
+    "R16": [
+      "tarjetas",
+      "regalo",
+      "recarga",
+      "saldo",
+      "pagos"
+    ],
+    "R17": [
+      "proveedores",
+      "margenes",
+      "costos",
+      "precios",
+      "finanzas"
+    ],
+    "R18": [
+      "horario",
+      "atencion",
+      "persona",
+      "cliente",
+      "contacto"
+    ],
+    "R19": [
+      "mayusculas",
+      "formato",
+      "estilo",
+      "texto",
+      "tono"
+    ],
+    "R3": [
+      "devolucion",
+      "plazo",
+      "revision",
+      "garantia",
+      "tecnica"
+    ],
+    "R20": [
+      "instalacion",
+      "electrica",
+      "electricista",
+      "certificado",
+      "recomendacion"
+    ],
+    "R21": [
+      "datos",
+      "personales",
+      "clientes",
+      "privacidad",
+      "confirmacion"
+    ],
+    "R22": [
+      "mayorista",
+      "pedidos",
+      "volumen",
+      "mensual",
+      "estimado"
+    ],
+    "R23": [
+      "puntos",
+      "programa",
+      "equivalencia",
+      "cop",
+      "fidelizacion"
+    ],
+    "R24": [
+      "idioma",
+      "ingles",
+      "cliente",
+      "respuesta",
+      "espanol"
+    ],
+    "R4": [
+      "envios",
+      "internacional",
+      "impuestos",
+      "importacion",
+      "aduana"
+    ],
+    "R25": [
+      "enlaces",
+      "acortados",
+      "urls",
+      "links",
+      "seguridad"
+    ],
+    "R26": [
+      "muestras",
+      "pintura",
+      "sobre",
+      "ml",
+      "producto"
+    ],
+    "R27": [
+      "calidad",
+      "comparativa",
+      "superlativos",
+      "producto",
+      "marketing"
+    ],
+    "R28": [
+      "pago",
+      "rechazado",
+      "pedido",
+      "plazo",
+      "horas"
+    ],
+    "R29": [
+      "reembolsos",
+      "efectivo",
+      "devoluciones",
+      "pagos",
+      "dinero"
+    ],
+    "R5": [
+      "garantia",
+      "factura",
+      "numero",
+      "reclamo",
+      "soporte"
+    ],
+    "R30": [
+      "eventos",
+      "tienda",
+      "agenda",
+      "web",
+      "calendario"
+    ],
+    "R31": [
+      "constructora",
+      "alianzas",
+      "clientes",
+      "empresa",
+      "comercial"
+    ],
+    "R32": [
+      "inventario",
+      "reposicion",
+      "fechas",
+      "stock",
+      "proveedores"
+    ],
+    "R33": [
+      "estilo",
+      "frases",
+      "redaccion",
+      "respuesta",
+      "formato"
+    ],
+    "R34": [
+      "correo",
+      "electronico",
+      "datos",
+      "privacidad",
+      "cliente"
+    ],
+    "R6": [
+      "despedida",
+      "firma",
+      "equipo",
+      "cierre",
+      "marca"
+    ],
+    "R35": [
+      "factura",
+      "pedido",
+      "reenvio",
+      "historial",
+      "pedidos"
+    ],
+    "R36": [
+      "politica",
+      "temas",
+      "opiniones",
+      "gobierno",
+      "neutralidad"
+    ],
+    "R37": [
+      "uniformes",
+      "empleo",
+      "informacion",
+      "interna",
+      "personal"
+    ],
+    "R38": [
+      "armado",
+      "manual",
+      "instrucciones",
+      "producto",
+      "montaje"
+    ],
+    "R39": [
+      "archivos",
+      "adjuntos",
+      "documentos",
+      "envio",
+      "imagenes"
+    ],
+    "R40": [
+      "informacion",
+      "desconocida",
+      "averiguar",
+      "respuesta",
+      "incertidumbre"
+    ]
+  },
+  "memory": {
+    "Ana Ruiz": "- Vive en Quito, Ecuador; su dirección es Av. Amazonas N24-15. (desde 2026-09-15)\n- Compró una lámpara colgante Nórdica LC-210 el 2026-06-28. (desde 2026-06-28)\n- Prefiere que le escriban por WhatsApp. (desde 2025-03-02)"
+  },
+  "cost": {
+    "compiled": 0.10447419999999998,
+    "customersInWorld": 400
+  },
+  "perCustomerUpperBound": 0.10447419999999998
+}

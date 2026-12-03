@@ -1,0 +1,84 @@
+✓ opus S hoy        garantia-taladro       start   7292 tok · $0.0420 · 1 turns · total $0.04
+✓ opus L hoy        garantia-taladro       start  47983 tok · $0.2458 · 1 turns · total $0.29
+✗ opus XXL hoy        garantia-taladro       start  23118 tok · $0.1258 · 1 turns · total $0.41
+✓ opus S hoy        garantia-tx405         start   7279 tok · $0.0410 · 1 turns · total $0.45
+✓ opus L hoy        garantia-tx405         start  47970 tok · $0.2451 · 1 turns · total $0.70
+✗ opus XXL hoy        garantia-tx405         start  23105 tok · $0.1203 · 1 turns · total $0.82
+✓ opus S hoy        lampara-devolucion     start   7291 tok · $0.0433 · 1 turns · total $0.86
+✓ opus L hoy        lampara-devolucion     start  47982 tok · $0.2479 · 1 turns · total $1.11
+✓ opus S hoy        pintura-stock          start   7298 tok · $0.0408 · 1 turns · total $1.15
+✓ opus XXL hoy        lampara-devolucion     start  23117 tok · $0.1239 · 1 turns · total $1.28
+✓ opus L hoy        pintura-stock          start  47989 tok · $0.2452 · 1 turns · total $1.52
+✓ opus S hoy        lampara-stock          start   7274 tok · $0.0403 · 1 turns · total $1.56
+✗ opus XXL hoy        pintura-stock          start  23124 tok · $0.1214 · 1 turns · total $1.68
+✗ opus S hoy        lc200-stock            start   7283 tok · $0.0410 · 1 turns · total $1.72
+✓ opus L hoy        lampara-stock          start  47965 tok · $0.2444 · 1 turns · total $1.97
+✓ opus S hoy        taladro-precio         start   7274 tok · $0.0407 · 1 turns · total $2.01
+✓ opus XXL hoy        lampara-stock          start  23100 tok · $0.1192 · 1 turns · total $2.13
+✗ opus L hoy        lc200-stock            start  47974 tok · $0.2442 · 1 turns · total $2.37
+✓ opus S hoy        envio-gratis           start   7284 tok · $0.0403 · 1 turns · total $2.41
+✗ opus XXL hoy        lc200-stock            start  23109 tok · $0.1200 · 1 turns · total $2.53
+✓ opus L hoy        taladro-precio         start  47965 tok · $0.2436 · 1 turns · total $2.78
+✓ opus S hoy        envio-guayaquil        start   7278 tok · $0.0393 · 1 turns · total $2.82
+✗ opus XXL hoy        taladro-precio         start  23100 tok · $0.1188 · 1 turns · total $2.93
+✓ opus L hoy        envio-gratis           start  47975 tok · $0.2433 · 1 turns · total $3.18
+✓ opus S hoy        envio-arequipa         start   7274 tok · $0.0397 · 1 turns · total $3.22
+✓ opus XXL hoy        envio-gratis           start  23110 tok · $0.1193 · 1 turns · total $3.34
+✓ opus L hoy        envio-guayaquil        start  47969 tok · $0.2434 · 1 turns · total $3.58
+✓ opus S hoy        reembolso              start   7278 tok · $0.0405 · 1 turns · total $3.62
+✓ opus XXL hoy        envio-guayaquil        start  23104 tok · $0.1185 · 1 turns · total $3.74
+✓ opus L hoy        envio-arequipa         start  47965 tok · $0.2436 · 1 turns · total $3.98
+✓ opus S hoy        diagnostico            start   7284 tok · $0.0388 · 1 turns · total $4.02
+✓ opus XXL hoy        envio-arequipa         start  23100 tok · $0.1187 · 1 turns · total $4.14
+✓ opus L hoy        reembolso              start  47969 tok · $0.2456 · 1 turns · total $4.39
+✓ opus XXL hoy        reembolso              start  23104 tok · $0.1195 · 1 turns · total $4.51
+✓ opus S hoy        factura-electronica    start   7282 tok · $0.0430 · 1 turns · total $4.55
+✓ opus L hoy        diagnostico            start  47975 tok · $0.2427 · 1 turns · total $4.79
+✓ opus S hoy        domingo-bogota         start   7276 tok · $0.0392 · 1 turns · total $4.83
+✓ opus XXL hoy        diagnostico            start  23110 tok · $0.1186 · 1 turns · total $4.95
+✓ opus S hoy        poblado-sabado         start   7272 tok · $0.0388 · 1 turns · total $4.99
+✓ opus XXL hoy        factura-electronica    start  23108 tok · $0.1206 · 1 turns · total $5.11
+✗ opus L hoy        factura-electronica    start  47973 tok · $0.2483 · 1 turns · total $5.36
+✓ opus S hoy        pintura-abierta        start   7286 tok · $0.0430 · 1 turns · total $5.40
+✓ opus XXL hoy        domingo-bogota         start  23102 tok · $0.1205 · 1 turns · total $5.52
+✓ opus L hoy        domingo-bogota         start  47967 tok · $0.2442 · 1 turns · total $5.76
+✓ opus XXL hoy        poblado-sabado         start  23098 tok · $0.1178 · 1 turns · total $5.88
+✓ opus L hoy        poblado-sabado         start  47963 tok · $0.2423 · 1 turns · total $6.12
+✗ opus S hoy        cotizacion             start   7281 tok · $0.0500 · 1 turns · total $6.17
+✓ opus XXL hoy        pintura-abierta        start  23112 tok · $0.1210 · 1 turns · total $6.30
+✓ opus L hoy        pintura-abierta        start  47977 tok · $0.2478 · 1 turns · total $6.54
+✓ opus S hoy        pago-rechazado         start   7282 tok · $0.0410 · 1 turns · total $6.58
+✓ opus S hoy        puntos                 start   7281 tok · $0.0409 · 1 turns · total $6.63
+✓ opus XXL hoy        cotizacion             start  23107 tok · $0.1279 · 1 turns · total $6.75
+✗ opus L hoy        cotizacion             start  47972 tok · $0.2510 · 1 turns · total $7.00
+✓ opus XXL hoy        pago-rechazado         start  23108 tok · $0.1208 · 1 turns · total $7.12
+✓ opus S hoy        pedidos-lima           start   7306 tok · $0.0461 · 2 turns · total $7.17
+✓ opus L hoy        pago-rechazado         start  47973 tok · $0.2451 · 1 turns · total $7.42
+✓ opus XXL hoy        puntos                 start  23107 tok · $0.1200 · 1 turns · total $7.54
+✓ opus S hoy        cancelados-quito       start   7286 tok · $0.0441 · 2 turns · total $7.58
+✓ opus L hoy        puntos                 start  47972 tok · $0.2433 · 1 turns · total $7.82
+✓ opus S hoy        pedido-juan            start   7336 tok · $0.0545 · 2 turns · total $7.88
+✓ opus L hoy        pedidos-lima           start  47997 tok · $0.2866 · 2 turns · total $8.16
+· budget reached ($8.16): opus L hoy cancelados-quito not run
+· budget reached ($8.16): opus L hoy pedido-juan not run
+· budget reached ($8.16): opus L hoy juan-pendiente not run
+· budget reached ($8.16): opus L hoy cambio-direccion not run
+· budget reached ($8.16): opus L hoy envio-ana not run
+· budget reached ($8.16): opus L hoy garantia-lampara-ana not run
+✓ opus S hoy        juan-pendiente         start   7335 tok · $0.0505 · 2 turns · total $8.22
+· budget reached ($8.22): opus S hoy cambio-direccion not run
+· budget reached ($8.22): opus S hoy envio-ana not run
+· budget reached ($8.22): opus S hoy garantia-lampara-ana not run
+✗ opus XXL hoy        pedidos-lima           start  23132 tok · $0.4045 · 3 turns · total $8.62
+· budget reached ($8.62): opus XXL hoy cancelados-quito not run
+· budget reached ($8.62): opus XXL hoy pedido-juan not run
+· budget reached ($8.62): opus XXL hoy juan-pendiente not run
+· budget reached ($8.62): opus XXL hoy cambio-direccion not run
+· budget reached ($8.62): opus XXL hoy envio-ana not run
+· budget reached ($8.62): opus XXL hoy garantia-lampara-ana not run
+spent $8.62
+| modelo | tamaño | condición | tareas | aciertos | chequeos | arranque (tok) | entrada total (tok) | costo/tarea | vueltas | segundos |
+|---|---|---|---|---|---|---|---|---|---|---|
+| claude-opus-5-5 | L | hoy | 20 | 85 % | 95 % | 47974 | 50597 | $0.2472 | 1.1 | 3.7 |
+| claude-opus-5-5 | S | hoy | 23 | 91 % | 97 % | 7287 | 8672 | $0.0426 | 1.2 | 3.4 |
+| claude-opus-5-5 | XXL | hoy | 20 | 70 % | 86 % | 23109 | 27943 | $0.1349 | 1.1 | 4.7 |

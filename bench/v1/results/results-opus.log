@@ -1,0 +1,123 @@
+✓ opus M hoy        garantia-taladro       start  20169 tok · $0.1075 · 1 turns · total $0.11
+✓ opus M deposito   garantia-taladro       start  20169 tok · $0.1089 · 1 turns · total $0.22
+✓ opus M horse-toon garantia-taladro       start   2874 tok · $0.0244 · 2 turns · total $0.24
+✓ opus M horse      garantia-taladro       start   2874 tok · $0.0251 · 2 turns · total $0.27
+✓ opus M hoy        lampara-devolucion     start  20168 tok · $0.1069 · 1 turns · total $0.37
+✓ opus M horse      lampara-devolucion     start   2824 tok · $0.0115 · 2 turns · total $0.38
+✓ opus M horse-toon lampara-devolucion     start   2824 tok · $0.0133 · 2 turns · total $0.40
+✓ opus M deposito   lampara-devolucion     start  20168 tok · $0.0134 · 1 turns · total $0.41
+✓ opus M hoy        pintura-stock          start  20175 tok · $0.1058 · 1 turns · total $0.52
+✓ opus M horse      pintura-stock          start   2913 tok · $0.0101 · 1 turns · total $0.53
+✓ opus M horse-toon pintura-stock          start   2913 tok · $0.0064 · 1 turns · total $0.53
+✓ opus M deposito   pintura-stock          start  20175 tok · $0.0103 · 1 turns · total $0.54
+✓ opus M hoy        lampara-stock          start  20151 tok · $0.1048 · 1 turns · total $0.65
+✓ opus M horse      lampara-stock          start   2823 tok · $0.0074 · 1 turns · total $0.66
+✓ opus M horse-toon lampara-stock          start   2823 tok · $0.0057 · 1 turns · total $0.66
+✓ opus M hoy        taladro-precio         start  20151 tok · $0.1041 · 1 turns · total $0.77
+✓ opus M deposito   lampara-stock          start  20151 tok · $0.0092 · 1 turns · total $0.77
+✓ opus M horse      taladro-precio         start   2939 tok · $0.0086 · 1 turns · total $0.78
+✓ opus M horse-toon taladro-precio         start   2939 tok · $0.0045 · 1 turns · total $0.79
+✓ opus M deposito   taladro-precio         start  20151 tok · $0.0086 · 1 turns · total $0.80
+✗ opus M hoy        envio-ana              start  20295 tok · $0.1140 · 2 turns · total $0.91
+✓ opus M horse      envio-ana              start   2970 tok · $0.0125 · 2 turns · total $0.92
+✓ opus M horse-toon envio-ana              start   2970 tok · $0.0088 · 2 turns · total $0.93
+✓ opus M horse      envio-gratis           start   2802 tok · $0.0074 · 1 turns · total $0.94
+✓ opus M hoy        envio-gratis           start  20161 tok · $0.1044 · 1 turns · total $1.04
+✓ opus M horse-toon envio-gratis           start   2802 tok · $0.0037 · 1 turns · total $1.05
+✗ opus M deposito   envio-ana              start  20295 tok · $0.0195 · 2 turns · total $1.07
+✓ opus M deposito   envio-gratis           start  20161 tok · $0.0085 · 1 turns · total $1.07
+✓ opus M hoy        pedidos-lima           start  20183 tok · $0.1191 · 2 turns · total $1.19
+✓ opus M horse      pedidos-lima           start   2850 tok · $0.0186 · 3 turns · total $1.21
+✓ opus M horse-toon pedidos-lima           start   2850 tok · $0.0152 · 2 turns · total $1.23
+✓ opus M deposito   pedidos-lima           start  20183 tok · $0.0243 · 2 turns · total $1.25
+✓ opus M hoy        pedido-juan            start  20212 tok · $0.1205 · 2 turns · total $1.37
+✓ opus M horse-toon pedido-juan            start   2903 tok · $0.0223 · 3 turns · total $1.39
+✓ opus M horse      pedido-juan            start   2903 tok · $0.0244 · 3 turns · total $1.42
+✓ opus M hoy        cambio-direccion       start  20200 tok · $0.1130 · 2 turns · total $1.53
+✓ opus M deposito   pedido-juan            start  20212 tok · $0.0274 · 2 turns · total $1.56
+✓ opus M horse-toon cambio-direccion       start   2892 tok · $0.0133 · 2 turns · total $1.57
+✓ opus M horse      cambio-direccion       start   2892 tok · $0.0098 · 2 turns · total $1.58
+✓ opus M hoy        domingo-bogota         start  20153 tok · $0.1056 · 1 turns · total $1.69
+✓ opus M deposito   cambio-direccion       start  20200 tok · $0.0168 · 2 turns · total $1.71
+✓ opus M horse-toon domingo-bogota         start   2782 tok · $0.0114 · 2 turns · total $1.72
+✓ opus M horse      domingo-bogota         start   2782 tok · $0.0082 · 2 turns · total $1.72
+✓ opus M hoy        pintura-abierta        start  20163 tok · $0.1064 · 1 turns · total $1.83
+✓ opus M deposito   domingo-bogota         start  20153 tok · $0.0095 · 1 turns · total $1.84
+✓ opus M hoy        poblado-sabado         start  20149 tok · $0.1037 · 1 turns · total $1.94
+✓ opus M horse-toon pintura-abierta        start   2946 tok · $0.0105 · 1 turns · total $1.96
+✓ opus M horse      pintura-abierta        start   2946 tok · $0.0112 · 1 turns · total $1.97
+✓ opus M horse-toon poblado-sabado         start   2609 tok · $0.0055 · 1 turns · total $1.97
+✓ opus M deposito   pintura-abierta        start  20163 tok · $0.0106 · 1 turns · total $1.98
+✓ opus M horse      poblado-sabado         start   2609 tok · $0.0073 · 2 turns · total $1.99
+✗ opus M deposito   poblado-sabado         start  20149 tok · $0.0071 · 1 turns · total $2.00
+✓ opus M hoy        garantia-lampara-ana   start  20287 tok · $0.1184 · 2 turns · total $2.12
+✓ opus M horse-toon garantia-lampara-ana   start   2980 tok · $0.0186 · 2 turns · total $2.13
+✓ opus M horse      garantia-lampara-ana   start   2980 tok · $0.0157 · 2 turns · total $2.15
+✓ opus L hoy        garantia-taladro       start  47983 tok · $0.2479 · 1 turns · total $2.40
+✓ opus M deposito   garantia-lampara-ana   start  20287 tok · $0.0229 · 2 turns · total $2.42
+✓ opus L deposito   garantia-taladro       start  54681 tok · $0.2821 · 1 turns · total $2.70
+✓ opus L horse      garantia-taladro       start   3469 tok · $0.0284 · 2 turns · total $2.73
+✓ opus L horse-toon garantia-taladro       start   3469 tok · $0.0115 · 2 turns · total $2.74
+✓ opus L hoy        lampara-devolucion     start  47982 tok · $0.2471 · 1 turns · total $2.99
+✓ opus L deposito   lampara-devolucion     start  54680 tok · $0.0203 · 1 turns · total $3.01
+✓ opus L hoy        pintura-stock          start  47989 tok · $0.2437 · 1 turns · total $3.25
+✓ opus L horse      lampara-devolucion     start   3430 tok · $0.0135 · 2 turns · total $3.27
+✓ opus L deposito   pintura-stock          start  54687 tok · $0.0177 · 1 turns · total $3.28
+✓ opus L horse-toon lampara-devolucion     start   3430 tok · $0.0089 · 2 turns · total $3.29
+✓ opus L horse      pintura-stock          start   3523 tok · $0.0086 · 1 turns · total $3.30
+✓ opus L hoy        lampara-stock          start  47965 tok · $0.2448 · 1 turns · total $3.55
+✓ opus L deposito   lampara-stock          start  54663 tok · $0.0173 · 1 turns · total $3.56
+✓ opus L horse-toon pintura-stock          start   3523 tok · $0.0064 · 1 turns · total $3.57
+✓ opus L hoy        taladro-precio         start  47965 tok · $0.2434 · 1 turns · total $3.81
+✓ opus L horse      lampara-stock          start   3427 tok · $0.0096 · 1 turns · total $3.82
+✓ opus L deposito   taladro-precio         start  54663 tok · $0.0155 · 1 turns · total $3.84
+✓ opus L horse-toon lampara-stock          start   3427 tok · $0.0049 · 1 turns · total $3.84
+✓ opus L horse      taladro-precio         start   3534 tok · $0.0082 · 1 turns · total $3.85
+✓ opus L horse-toon taladro-precio         start   3534 tok · $0.0049 · 1 turns · total $3.86
+✗ opus L hoy        envio-ana              start  48109 tok · $0.2583 · 2 turns · total $4.12
+✗ opus L deposito   envio-ana              start  54807 tok · $0.0327 · 2 turns · total $4.15
+✓ opus L horse      envio-ana              start   3576 tok · $0.0141 · 2 turns · total $4.16
+✓ opus L hoy        envio-gratis           start  47975 tok · $0.2434 · 1 turns · total $4.41
+✓ opus L horse-toon envio-ana              start   3576 tok · $0.0094 · 2 turns · total $4.41
+✓ opus L deposito   envio-gratis           start  54673 tok · $0.0154 · 1 turns · total $4.43
+✓ opus L horse      envio-gratis           start   3490 tok · $0.0076 · 1 turns · total $4.44
+✓ opus L horse-toon envio-gratis           start   3490 tok · $0.0074 · 1 turns · total $4.45
+✓ opus L horse-toon pedidos-lima           start   3391 tok · $0.0088 · 2 turns · total $4.45
+✓ opus L hoy        pedidos-lima           start  47997 tok · $0.2837 · 2 turns · total $4.74
+✓ opus L horse      pedidos-lima           start   3391 tok · $0.0190 · 3 turns · total $4.76
+✓ opus L deposito   pedidos-lima           start  54695 tok · $0.0624 · 2 turns · total $4.82
+✓ opus L hoy        pedido-juan            start  48026 tok · $0.2646 · 2 turns · total $5.08
+✓ opus L horse-toon pedido-juan            start   3391 tok · $0.0269 · 4 turns · total $5.11
+✓ opus L horse      pedido-juan            start   3391 tok · $0.0199 · 3 turns · total $5.13
+✓ opus L deposito   pedido-juan            start  54724 tok · $0.0391 · 2 turns · total $5.17
+✗ opus L hoy        cambio-direccion       start  48014 tok · $0.2597 · 2 turns · total $5.43
+✓ opus L horse-toon cambio-direccion       start   3498 tok · $0.0136 · 2 turns · total $5.44
+✓ opus L horse      cambio-direccion       start   3498 tok · $0.0142 · 3 turns · total $5.46
+✓ opus L hoy        domingo-bogota         start  47967 tok · $0.2457 · 1 turns · total $5.70
+✓ opus L horse-toon domingo-bogota         start   3388 tok · $0.0112 · 2 turns · total $5.71
+✓ opus L deposito   cambio-direccion       start  54712 tok · $0.0311 · 2 turns · total $5.75
+✓ opus L horse      domingo-bogota         start   3388 tok · $0.0087 · 2 turns · total $5.75
+✓ opus L horse-toon pintura-abierta        start   3552 tok · $0.0113 · 1 turns · total $5.77
+✓ opus L hoy        pintura-abierta        start  47977 tok · $0.2467 · 1 turns · total $6.01
+✓ opus L deposito   domingo-bogota         start  54665 tok · $0.0168 · 1 turns · total $6.03
+✓ opus L horse      pintura-abierta        start   3552 tok · $0.0076 · 1 turns · total $6.04
+✓ opus L horse-toon poblado-sabado         start   3231 tok · $0.0048 · 1 turns · total $6.04
+✓ opus L horse      poblado-sabado         start   3231 tok · $0.0021 · 1 turns · total $6.04
+✓ opus L hoy        poblado-sabado         start  47963 tok · $0.2428 · 1 turns · total $6.29
+✓ opus L deposito   pintura-abierta        start  54675 tok · $0.0169 · 1 turns · total $6.30
+✓ opus L deposito   poblado-sabado         start  54661 tok · $0.0139 · 1 turns · total $6.32
+✓ opus L horse-toon garantia-lampara-ana   start   3586 tok · $0.0201 · 2 turns · total $6.34
+✓ opus L horse      garantia-lampara-ana   start   3586 tok · $0.0119 · 2 turns · total $6.35
+✓ opus L hoy        garantia-lampara-ana   start  48101 tok · $0.2641 · 2 turns · total $6.61
+✓ opus L deposito   garantia-lampara-ana   start  54799 tok · $0.0377 · 2 turns · total $6.65
+spent $6.65
+| modelo | tamaño | condición | tareas | aciertos | chequeos | arranque (tok) | entrada total (tok) | costo/tarea | vueltas | segundos |
+|---|---|---|---|---|---|---|---|---|---|---|
+| claude-opus-5-5 | L | deposito | 14 | 93 % | 98 % | 54699 | 74687 | $0.0442 | 1.4 | 4.8 |
+| claude-opus-5-5 | L | horse | 14 | 100 % | 100 % | 3463 | 6535 | $0.0124 | 1.8 | 4.2 |
+| claude-opus-5-5 | L | horse-toon | 14 | 100 % | 100 % | 3463 | 6264 | $0.0107 | 1.7 | 4.0 |
+| claude-opus-5-5 | L | hoy | 14 | 86 % | 94 % | 48001 | 65597 | $0.2526 | 1.4 | 4.6 |
+| claude-opus-5-5 | M | deposito | 14 | 86 % | 96 % | 20187 | 27589 | $0.0212 | 1.4 | 4.3 |
+| claude-opus-5-5 | M | horse | 14 | 100 % | 100 % | 2865 | 5439 | $0.0127 | 1.8 | 4.2 |
+| claude-opus-5-5 | M | horse-toon | 14 | 100 % | 100 % | 2865 | 5007 | $0.0117 | 1.6 | 4.0 |
+| claude-opus-5-5 | M | hoy | 14 | 93 % | 98 % | 20187 | 27585 | $0.1096 | 1.4 | 4.0 |

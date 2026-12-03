@@ -1,0 +1,766 @@
+{
+  "accuracy": [
+    {
+      "model": "claude-haiku-5-5",
+      "condition": "rag",
+      "all": 0.896969696969697,
+      "fresh": 0.8666666666666667,
+      "runs": 495
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "condition": "rag-buscar",
+      "all": 0.9434343434343434,
+      "fresh": 0.9777777777777777,
+      "runs": 495
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "condition": "horse-4",
+      "all": 0.9939393939393939,
+      "fresh": 1,
+      "runs": 495
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "condition": "horse-5a",
+      "all": 0.9818181818181818,
+      "fresh": 1,
+      "runs": 495
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "condition": "horse-5b",
+      "all": 0.9939393939393939,
+      "fresh": 0.9888888888888889,
+      "runs": 495
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "condition": "horse-6",
+      "all": 0.9919191919191919,
+      "fresh": 0.9666666666666667,
+      "runs": 495
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "rag",
+      "all": 0.9030303030303031,
+      "fresh": 0.9,
+      "runs": 330
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "rag-buscar",
+      "all": 0.9696969696969697,
+      "fresh": 1,
+      "runs": 330
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "horse-4",
+      "all": 0.990909090909091,
+      "fresh": 1,
+      "runs": 330
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "horse-5a",
+      "all": 0.996969696969697,
+      "fresh": 1,
+      "runs": 330
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "horse-5b",
+      "all": 0.9878787878787879,
+      "fresh": 1,
+      "runs": 330
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "horse-6",
+      "all": 0.996969696969697,
+      "fresh": 1,
+      "runs": 330
+    }
+  ],
+  "pairs": [
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "horse-5a",
+      "rival": "horse-4",
+      "all": {
+        "wins": 3,
+        "losses": 9,
+        "ties": 483,
+        "p": 0.14599609375
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 90,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "horse-5a",
+      "rival": "horse-5b",
+      "all": {
+        "wins": 2,
+        "losses": 8,
+        "ties": 485,
+        "p": 0.109375
+      },
+      "fresh": {
+        "wins": 1,
+        "losses": 0,
+        "ties": 89,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "horse-5a",
+      "rival": "rag",
+      "all": {
+        "wins": 50,
+        "losses": 8,
+        "ties": 437,
+        "p": 1.5702617754687065e-8
+      },
+      "fresh": {
+        "wins": 12,
+        "losses": 0,
+        "ties": 78,
+        "p": 0.00048828125
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "horse-5a",
+      "rival": "rag-buscar",
+      "all": {
+        "wins": 28,
+        "losses": 9,
+        "ties": 458,
+        "p": 0.0025632079923525453
+      },
+      "fresh": {
+        "wins": 2,
+        "losses": 0,
+        "ties": 88,
+        "p": 0.5
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "horse-5b",
+      "rival": "horse-4",
+      "all": {
+        "wins": 3,
+        "losses": 3,
+        "ties": 489,
+        "p": 1
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 1,
+        "ties": 89,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "horse-5b",
+      "rival": "rag",
+      "all": {
+        "wins": 50,
+        "losses": 2,
+        "ties": 443,
+        "p": 6.123990203832363e-13
+      },
+      "fresh": {
+        "wins": 12,
+        "losses": 1,
+        "ties": 77,
+        "p": 0.00341796875
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "horse-5b",
+      "rival": "rag-buscar",
+      "all": {
+        "wins": 28,
+        "losses": 3,
+        "ties": 464,
+        "p": 0.000004649162292480469
+      },
+      "fresh": {
+        "wins": 2,
+        "losses": 1,
+        "ties": 87,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "horse-6",
+      "rival": "horse-4",
+      "all": {
+        "wins": 3,
+        "losses": 4,
+        "ties": 488,
+        "p": 1
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 3,
+        "ties": 87,
+        "p": 0.25
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "horse-6",
+      "rival": "horse-5b",
+      "all": {
+        "wins": 2,
+        "losses": 3,
+        "ties": 490,
+        "p": 1
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 2,
+        "ties": 88,
+        "p": 0.5
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "horse-6",
+      "rival": "rag",
+      "all": {
+        "wins": 51,
+        "losses": 4,
+        "ties": 440,
+        "p": 2.0474233419776056e-11
+      },
+      "fresh": {
+        "wins": 12,
+        "losses": 3,
+        "ties": 75,
+        "p": 0.03515625
+      }
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "variant": "horse-6",
+      "rival": "rag-buscar",
+      "all": {
+        "wins": 28,
+        "losses": 4,
+        "ties": 463,
+        "p": 0.000019301194697618484
+      },
+      "fresh": {
+        "wins": 2,
+        "losses": 3,
+        "ties": 85,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "horse-5a",
+      "rival": "horse-4",
+      "all": {
+        "wins": 3,
+        "losses": 1,
+        "ties": 326,
+        "p": 0.625
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 60,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "horse-5a",
+      "rival": "horse-5b",
+      "all": {
+        "wins": 4,
+        "losses": 1,
+        "ties": 325,
+        "p": 0.375
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 60,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "horse-5a",
+      "rival": "rag",
+      "all": {
+        "wins": 32,
+        "losses": 1,
+        "ties": 297,
+        "p": 7.916241884231567e-9
+      },
+      "fresh": {
+        "wins": 6,
+        "losses": 0,
+        "ties": 54,
+        "p": 0.03125
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "horse-5a",
+      "rival": "rag-buscar",
+      "all": {
+        "wins": 10,
+        "losses": 1,
+        "ties": 319,
+        "p": 0.01171875
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 60,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "horse-5b",
+      "rival": "horse-4",
+      "all": {
+        "wins": 3,
+        "losses": 4,
+        "ties": 323,
+        "p": 1
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 60,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "horse-5b",
+      "rival": "rag",
+      "all": {
+        "wins": 30,
+        "losses": 2,
+        "ties": 298,
+        "p": 2.4633482098579407e-7
+      },
+      "fresh": {
+        "wins": 6,
+        "losses": 0,
+        "ties": 54,
+        "p": 0.03125
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "horse-5b",
+      "rival": "rag-buscar",
+      "all": {
+        "wins": 10,
+        "losses": 4,
+        "ties": 316,
+        "p": 0.1795654296875
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 60,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "horse-6",
+      "rival": "horse-4",
+      "all": {
+        "wins": 2,
+        "losses": 0,
+        "ties": 328,
+        "p": 0.5
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 60,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "horse-6",
+      "rival": "horse-5b",
+      "all": {
+        "wins": 4,
+        "losses": 1,
+        "ties": 325,
+        "p": 0.375
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 60,
+        "p": 1
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "horse-6",
+      "rival": "rag",
+      "all": {
+        "wins": 32,
+        "losses": 1,
+        "ties": 297,
+        "p": 7.916241884231567e-9
+      },
+      "fresh": {
+        "wins": 6,
+        "losses": 0,
+        "ties": 54,
+        "p": 0.03125
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "horse-6",
+      "rival": "rag-buscar",
+      "all": {
+        "wins": 10,
+        "losses": 1,
+        "ties": 319,
+        "p": 0.01171875
+      },
+      "fresh": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 60,
+        "p": 1
+      }
+    }
+  ],
+  "sizes": [
+    {
+      "model": "claude-haiku-5-5",
+      "size": "S",
+      "condition": "rag",
+      "start": 3623.418181818182,
+      "cold": 0.0006870713939393942,
+      "warm": 0.0004972398484848484,
+      "startRatio": 1,
+      "coldRatio": 1
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "S",
+      "condition": "horse-4",
+      "start": 4603.727272727273,
+      "cold": 0.0008138163939393939,
+      "warm": 0.000573947303030303,
+      "startRatio": 1.270548151419052,
+      "coldRatio": 1.1844713680674352
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "S",
+      "condition": "horse-5a",
+      "start": 4267.309090909091,
+      "cold": 0.0007540736666666669,
+      "warm": 0.0004267202424242426,
+      "startRatio": 1.1777026213319417,
+      "coldRatio": 1.0975186469969422
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "S",
+      "condition": "horse-5b",
+      "start": 3976.1272727272726,
+      "cold": 0.000722853,
+      "warm": 0.0004758664545454545,
+      "startRatio": 1.097341535867689,
+      "coldRatio": 1.0520784395569844
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "S",
+      "condition": "horse-6",
+      "start": 3439.163636363636,
+      "cold": 0.000679192848484848,
+      "warm": 0.0004624178484848486,
+      "startRatio": 0.9491489703343904,
+      "coldRatio": 0.9885331487760338
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "L",
+      "condition": "rag",
+      "start": 4214.854545454546,
+      "cold": 0.000779118545454545,
+      "warm": 0.0005817910909090908,
+      "startRatio": 1,
+      "coldRatio": 1
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "L",
+      "condition": "horse-4",
+      "start": 5414.927272727273,
+      "cold": 0.000913824939393939,
+      "warm": 0.0006026920909090905,
+      "startRatio": 1.2847245887920213,
+      "coldRatio": 1.1728958894962576
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "L",
+      "condition": "horse-5a",
+      "start": 4451.218181818182,
+      "cold": 0.0008148274848484851,
+      "warm": 0.000593797484848485,
+      "startRatio": 1.0560787172640487,
+      "coldRatio": 1.0458324854443135
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "L",
+      "condition": "horse-5b",
+      "start": 3971.909090909091,
+      "cold": 0.0007705466363636361,
+      "warm": 0.00041517990909090905,
+      "startRatio": 0.9423597061475215,
+      "coldRatio": 0.9889979398630436
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "L",
+      "condition": "horse-6",
+      "start": 3578,
+      "cold": 0.0007247178181818185,
+      "warm": 0.0005079428181818182,
+      "startRatio": 0.8489023669532433,
+      "coldRatio": 0.9301765724996461
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "XXL",
+      "condition": "rag",
+      "start": 4163.890909090909,
+      "cold": 0.0007645741818181819,
+      "warm": 0.0005672467272727272,
+      "startRatio": 1,
+      "coldRatio": 1
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "XXL",
+      "condition": "horse-4",
+      "start": 5376.181818181818,
+      "cold": 0.0009265221212121213,
+      "warm": 0.0006134921212121211,
+      "startRatio": 1.2911437728697808,
+      "coldRatio": 1.2118145540944398
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "XXL",
+      "condition": "horse-5a",
+      "start": 4416.872727272727,
+      "cold": 0.0008020835757575757,
+      "warm": 0.0005810535757575757,
+      "startRatio": 1.0607561109801147,
+      "coldRatio": 1.049059195080581
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "XXL",
+      "condition": "horse-5b",
+      "start": 4053.672727272727,
+      "cold": 0.0007771648787878791,
+      "warm": 0.00040450842424242416,
+      "startRatio": 0.9735300025325963,
+      "coldRatio": 1.0164675936869279
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "size": "XXL",
+      "condition": "horse-6",
+      "start": 3628.3818181818183,
+      "cold": 0.0007384940909090908,
+      "warm": 0.000521719090909091,
+      "startRatio": 0.87139214196512,
+      "coldRatio": 0.9658893910763874
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "S",
+      "condition": "rag",
+      "start": 3623.418181818182,
+      "cold": 0.024599305454545455,
+      "warm": 0.016825400000000004,
+      "startRatio": 1,
+      "coldRatio": 1
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "S",
+      "condition": "horse-4",
+      "start": 4603.727272727273,
+      "cold": 0.0298391709090909,
+      "warm": 0.019889818181818186,
+      "startRatio": 1.270548151419052,
+      "coldRatio": 1.2130086747460271
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "S",
+      "condition": "horse-5a",
+      "start": 4275.272727272727,
+      "cold": 0.0281266381818182,
+      "warm": 0.017455583636363643,
+      "startRatio": 1.1799004455862871,
+      "coldRatio": 1.143391557692169
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "S",
+      "condition": "horse-5b",
+      "start": 3982.7818181818184,
+      "cold": 0.026731352727272735,
+      "warm": 0.01521676363636364,
+      "startRatio": 1.099178073943238,
+      "coldRatio": 1.0866710353536961
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "S",
+      "condition": "horse-6",
+      "start": 3453.072727272727,
+      "cold": 0.02400003818181818,
+      "warm": 0.015116547272727276,
+      "startRatio": 0.9529876359841034,
+      "coldRatio": 0.9756388539572957
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "L",
+      "condition": "rag",
+      "start": 4214.854545454546,
+      "cold": 0.02776172909090909,
+      "warm": 0.01952545272727272,
+      "startRatio": 1,
+      "coldRatio": 1
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "L",
+      "condition": "horse-4",
+      "start": 5414.927272727273,
+      "cold": 0.03344325636363636,
+      "warm": 0.020733990909090914,
+      "startRatio": 1.2847245887920213,
+      "coldRatio": 1.2046532207746294
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "L",
+      "condition": "horse-5a",
+      "start": 4519.618181818182,
+      "cold": 0.031009132727272733,
+      "warm": 0.021951270909090912,
+      "startRatio": 1.0723070352907682,
+      "coldRatio": 1.1169741130219097
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "L",
+      "condition": "horse-5b",
+      "start": 4044.309090909091,
+      "cold": 0.0288157,
+      "warm": 0.013821110909090908,
+      "startRatio": 0.9595370486202479,
+      "coldRatio": 1.0379648870443032
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "L",
+      "condition": "horse-6",
+      "start": 3603.4363636363637,
+      "cold": 0.02647928363636364,
+      "warm": 0.017431283636363638,
+      "startRatio": 0.8549372996803513,
+      "coldRatio": 0.953805274507725
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "XXL",
+      "condition": "rag",
+      "start": 4163.890909090909,
+      "cold": 0.027716258181818165,
+      "warm": 0.01947998181818182,
+      "startRatio": 1,
+      "coldRatio": 1
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "XXL",
+      "condition": "horse-4",
+      "start": 5376.181818181818,
+      "cold": 0.03425679090909091,
+      "warm": 0.021428747272727266,
+      "startRatio": 1.2911437728697808,
+      "coldRatio": 1.2359818083800116
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "XXL",
+      "condition": "horse-5a",
+      "start": 4490.872727272727,
+      "cold": 0.02924884181818182,
+      "warm": 0.019625365454545452,
+      "startRatio": 1.0785279502563163,
+      "coldRatio": 1.0552954740971863
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "XXL",
+      "condition": "horse-5b",
+      "start": 4097.218181818182,
+      "cold": 0.027986629090909102,
+      "warm": 0.012989072727272725,
+      "startRatio": 0.9839878784703118,
+      "coldRatio": 1.0097549570839364
+    },
+    {
+      "model": "claude-opus-5-5",
+      "size": "XXL",
+      "condition": "horse-6",
+      "start": 3624.163636363636,
+      "cold": 0.025747736363636354,
+      "warm": 0.016699736363636364,
+      "startRatio": 0.8703791034609237,
+      "coldRatio": 0.9289759171217001
+    }
+  ]
+}

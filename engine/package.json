@@ -1,0 +1,15 @@
+{
+  "name": "@spredr/rein",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Context for agents as an index, not a deposit: compile once, read in pieces. Measured in its bench (../bench).",
+  "type": "module",
+  "exports": { ".": "./src/index.mjs", "./anthropic": "./src/anthropic.mjs", "./mcp": "./src/mcp.mjs" },
+  "bin": { "rein": "./bin/rein.mjs" },
+  "files": ["src", "bin", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "peerDependencies": { "@anthropic-ai/sdk": ">=1" },
+  "peerDependenciesMeta": { "@anthropic-ai/sdk": { "optional": true } },
+  "license": "UNLICENSED"
+}

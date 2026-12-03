@@ -1,0 +1,294 @@
+{
+  "index": "- politicas/devoluciones.md: Política de devoluciones vigente desde el 1 de julio de 2026: plazos por categoría (15 a 45 días según tipo de producto, pinturas solo con envase sin abrir), aclara que los 60 días anteriores ya no aplican a compras nuevas, y explica cómo solicitar la devolución y el reembolso en 5 a 10 días hábiles.\n- politicas/envios.md: Tarifas de envío por ciudad (Colombia, Perú y Ecuador), condiciones de envío gratis en Colombia y sin envío gratis en Perú y Ecuador, y tiempos de entrega por país; responde cuánto cuesta enviar a cada ciudad y cuándo llega.\n- politicas/garantias.md: Políticas de garantías: cubre la garantía estándar por línea (según su catálogo) y la extendida cuando la ficha del producto la indique, prevaleciendo la ficha; explica cómo reclamar con factura, foto o video de la falla, y que el diagnóstico tarda hasta 8 días hábiles.\n- faq.md: Preguntas frecuentes de la tienda (pago contra entrega, instalación, puntos, mayoreo, cambios de pedido, envíos, catálogo y apartados) con respuestas de procedimiento interno: revisión de registros, formatos de intranet, plazos de reporte y conservación de cinco años; el archivo contiene muchas preguntas repetidas con etiqueta \"caso N\", y las respuestas no dan información al cliente sobre precios, costos ni tiempos concretos para el comprador.\n- catalogo/herramientas-electricas.md: Catálogo de herramientas eléctricas: tabla de 60 productos con SKU, nombre, precio en COP, stock, garantía y notas; responde qué modelos hay, cuánto cuestan, cuántas unidades quedan y qué garantía aplica, incluida la extendida a 36 meses del TX-450 con registro.\n- catalogo/pinturas.md: Catálogo de pinturas y recubrimientos (lavables, esmaltes, viniles, selladores, barnices, anticorrosivos e impermeabilizantes) con SKU, precio en COP, stock y garantía de 6 meses de cada uno, y una nota de rendimiento solo en la pintura Blanco Hueso 2,5 gal (AH-3105); sirve para consultar precios, disponibilidad y la cobertura de ese producto.\n- catalogo/iluminacion.md: Catálogo de iluminación con 61 productos (SKU, nombre, precio en COP, stock, garantía de 6 meses y notas): lámparas colgantes, de escritorio y de pared, bombillos LED, paneles, reflectores, tiras LED y plafones. Responde qué iluminación hay, precios, existencias y garantía; dos lámparas colgantes Nórdicas tienen notas propias.\n- catalogo/herramientas-manuales.md: Catálogo de herramientas manuales (AH-7037 a AH-7096): tabla de 60 productos con SKU, nombre y modelo, precio en COP, unidades en stock y garantía (24 meses en todos), para consultar disponibilidad y precios de destornilladores, martillos, llaves, alicates, niveles, flexómetros y serruchos.\n- catalogo/jardin.md: Catálogo de 56 productos de jardín (SKU AH-5582 a AH-5641) con precio en COP, stock, garantía de 6 meses y notas, para consultar disponibilidad, precios y garantía de mangueras, podadoras, tijeras, aspersores, materas, palas y rastrillos.\n- catalogo/plomeria.md: Catálogo de 40 productos de plomería (grifería, sifones, tubos PVC, llaves de paso, tanques y bombas) con SKU, precio en COP, stock, garantía de 12 meses y notas, para consultar disponibilidad y precios.\n- catalogo/electricidad.md: Catálogo de 60 productos eléctricos (tomas, interruptores, cables, breakers, extensiones y reguladores de voltaje) con SKU, precio en COP, stock, garantía de 12 meses y notas; sirve para consultar precios, disponibilidad y garantía de cada referencia.\n- catalogo/bano.md: Catálogo de baño con 49 productos (SKU, nombre, precio COP, stock y garantía de 12 meses) en seis tipos: sanitarios, lavamanos, duchas eléctricas, espejos, muebles y cortinas; responde qué productos hay, precios y disponibilidad.\n- catalogo/cocina.md: Catálogo de 40 productos de cocina (campanas, estufas, lavaplatos, organizadores y filtros de agua), con SKU, precio en COP, stock y garantía de 12 meses; responde qué productos hay, sus precios y qué disponibilidad tienen.\n- catalogo/organizacion.md: Catálogo de 60 productos de organización (estanterías, cajas, ganchos, repisas, zapateros y cajoneras) con SKU, precio en COP, stock y garantía de 6 meses, útil para consultar disponibilidad, precios y productos agotados o con poco inventario.\n- procedimientos/facturacion-electronica.md: Procedimiento de facturación electrónica: la factura se envía por correo al cliente dentro de las 24 horas posteriores al pago, exige NIT con dígito de verificación para empresas y las excepciones requieren aprobación escrita de la gerencia regional; responde cuándo y cómo emitir la factura.\n- procedimientos/cotizaciones-empresas.md: Procedimiento de cotizaciones para empresas: pedidos de más de 20 unidades los prepara el equipo comercial en 2 días hábiles, con validez de 15 días y posible retraso de hasta 50 % en temporada alta; responde cuánto tardan y cuánto vale una cotización.\n- procedimientos/pagos-rechazados.md: Procedimiento que explica que, tras un pago con tarjeta rechazado, el pedido queda pendiente 48 horas antes de cancelarse, y que el personal nuevo recibe esta guía la primera semana y reporta diferencias al jefe de sede en 24 horas.\n- procedimientos/inventario-de-fin-de-mes.md: Procedimiento de inventario de fin de mes: reglas de aprobación de excepciones (por escrito, gerencia regional), entrega de la guía al personal nuevo en su primera semana, uso del formato vigente de la intranet y revisión trimestral con operaciones; responde qué debe hacerse y quién aprueba excepciones.\n- procedimientos/recepcion-de-mercancia.md: Procedimiento de recepción de mercancía: qué debe hacer el personal nuevo en su primera semana, que usar el formato vigente de la intranet, cuánto tiempo conservar los registros (cinco años) y reportar diferencias al jefe de sede en 24 horas, incluyendo ajustes de temporada alta.\n- procedimientos/garantias-con-el-fabricante.md: Procedimiento de garantías con el fabricante: revisión trimestral con operaciones, conservación de registros por cinco años, uso del formato vigente de la intranet, ampliación de tiempos de hasta 50 % en temporada alta y entrega de la guía al personal nuevo en su primera semana.\n- procedimientos/turnos-de-bodega.md: Guía de turnos de bodega: reglas para el personal nuevo (se entrega en su primera semana), revisión trimestral con operaciones, ampliación de tiempos de hasta 50 % en temporada alta y reporte de diferencias al jefe de sede en 24 horas.\n- procedimientos/capacitacion-de-vendedores.md: Procedimiento de capacitación de vendedores: reglas para reportar diferencias al jefe de sede en 24 horas, entregar la guía al personal nuevo en su primera semana, revisión trimestral con operaciones, ampliación de tiempos de hasta 50 % en temporada alta y aprobación de excepciones por escrito por gerencia regional.\n- procedimientos/exhibicion-en-tienda.md: Procedimiento de exhibición en tienda: revisión trimestral con operaciones, excepciones aprobadas por escrito por la gerencia regional, registros conservados cinco años según norma contable y uso del formato vigente de la intranet.\n- procedimientos/manejo-de-efectivo.md: Procedimiento de manejo de efectivo: qué hacer ante diferencias de caja (reportar al jefe de sede en 24 horas con el formato vigente de la intranet), revisión de registros al cierre de turno y conservación de registros por cinco años.\n- procedimientos/seguridad-en-bodega.md: Procedimiento de seguridad en bodega: el responsable revisa el registro al final de cada turno, las excepciones requieren aprobación escrita de gerencia regional, los registros se conservan cinco años y se usa el formato vigente de la intranet; responde cómo se revisa, quién autoriza excepciones y cuánto tiempo guardar registros.\n- procedimientos/reciclaje-de-empaques.md: Procedimiento de reciclaje de empaques: indica que los registros se conservan cinco años según la norma contable (hasta 50 % más en temporada alta) y que cualquier diferencia se reporta al jefe de sede en 24 horas; responde cuánto tiempo guardar registros y a quién reportar diferencias.\n- procedimientos/atencion-de-quejas.md: Procedimiento de atención de quejas: plazos (con ampliación de hasta 50 % en temporada alta), aprobación escrita de excepciones por gerencia regional, reporte de desviaciones al jefe de sede en 24 horas, entrega de la guía al personal nuevo y conservación de registros por cinco años.\n- procedimientos/pedidos-mayoristas.md: Procedimiento para pedidos mayoristas: cómo revisar el registro al cierre de cada turno, reportar diferencias al jefe de sede en 24 horas, quién aprueba excepciones (gerencia regional, por escrito) y que el personal nuevo recibe esta guía en su primera semana.\n- procedimientos/cambio-de-direccion.md: Procedimiento para cambiar la dirección de un pedido según su estado (preparando: directo; enviado: con la transportadora, 1 a 2 días hábiles y $ 9.000 COP a cargo del cliente; entregado: no se puede cambiar), con la obligación de reportar diferencias al jefe de sede en 24 horas.\n- procedimientos/control-de-calidad.md: Procedimiento de control de calidad: explica la revisión trimestral con operaciones, el uso del formato vigente de la intranet, la revisión del registro al final de cada turno con constancia en el sistema, y que el personal nuevo recibe la guía en su primera semana.\n- procedimientos/muestras-gratis.md: Procedimiento de muestras gratis: el responsable revisa el registro de cada turno y reporta diferencias al jefe de sede en 24 horas; indica tiempos en temporada alta (hasta +50 %), revisión trimestral y conservación de registros por cinco años.\n- procedimientos/alianzas-con-constructoras.md: Procedimiento de alianzas con constructoras: reglas de conservación de registros por cinco años, excepciones aprobadas por gerencia regional, reporte de diferencias al jefe de sede en 24 horas, revisión de registros por turno y revisión trimestral; no responde qué constructoras hay ni tiempos concretos de contrato.\n- procedimientos/mantenimiento-de-montacargas.md: Procedimiento de mantenimiento de montacargas: quién aprueba excepciones (gerencia regional, por escrito), revisión trimestral con operaciones, entrega de la guía al personal nuevo en su primera semana, retención de registros por cinco años y revisión de registros al final de cada turno por el responsable.\n- procedimientos/etiquetado-de-precios.md: Procedimiento que establece que cualquier diferencia de etiquetado de precios se reporta al jefe de sede en 24 horas, que el responsable revisa el registro cada turno, que la guía se entrega al personal nuevo en su primera semana, que el proceso se revisa trimestralmente y que los registros se guardan cinco años; responde qué hacer ante diferencias y cuánto tiempo conservar registros.\n- procedimientos/auditoria-interna.md: Procedimiento de auditoría interna: quién aprueba excepciones (gerencia regional, por escrito), retención de registros (cinco años), revisión trimestral con operaciones, reporte de diferencias al jefe de sede en 24 horas y uso del formato vigente de la intranet.\n- procedimientos/compras-a-proveedores.md: Procedimiento de compras a proveedores: quién aprueba excepciones (gerencia regional, por escrito), cada cuánto revisa el registro el responsable (al final de cada turno) y cuánto tiempo se conservan los registros (cinco años).\n- procedimientos/devoluciones-a-proveedores.md: Guía de procedimiento para devolver mercancía a proveedores: reglas de uso del formato vigente, plazo de 24 horas para reportar diferencias al jefe de sede, conservación de registros por cinco años y aprobación de excepciones por la gerencia regional; responde qué debe hacer el personal nuevo.\n- procedimientos/ventas-por-catalogo.md: Procedimiento de ventas por catálogo: reportar diferencias al jefe de sede en 24 horas (hasta 50 % más en temporada alta), conservar registros cinco años, usar el formato vigente de la intranet y pedir excepciones por escrito a gerencia regional.\n- procedimientos/instalaciones-a-domicilio.md: Procedimiento para instalaciones a domicilio: indica que el responsable revisa el registro al final de cada turno, que las excepciones las aprueba la gerencia regional por escrito, que las diferencias se reportan al jefe de sede en 24 horas y que los registros se conservan cinco años.\n- procedimientos/programa-de-puntos.md: Procedimiento del programa de puntos: exige usar el formato vigente de la intranet, reportar diferencias al jefe de sede en 24 horas, conservar registros cinco años y entregar la guía al personal nuevo en su primera semana; ¿qué debo hacer si hay diferencias?\n- procedimientos/tarjetas-regalo.md: Procedimiento de tarjetas regalo: indica que se usa el formato vigente de la intranet, que el responsable revisa el registro al final de cada turno, que el proceso se revisa trimestralmente con operaciones, que las diferencias se reportan al jefe de sede en 24 horas y que el personal nuevo recibe la guía en su primera semana.\n- procedimientos/eventos-en-tienda.md: Procedimiento de eventos en tienda: reglas para personal nuevo (guía en la primera semana), tiempos en temporada alta (hasta 50 % más), revisión de registros al final de cada turno en el sistema, uso del formato vigente de la intranet y excepciones aprobadas por escrito por gerencia regional.\n- procedimientos/uniformes.md: Procedimiento de uniformes: indica que el proceso se revisa cada trimestre con operaciones, que debe usarse el formato vigente de la intranet, que en temporada alta los tiempos pueden extenderse hasta 50 % y que las excepciones requieren aprobación escrita de la gerencia regional.\n- procedimientos/reportes-semanales.md: Procedimiento de reportes semanales: el responsable revisa el registro al final de cada turno y deja constancia en el sistema, el personal nuevo recibe la guía en su primera semana y el proceso se revisa trimestralmente con operaciones; responde qué debe hacer el responsable y cuándo se revisa el proceso.\n- sedes.md: Horarios, días de cierre y servicios de cada sede de la tienda por ciudad (Bogotá, Medellín, Cali, Barranquilla, Bucaramanga y otras), con datos de recogida, asesoría y devoluciones; responde cuándo abre cada sede y qué excepciones o procesos especiales aplican.\n- precios/lista-2025.md: Lista de precios de 2025 guardada como referencia, con SKU, producto y precio en COP de herramientas (taladros, pulidoras, sierras, lijadoras, etc.) y pintura y lámparas; responde cuánto costaba cada artículo en 2025, pero ya no está vigente.",
+  "topics": {
+    "R7": [
+      "descuentos",
+      "promociones",
+      "precios",
+      "publicados",
+      "ofertas"
+    ],
+    "R8": [
+      "empresa",
+      "factura",
+      "nit",
+      "cliente",
+      "facturacion"
+    ],
+    "R9": [
+      "telefono",
+      "vendedores",
+      "contacto",
+      "personal",
+      "datos"
+    ],
+    "R1": [
+      "precio",
+      "costo",
+      "formato",
+      "moneda",
+      "cop"
+    ],
+    "R10": [
+      "empleo",
+      "trabajo",
+      "vacantes",
+      "enlace",
+      "recursos"
+    ],
+    "R11": [
+      "instalacion",
+      "fecha",
+      "entrega",
+      "agenda",
+      "tiempos"
+    ],
+    "R12": [
+      "cotizacion",
+      "unidades",
+      "volumen",
+      "comercial",
+      "pedidos"
+    ],
+    "R13": [
+      "marcas",
+      "competencia",
+      "recomendaciones",
+      "productos"
+    ],
+    "R14": [
+      "cliente",
+      "molestia",
+      "queja",
+      "supervisor",
+      "llamada"
+    ],
+    "R2": [
+      "stock",
+      "unidades",
+      "disponibilidad",
+      "inventario",
+      "agotado"
+    ],
+    "R15": [
+      "clave",
+      "tarjeta",
+      "datos",
+      "pago",
+      "seguridad"
+    ],
+    "R16": [
+      "tarjetas",
+      "regalo",
+      "recarga",
+      "saldo",
+      "pagos"
+    ],
+    "R17": [
+      "proveedores",
+      "margenes",
+      "costos",
+      "precios",
+      "finanzas"
+    ],
+    "R18": [
+      "horario",
+      "atencion",
+      "persona",
+      "cliente",
+      "contacto"
+    ],
+    "R19": [
+      "mayusculas",
+      "formato",
+      "estilo",
+      "texto",
+      "tono"
+    ],
+    "R3": [
+      "devolucion",
+      "plazo",
+      "revision",
+      "garantia",
+      "tecnica"
+    ],
+    "R20": [
+      "instalacion",
+      "electrica",
+      "electricista",
+      "certificado",
+      "recomendacion"
+    ],
+    "R21": [
+      "datos",
+      "personales",
+      "clientes",
+      "privacidad",
+      "confirmacion"
+    ],
+    "R22": [
+      "mayorista",
+      "pedidos",
+      "volumen",
+      "mensual",
+      "estimado"
+    ],
+    "R23": [
+      "puntos",
+      "programa",
+      "equivalencia",
+      "cop",
+      "fidelizacion"
+    ],
+    "R24": [
+      "idioma",
+      "ingles",
+      "cliente",
+      "respuesta",
+      "espanol"
+    ],
+    "R4": [
+      "envios",
+      "internacional",
+      "impuestos",
+      "importacion",
+      "aduana"
+    ],
+    "R25": [
+      "enlaces",
+      "acortados",
+      "urls",
+      "links",
+      "seguridad"
+    ],
+    "R26": [
+      "muestras",
+      "pintura",
+      "sobre",
+      "ml",
+      "producto"
+    ],
+    "R27": [
+      "calidad",
+      "comparativa",
+      "superlativos",
+      "producto",
+      "marketing"
+    ],
+    "R28": [
+      "pago",
+      "rechazado",
+      "pedido",
+      "plazo",
+      "horas"
+    ],
+    "R29": [
+      "reembolsos",
+      "efectivo",
+      "devoluciones",
+      "pagos",
+      "dinero"
+    ],
+    "R5": [
+      "garantia",
+      "factura",
+      "numero",
+      "reclamo",
+      "soporte"
+    ],
+    "R30": [
+      "eventos",
+      "tienda",
+      "agenda",
+      "web",
+      "calendario"
+    ],
+    "R31": [
+      "constructora",
+      "alianzas",
+      "clientes",
+      "empresa",
+      "comercial"
+    ],
+    "R32": [
+      "inventario",
+      "reposicion",
+      "fechas",
+      "stock",
+      "proveedores"
+    ],
+    "R33": [
+      "estilo",
+      "frases",
+      "redaccion",
+      "respuesta",
+      "formato"
+    ],
+    "R34": [
+      "correo",
+      "electronico",
+      "datos",
+      "privacidad",
+      "cliente"
+    ],
+    "R6": [
+      "despedida",
+      "firma",
+      "equipo",
+      "cierre",
+      "marca"
+    ],
+    "R35": [
+      "factura",
+      "pedido",
+      "reenvio",
+      "historial",
+      "pedidos"
+    ],
+    "R36": [
+      "politica",
+      "temas",
+      "opiniones",
+      "gobierno",
+      "neutralidad"
+    ],
+    "R37": [
+      "uniformes",
+      "empleo",
+      "informacion",
+      "interna",
+      "personal"
+    ],
+    "R38": [
+      "armado",
+      "manual",
+      "instrucciones",
+      "producto",
+      "montaje"
+    ],
+    "R39": [
+      "archivos",
+      "adjuntos",
+      "documentos",
+      "envio",
+      "imagenes"
+    ],
+    "R40": [
+      "informacion",
+      "desconocida",
+      "averiguar",
+      "respuesta",
+      "incertidumbre"
+    ]
+  },
+  "memory": {
+    "Juan Pérez": "- Es contratista y compra para obras. (desde 2025-01-10)\n- Pide factura con NIT. (desde 2025-01-10)",
+    "Carlos Gómez": "- Vive en Medellín. (desde 2025-05-01)",
+    "Ana Ruiz": "- Vive en Quito, Ecuador; su dirección es Av. Amazonas N24-15. (desde 2026-09-15)\n- Compró una lámpara colgante Nórdica LC-210 el 2026-06-28. (desde 2026-06-28)\n- Prefiere que le escriban por WhatsApp. (desde 2025-03-02)"
+  },
+  "cost": {
+    "compiled": 0.009078400000000002,
+    "customersInWorld": 60
+  },
+  "perCustomerUpperBound": 0.003026133333333334
+}

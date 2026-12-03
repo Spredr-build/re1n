@@ -1,0 +1,251 @@
+<title>horse-project</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research result the studio will quote on its landing, read by the person who decides what to claim
+   IDEA a lab notebook: the thesis, the measurement that tests it, what held and what did not
+   PICTURE tokens read before thinking against what the agent knows, on a log scale: one line climbs, one stays flat; the claims sit next to the biases that limit them
+   COLOUR white, ink #111318, spredr cobalt #2a55d6 for horse, orange #d4520c for «everything inside», grey for today
+   TYPE Inter Tight 700 + Inter, JetBrains Mono for numbers in code
+   LAYOUT verdict and three figures across the top, the main chart full width; then accuracy, cost, tables, claims, method */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1016);--ink:light-dark(#111318,#e9ebf2);--muted:light-dark(#5b606c,#9aa0ae);--line:light-dark(#e3e5ea,#262a35);--soft:light-dark(#f3f5fb,#161a24);--blue:light-dark(#2a55d6,#8fa8ff);--blue-soft:light-dark(#eaf0ff,#1a2240);--hot:light-dark(#d4520c,#ff9a5c);--hot-soft:light-dark(#fff0e6,#2e1d12);--grey:light-dark(#8a8f9c,#6b7180);--ok:light-dark(#18794e,#5fd39a);--ok-soft:light-dark(#e8f6ee,#12261c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+.read{max-width:780px}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.12;margin:0}
+h1{font-size:clamp(32px,4.4vw,46px);font-weight:700;max-width:22ch}
+h2{font-size:clamp(23px,2.8vw,30px);font-weight:700;margin:0 0 12px}
+h3{font-size:17px;font-weight:600;line-height:1.3;margin:0 0 6px}
+p{margin:0 0 12px}
+.lead{font-size:18px;max-width:66ch;margin-top:14px}
+.muted{color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+code{font:13.5px/1.4 "JetBrains Mono",ui-monospace,monospace;background:var(--soft);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.keys div{border-top:3px solid var(--blue);padding-top:10px}
+.keys strong{display:block;font:700 clamp(28px,3.4vw,38px)/1.05 "Inter Tight",sans-serif;color:var(--blue)}
+.keys span{font-size:15px;display:block;margin-top:6px}
+.fig{position:relative;height:360px;margin-top:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lab{font-weight:600;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:7px;vertical-align:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:8px}
+.costs{display:grid;gap:12px;margin-top:14px}
+.crow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}
+.crow b{font:600 14px Inter,sans-serif}
+.bars{display:grid;gap:4px}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.bar i{display:block;height:14px;border-radius:3px;min-width:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font-weight:600;padding:9px 10px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}
+td:first-child{font-weight:600}
+.win{color:var(--blue);font-weight:600}
+.claims{display:grid;gap:10px;margin-top:12px}
+.claim{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:0 12px 12px 0;padding:14px 16px}
+.claim.no{border-left-color:var(--hot)}
+.claim p{margin:0}
+.claim .src{font-size:13.5px;color:var(--muted);margin-top:6px}
+ul.plain{margin:0;padding-left:20px;display:grid;gap:8px}
+@media(max-width:760px){.keys,.two{grid-template-columns:minmax(0,1fr)}.fig{height:300px}table{font-size:13px}th,td{padding:7px 5px}}
+</style>
+<section class="band">
+<div class="wrap">
+<h1>horse-project: lo que medimos y lo que no</h1>
+<p class="lead">La tesis: lo que un agente lee antes de cada tarea no debería crecer con lo que sabe. Lo que sabe se guarda como índice y se pide por partes. Lo probamos el 3 de diciembre de 2026 con 2.760 corridas en Claude Haiku 5.5 y Claude Opus 5.5, sobre una tienda de prueba en seis tamaños. Se sostiene lo estructural: el arranque plano y el costo frente a meter todo. Lo de los aciertos no: las diferencias se explican por ventajas de diseño que solo tenía horse y por un error suyo.</p>
+<div class="keys">
+<div><strong>3.427 tokens</strong><span>lee horse antes de cada tarea con 705 KB de archivos. Metiendo todo en el prompt son 418.591. Con 6 KB, 2.451 contra 4.938.</span></div>
+<div><strong>17 veces menos</strong><span>cuesta una tarea con Opus 5.5 y 705 KB frente a meter todo en el prompt, con el caché caliente. Con el caché frío, 84 veces.</span></div>
+<div><strong>96 % y 81 %</strong><span>de aciertos con Haiku 5.5 a 705 KB: horse y meter todo. Parte de esa ventaja viene de herramientas y datos que solo horse tenía.</span></div>
+</div>
+<div class="fig" id="startFig" role="img" aria-label="Tokens leídos antes de pensar según el tamaño de lo que sabe el agente"></div>
+<div class="legend"><span><i style="background:var(--hot)"></i>Meter todo, con caché</span><span><i style="background:var(--grey)"></i>Las plantillas de spredr hoy (tope de 80 KB)</span><span><i style="background:var(--blue)"></i>horse</span><span>Escala logarítmica. Igual en los dos modelos.</span></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap read">
+<h2>Lo que se sostiene</h2>
+<ul class="plain">
+<li><b>El arranque no crece con lo que sabe el agente.</b> Lo que sabe creció 117 veces y el arranque de horse, un 40 %. Es mecánico: el índice crece con la cantidad de archivos, no con su contenido. No depende de las tareas que elegimos.</li>
+<li><b>Frente a meter todo en el prompt, el costo baja mucho cuando hay mucho que saber.</b> Con Opus y 705 KB: $0,013 contra $0,219 por tarea con el caché caliente, y $0,026 contra $2,147 con el caché frío. Con 6 KB no hay ahorro (con el caché caliente, $0,0101 contra $0,0096). Esto vale contra ese rival, no contra cualquier forma de búsqueda.</li>
+<li><b>Con un modelo grande, leer menos casi no cuesta aciertos.</b> Con Opus, en las tareas donde horse no tenía ayudas de diseño, empató 214 pares, no ganó ninguno y perdió 14: 12 por el mismo error de horse (una regla que no se cargó) y 2 sueltos. El empate global, 14 a 14, se debe a que la ayuda de memoria y pedidos compensó ese error; no hay que leerlo como un empate limpio.</li>
+<li><b>Con un modelo chico, meter todo empeora con el tamaño.</b> Haiku con todo adentro bajó del 91 % (6 KB) al 81 % (705 KB). Ese dato es de meter todo, no de horse, y coincide con lo que reporta Chroma sobre contextos largos.</li>
+</ul>
+
+<h2 style="margin-top:34px">Lo que el banco no puede decir todavía</h2>
+<p>Yo escribí las tareas y horse al mismo tiempo. Estos sesgos favorecen a horse, de mayor a menor:</p>
+<ul class="plain">
+<li><b>No lo comparamos con RAG.</b> El rival fue meter todo en el prompt. Lo normal en la industria es buscar los pedazos parecidos y pasarlos (RAG), y eso también arranca chico. Contra RAG, la ventaja de costo sería pequeña y la de aciertos no la sabemos.</li>
+<li><b>horse tenía una herramienta mejor para los pedidos.</b> Podía contar y sumar; los rivales recibían listas. El 100 % contra 78 % en preguntas sobre pedidos mide esa herramienta, no la forma de pasar el contexto.</li>
+<li><b>La memoria con fechas venía en los datos.</b> horse recibía «vive en Lima, hasta el 14 de septiembre». Detectar que «se mudó» invalida lo anterior lo tendría que hacer un modelo, y puede fallar. El 100 % contra 50 % en memoria mide el valor de guardar fechas, no la capacidad de horse para deducirlas.</li>
+<li><b>Los disparadores de las reglas los escribí conociendo las tareas.</b> En la realidad los tendría que deducir un compilador, y fallaría más.</li>
+<li><b>Los datos son limpios.</b> Son archivos con secciones y productos con los mismos campos. Con PDFs y textos reales, buscar es más difícil.</li>
+<li><b>No contamos el costo de compilar.</b> El índice se armó sin modelo. En la realidad, resumir archivos y consolidar memoria cuesta llamadas al modelo.</li>
+<li><b>Una sola tienda.</b> 25 tareas cortas, en español, de un solo turno.</li>
+</ul>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Aciertos con Haiku por tamaño</h2>
+<p>Cada punto son 75 corridas, con su intervalo del 95 %. La caída de meter todo es un dato limpio; la altura de horse incluye las ventajas de diseño nombradas arriba.</p>
+<div class="fig" id="accFig" style="height:300px" role="img" aria-label="Aciertos de Haiku por tamaño"></div>
+<div class="legend"><span><i style="background:var(--hot)"></i>Meter todo</span><span><i style="background:var(--grey)"></i>Hoy</span><span><i style="background:var(--blue)"></i>horse</span></div>
+</div>
+<div>
+<h2>Costo de 1.000 tareas con Opus</h2>
+<p>Con el caché frío, como le pasa a un agente que no recibe tareas cada pocos minutos. El rival es meter todo en el prompt.</p>
+<div class="costs" id="costs"></div>
+<p class="note" style="margin-top:12px">Con el caché caliente: meter todo, entre $9,6 (XS) y $219 (XXL); horse, entre $10 y $13 en todos los tamaños.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap read">
+<h2>Cada resultado y qué lo explica</h2>
+</div>
+<div class="wrap scroll">
+<table>
+<thead><tr><th>Tipo de tarea</th><th>Haiku: meter todo</th><th>Haiku: horse</th><th>Opus: meter todo</th><th>Opus: horse</th><th>Qué lo explica</th></tr></thead>
+<tbody>
+<tr><td>Memoria del cliente</td><td>50 %</td><td>100 %</td><td>50 %</td><td>100 %</td><td>Las fechas que horse recibía en los datos.</td></tr>
+<tr><td>Preguntas sobre pedidos</td><td>78 %</td><td>100 %</td><td>96 %</td><td>100 %</td><td>La herramienta que cuenta y suma, que solo tenía horse.</td></tr>
+<tr><td>Una regla del dueño</td><td>100 %</td><td>100 %</td><td>100 %</td><td>100 %</td><td>Sin diferencia.</td></tr>
+<tr><td>Dos datos de dos lugares</td><td>100 %</td><td>100 %</td><td>100 %</td><td>96 %</td><td>Sin diferencia real.</td></tr>
+<tr><td>Un dato en un archivo</td><td>100 %</td><td>99 %</td><td>100 %</td><td>98 %</td><td>Sin diferencia real.</td></tr>
+<tr><td>Un vecino casi igual al lado</td><td>81 %</td><td>88 %</td><td>100 %</td><td>88 %</td><td>Una falla de horse: una regla que no se cargó.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="wrap read" style="margin-top:22px">
+<p>Fuera de memoria y pedidos, que es donde horse tenía ayuda de diseño:</p>
+<ul class="plain">
+<li><b>Con Haiku</b>, horse gana 28 pares y pierde 19. Las victorias vienen de la regla de impuestos, que meter todo pierde entre 40 reglas, pero cuyos disparadores escribí conociendo las tareas. Las derrotas, del error de la regla de stock.</li>
+<li><b>Con Opus</b>, horse no gana ninguno y pierde 14.</li>
+</ul>
+<p style="margin-top:12px">Lo que queda limpio a favor de horse es el arranque y el costo, no los aciertos.</p>
+
+<h2 style="margin-top:30px">Dónde falló horse</h2>
+<p>Hubo 33 fallas en 750 corridas, en dos grupos:</p>
+<ul class="plain">
+<li><b>30 por una regla que no se cargó.</b> El pedido decía «¿Hay?», la palabra no disparó la regla de stock y el agente dio el número exacto.</li>
+<li><b>3 por no buscar algo que estaba en los archivos</b> (un 0,4 %).</li>
+</ul>
+<p style="margin-top:12px">Una versión corregida, horse-2, acertó todo en 529 corridas, pero se probó con las mismas tareas que mostraron el error y no alcanzó a correr con tareas nuevas. No cuenta como resultado.</p>
+
+<h2 style="margin-top:30px">TOON</h2>
+<p>No cambió los aciertos y ahorró menos del 5 % de la entrada, porque horse ya trae pocas filas. En este banco no hizo diferencia.</p>
+
+<h2 style="margin-top:30px">Lo que se puede decir hoy</h2>
+<div class="claims">
+<div class="claim"><p>«Lo que tu agente lee antes de cada tarea no crece con lo que sabe.»</p><p class="src">Con 705 KB de archivos, 3.427 tokens. Metiendo todo en el prompt, 418.591.</p></div>
+<div class="claim"><p>«Con mucho que saber, cuesta una fracción de meter todo en el prompt.»</p><p class="src">Opus 5.5, 705 KB: 17 veces menos con el caché caliente y 84 veces menos con el caché frío. El rival se nombra siempre. No decir nada de aciertos junto a esta frase.</p></div>
+<div class="claim"><p>«Con modelos económicos, meter todo en el prompt pierde aciertos a medida que crece.»</p><p class="src">Haiku 5.5 con todo adentro: del 91 % al 81 %.</p></div>
+<div class="claim no"><p>No decir: «acierta más», «100 %», «recuerda mejor» ni «84× más barato» sin nombrar el rival.</p><p class="src">Esos números dependen de ventajas de diseño o de un rival débil.</p></div>
+</div>
+<p class="note" style="margin-top:12px">Nota de método: «Banco propio y abierto: una tienda de prueba en español, 25 tareas con respuesta verificable, seis tamaños, Claude Haiku 5.5 y Opus 5.5, diciembre de 2026. Comparado con meter todo en el prompt.»</p>
+
+<h2 style="margin-top:30px">Lo que haría falta para afirmar más</h2>
+<ul class="plain">
+<li>Comparar con un RAG normal, con las mismas herramientas para todos.</li>
+<li>Que la memoria se fechara sola, con un modelo, y medir cuánto falla.</li>
+<li>Agentes y archivos reales del lab de spredr.</li>
+<li>Las 10 tareas nuevas que ya están escritas.</li>
+</ul>
+
+<h2 style="margin-top:30px">Cómo se midió</h2>
+<ul class="plain">
+<li><b>Corridas:</b> 2.760, calificadas sin juez. Haiku hizo 3 repeticiones; Opus, 2 (las plantillas de hoy solo en tres tamaños).</li>
+<li><b>Chequeos:</b> los que se corrigieron tras leer respuestas se aplicaron igual a todas las condiciones, y todas las respuestas se volvieron a calificar.</li>
+<li><b>Tarea descartada:</b> una, por ambigua.</li>
+<li><b>Precios:</b> los de la API de Anthropic en esa fecha. Gasto total: $49,33.</li>
+<li><b>Dónde está:</b> el banco, las respuestas y el análisis están en <code>playground/spreadr/horse-project</code>.</li>
+</ul>
+</div>
+</section>
+
+<script>
+{
+const DATA = {"figures":[{"model":"haiku-5-5","size":"XS","condition":"hoy","accuracy":0.9333333333333333,"low":0.8532474983062438,"high":0.9711903619096828,"start":4938.16,"cost":0.0008000723333333337,"coldCost":0.0008227273333333336},{"model":"haiku-5-5","size":"XS","condition":"deposito","accuracy":0.9066666666666666,"low":0.819651161993122,"high":0.9540520606710551,"start":4938.16,"cost":0.00029639680000000004,"coldCost":0.0008430102},{"model":"haiku-5-5","size":"XS","condition":"horse","accuracy":0.96,"low":0.8888683137691623,"high":0.9863041839985135,"start":2450.56,"cost":0.00037973546666666654,"coldCost":0.0005871602},{"model":"haiku-5-5","size":"XS","condition":"horse-toon","accuracy":0.96,"low":0.8888683137691623,"high":0.9863041839985135,"start":2450.56,"cost":0.00029489213333333336,"coldCost":0.0005762465333333334},{"model":"haiku-5-5","size":"S","condition":"hoy","accuracy":0.8933333333333333,"low":0.8033843735268642,"high":0.9449515303614384,"start":7300.16,"cost":0.0011272942666666664,"coldCost":0.0011272942666666664},{"model":"haiku-5-5","size":"S","condition":"deposito","accuracy":0.88,"low":0.7874015748031495,"high":0.9355670103092784,"start":7300.16,"cost":0.00034168339999999993,"coldCost":0.0011482044666666668},{"model":"haiku-5-5","size":"S","condition":"horse","accuracy":0.96,"low":0.8888683137691623,"high":0.9863041839985135,"start":2616.76,"cost":0.0003843754666666667,"coldCost":0.0006055219999999999},{"model":"haiku-5-5","size":"S","condition":"horse-toon","accuracy":0.96,"low":0.8888683137691623,"high":0.9863041839985135,"start":2616.76,"cost":0.00030748140000000005,"coldCost":0.0006079488},{"model":"haiku-5-5","size":"M","condition":"hoy","accuracy":0.84,"low":0.7408308420225468,"high":0.9060357867622572,"start":20177.16,"cost":0.002796806733333334,"coldCost":0.002796806733333334},{"model":"haiku-5-5","size":"M","condition":"deposito","accuracy":0.84,"low":0.7408308420225468,"high":0.9060357867622572,"start":20177.16,"cost":0.0005284843333333333,"coldCost":0.0027961156666666655},{"model":"haiku-5-5","size":"M","condition":"horse","accuracy":0.96,"low":0.8888683137691623,"high":0.9863041839985135,"start":2833.92,"cost":0.0004213485333333332,"coldCost":0.0006640199999999999},{"model":"haiku-5-5","size":"M","condition":"horse-toon","accuracy":0.96,"low":0.8888683137691623,"high":0.9863041839985135,"start":2833.92,"cost":0.0003256175333333334,"coldCost":0.0006510583333333333},{"model":"haiku-5-5","size":"L","condition":"hoy","accuracy":0.8533333333333334,"low":0.7561502569307123,"high":0.9160836906299664,"start":47991.16,"cost":0.006362268200000003,"coldCost":0.006362268200000003},{"model":"haiku-5-5","size":"L","condition":"deposito","accuracy":0.8533333333333334,"low":0.7561502569307123,"high":0.9160836906299664,"start":54689.16,"cost":0.0011286914666666667,"coldCost":0.007312284400000002},{"model":"haiku-5-5","size":"L","condition":"horse","accuracy":0.9466666666666667,"low":0.8707382679518444,"high":0.9790669110399569,"start":3423.84,"cost":0.00041147933333333323,"coldCost":0.0007262358666666667},{"model":"haiku-5-5","size":"L","condition":"horse-toon","accuracy":0.96,"low":0.8888683137691623,"high":0.9863041839985135,"start":3423.84,"cost":0.0003232100666666667,"coldCost":0.0007164916666666668},{"model":"haiku-5-5","size":"XL","condition":"hoy","accuracy":0.7466666666666667,"low":0.6378945938331628,"high":0.8314008035205185,"start":43602.16,"cost":0.005910964266666666,"coldCost":0.005910964266666666},{"model":"haiku-5-5","size":"XL","condition":"deposito","accuracy":0.88,"low":0.7874015748031495,"high":0.9355670103092784,"start":149692.16,"cost":0.012719222000000002,"coldCost":0.09753555533333333},{"model":"haiku-5-5","size":"XL","condition":"horse","accuracy":0.96,"low":0.8888683137691623,"high":0.9863041839985135,"start":3421.08,"cost":0.0004115130666666667,"coldCost":0.0007262696},{"model":"haiku-5-5","size":"XL","condition":"horse-toon","accuracy":0.96,"low":0.8888683137691623,"high":0.9863041839985135,"start":3421.08,"cost":0.0003393613333333333,"coldCost":0.0007323255333333334},{"model":"haiku-5-5","size":"XXL","condition":"hoy","accuracy":0.56,"low":0.44746569425928456,"high":0.6666872402321515,"start":23126.16,"cost":0.0033076902,"coldCost":0.0033076902},{"model":"haiku-5-5","size":"XXL","condition":"deposito","accuracy":0.8133333333333334,"low":0.7107120474561753,"high":0.8854199437768794,"start":418591.16,"cost":0.033077117999999996,"coldCost":0.2704488173333333},{"model":"haiku-5-5","size":"XXL","condition":"horse","accuracy":0.96,"low":0.8888683137691623,"high":0.9863041839985135,"start":3426.96,"cost":0.0004316086,"coldCost":0.0007463651333333331},{"model":"haiku-5-5","size":"XXL","condition":"horse-toon","accuracy":0.96,"low":0.8888683137691623,"high":0.9863041839985135,"start":3426.96,"cost":0.00033325119999999997,"coldCost":0.0007268915999999999},{"model":"opus-5-5","size":"XS","condition":"deposito","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":4938.16,"cost":0.009590564,"coldCost":0.03146013199999999},{"model":"opus-5-5","size":"XS","condition":"horse","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":2450.56,"cost":0.010068248000000002,"coldCost":0.020338808000000003},{"model":"opus-5-5","size":"XS","condition":"horse-toon","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":2450.56,"cost":0.012154152000000003,"coldCost":0.020627591999999993},{"model":"opus-5-5","size":"S","condition":"hoy","accuracy":1,"low":0.8513404742740388,"high":1,"start":7287.772727272727,"cost":0.04222924545454546,"coldCost":0.04222924545454546},{"model":"opus-5-5","size":"S","condition":"deposito","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":7300.16,"cost":0.009545272,"coldCost":0.042981304},{"model":"opus-5-5","size":"S","condition":"horse","accuracy":0.94,"low":0.8378265662912299,"high":0.9793854036353695,"start":2616.76,"cost":0.011293832000000002,"coldCost":0.021170792},{"model":"opus-5-5","size":"S","condition":"horse-toon","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":2616.76,"cost":0.009582184,"coldCost":0.021090855999999998},{"model":"opus-5-5","size":"M","condition":"deposito","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":20177.16,"cost":0.014785775999999995,"coldCost":0.108795216},{"model":"opus-5-5","size":"M","condition":"horse","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":2833.92,"cost":0.012094644000000002,"coldCost":0.022292916},{"model":"opus-5-5","size":"M","condition":"horse-toon","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":2833.92,"cost":0.009156735999999997,"coldCost":0.022740352000000005},{"model":"opus-5-5","size":"L","condition":"hoy","accuracy":0.9473684210526315,"low":0.7536078466345479,"high":0.99064824750947,"start":47973.84210526316,"cost":0.24696555789473687,"coldCost":0.24696555789473687},{"model":"opus-5-5","size":"L","condition":"deposito","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":54689.16,"cost":0.0288273,"coldCost":0.2851811880000001},{"model":"opus-5-5","size":"L","condition":"horse","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":3423.84,"cost":0.012456131999999998,"coldCost":0.025505028000000003},{"model":"opus-5-5","size":"L","condition":"horse-toon","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":3423.84,"cost":0.008863423999999998,"coldCost":0.025209343999999995},{"model":"opus-5-5","size":"XL","condition":"deposito","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":149692.16,"cost":0.06574985600000001,"coldCost":0.7689978560000001},{"model":"opus-5-5","size":"XL","condition":"horse","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":3421.08,"cost":0.012380379999999998,"coldCost":0.02542927599999999},{"model":"opus-5-5","size":"XL","condition":"horse-toon","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":3421.08,"cost":0.009112552000000003,"coldCost":0.025514536000000008},{"model":"opus-5-5","size":"XXL","condition":"hoy","accuracy":0.6842105263157895,"low":0.4601001017506463,"high":0.846358289955714,"start":23108.842105263157,"cost":0.13523083157894736,"coldCost":0.13523083157894736},{"model":"opus-5-5","size":"XXL","condition":"deposito","accuracy":0.92,"low":0.8116149745493629,"high":0.9684509967442093,"start":418591.16,"cost":0.21865900800000004,"coldCost":2.1466415999999997},{"model":"opus-5-5","size":"XXL","condition":"horse","accuracy":0.94,"low":0.8378265662912299,"high":0.9793854036353695,"start":3426.96,"cost":0.012824248000000003,"coldCost":0.025606840000000002},{"model":"opus-5-5","size":"XXL","condition":"horse-toon","accuracy":0.96,"low":0.8653966212204534,"high":0.9889613473391734,"start":3426.96,"cost":0.009042932,"coldCost":0.025414291999999988}],"kb":{"XS":6,"S":10,"M":33,"L":95,"XL":255,"XXL":705}};
+const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const pick = (model, condition, size) => DATA.figures.find((one) => one.model === model && one.condition === condition && one.size === size);
+const esc = (text) => String(text).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const fmt = (value) => Math.round(value).toLocaleString('es-CO').replace(/,/g, '.');
+
+function drawStart() {
+  const box = document.getElementById('startFig');
+  const W = box.clientWidth, H = box.clientHeight;
+  const narrow = W < 520;
+  const m = { l: narrow ? 50 : 64, r: narrow ? 64 : 150, t: 22, b: 46 };
+  const x = (index) => m.l + (index * (W - m.l - m.r)) / (SIZES.length - 1);
+  const lo = Math.log10(1000), hi = Math.log10(700000);
+  const y = (value) => m.t + (1 - (Math.log10(value) - lo) / (hi - lo)) * (H - m.t - m.b);
+  const series = [
+    { name: 'Depósito', color: css('--hot'), points: SIZES.map((size) => pick('haiku-5-5', 'deposito', size).start) },
+    { name: 'Hoy', color: css('--grey'), points: SIZES.map((size) => pick('haiku-5-5', 'hoy', size).start), dash: '5 5' },
+    { name: 'horse', color: css('--blue'), points: SIZES.map((size) => pick('haiku-5-5', 'horse', size).start) },
+  ];
+  let svg = '';
+  for (const tick of [1000, 10000, 100000]) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(tick)}" y2="${y(tick)}" stroke="${css('--line')}"/><text x="${m.l - 8}" y="${y(tick) + 4}" text-anchor="end">${narrow ? `${fmt(tick / 1000)} mil` : fmt(tick)}</text>`;
+  SIZES.forEach((size, index) => { svg += `<text x="${x(index)}" y="${H - m.b + 20}" text-anchor="middle">${narrow ? size : `${size} · ${DATA.kb[size]} KB`}</text>`; });
+  svg += `<text x="${m.l}" y="${H - 4}">Lo que sabe el agente (archivos)</text>`;
+  for (const one of series) {
+    const path = one.points.map((value, index) => `${index ? 'L' : 'M'}${x(index)},${y(value)}`).join('');
+    svg += `<path d="${path}" fill="none" stroke="${one.color}" stroke-width="3" ${one.dash ? `stroke-dasharray="${one.dash}"` : ''} stroke-linejoin="round"/>`;
+    one.points.forEach((value, index) => { svg += `<circle cx="${x(index)}" cy="${y(value)}" r="4" fill="${one.color}"/>`; });
+    const last = one.points.at(-1);
+    svg += `<text class="lab" x="${x(SIZES.length - 1) + 8}" y="${y(last) + 5}" style="fill:${one.color}">${narrow ? (last >= 100000 ? `${Math.round(last / 1000)} mil` : fmt(last)) : `${esc(one.name)} ${fmt(last)}`}</text>`;
+  }
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+}
+
+function drawAccuracy() {
+  const box = document.getElementById('accFig');
+  const W = box.clientWidth, H = box.clientHeight;
+  const m = { l: 44, r: 16, t: 12, b: 30 };
+  const x = (index) => m.l + (index * (W - m.l - m.r)) / (SIZES.length - 1);
+  const y = (value) => m.t + (1 - (value - 0.4) / 0.6) * (H - m.t - m.b);
+  const series = [['deposito', css('--hot'), -5], ['hoy', css('--grey'), 0], ['horse', css('--blue'), 5]];
+  let svg = '';
+  for (const tick of [0.4, 0.6, 0.8, 1]) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(tick)}" y2="${y(tick)}" stroke="${css('--line')}"/><text x="${m.l - 6}" y="${y(tick) + 4}" text-anchor="end">${Math.round(tick * 100)} %</text>`;
+  SIZES.forEach((size, index) => { svg += `<text x="${x(index)}" y="${H - 8}" text-anchor="middle">${size}</text>`; });
+  for (const [condition, color, shift] of series) {
+    const points = SIZES.map((size) => pick('haiku-5-5', condition, size));
+    svg += `<path d="${points.map((one, index) => `${index ? 'L' : 'M'}${x(index) + shift},${y(one.accuracy)}`).join('')}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
+    points.forEach((one, index) => { svg += `<line x1="${x(index) + shift}" x2="${x(index) + shift}" y1="${y(one.low)}" y2="${y(one.high)}" stroke="${color}" stroke-width="1.5" opacity=".6"/><circle cx="${x(index) + shift}" cy="${y(one.accuracy)}" r="3.5" fill="${color}"/>`; });
+  }
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+}
+
+function drawCosts() {
+  const most = pick('opus-5-5', 'deposito', 'XXL').coldCost * 1000;
+  document.getElementById('costs').innerHTML = SIZES.map((size) => {
+    const deposit = pick('opus-5-5', 'deposito', size).coldCost * 1000;
+    const horse = pick('opus-5-5', 'horse', size).coldCost * 1000;
+    const bar = (value, color) => `<span class="bar"><i style="width:${Math.max(0.4, (value / most) * 78)}%;background:${color}"></i>$${value < 100 ? value.toFixed(1).replace('.', ',') : fmt(value)}</span>`;
+    return `<div class="crow"><b>${size}</b><div class="bars">${bar(deposit, 'var(--hot)')}${bar(horse, 'var(--blue)')}</div></div>`;
+  }).join('');
+}
+
+const all = () => { drawStart(); drawAccuracy(); drawCosts(); };
+all();
+const ro = new ResizeObserver(() => { drawStart(); drawAccuracy(); });
+ro.observe(document.getElementById('startFig'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', all);
+new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
+</script>

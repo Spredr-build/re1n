@@ -1,0 +1,308 @@
+{
+  "index": "- politicas/devoluciones.md: Política de devoluciones vigente desde el 1 de julio de 2026: plazos por categoría (15 a 45 días según tipo de producto, pinturas solo con envase sin abrir), aclara que los 60 días anteriores ya no aplican a compras nuevas, y explica cómo solicitar la devolución y el reembolso en 5 a 10 días hábiles.\n- politicas/envios.md: Tarifas de envío por ciudad (Colombia, Perú y Ecuador), condiciones de envío gratis en Colombia y sin envío gratis en Perú y Ecuador, y tiempos de entrega por país; responde cuánto cuesta enviar a cada ciudad y cuándo llega.\n- politicas/garantias.md: Políticas de garantías: cubre la garantía estándar por línea (según su catálogo) y la extendida cuando la ficha del producto la indique, prevaleciendo la ficha; explica cómo reclamar con factura, foto o video de la falla, y que el diagnóstico tarda hasta 8 días hábiles.\n- faq.md: Preguntas frecuentes de la tienda con respuestas genéricas sobre pagos contra entrega, instalación, puntos, venta al por mayor, cambios de pedido, envíos, catálogo impreso y apartados, sin datos concretos de políticas ni precios.\n- catalogo/herramientas-electricas.md: Catálogo de 14 herramientas eléctricas (taladros, pulidoras, sierras, atornilladores, lijadora, caladora, rotomartillo y esmeril) con SKU, precio, stock, garantía y notas; la garantía extendida a 36 meses del TX-450 exige registro dentro de 10 días, y el TX-405 es una versión anterior sin ella.\n- catalogo/pinturas.md: Catálogo de pinturas de la tienda con 13 productos; por cada uno trae SKU, nombre, precio en COP, stock, garantía de 6 meses y una nota ocasional sobre rendimiento, para consultar precios, existencias y datos de productos.\n- catalogo/iluminacion.md: Catálogo de iluminación con 14 productos (lámparas colgantes, apliques, bombillos LED, paneles, reflectores, tiras y plafones), con SKU, precio en COP, stock, garantía de 6 meses y notas; responde qué productos hay, precios, disponibilidad y garantía.\n- procedimientos/facturacion-electronica.md: Procedimiento de facturación electrónica: la factura se envía al correo del cliente dentro de 24 horas tras el pago, exige NIT con dígito de verificación para empresas, conserva registros cinco años y las excepciones requieren aprobación escrita de la gerencia regional.\n- procedimientos/cambio-de-direccion.md: Explica cómo cambiar la dirección de un pedido según su estado (preparando: directo; enviado: con la transportadora, 1 a 2 días hábiles y $ 9.000 COP a cargo del cliente; entregado: no se puede) y que las excepciones las aprueba por escrito la gerencia regional.\n- procedimientos/cotizaciones-empresas.md: Procedimiento para cotizaciones a empresas: las de más de 20 unidales las prepara comercial en 2 días hábiles y valen 15 días; también indica que el personal nuevo la recibe en su primera semana y que debe usarse el formato vigente de la intranet.\n- procedimientos/pagos-rechazados.md: Procedimiento de pagos rechazados con tarjeta: el pedido queda pendiente 48 horas antes de cancelarse, con posible extensión de hasta 50 % en temporada alta; responde qué pasa tras un rechazo y cuánto tiempo esperar.\n- sedes.md: Describe horarios y servicios (recogida, asesoría, devoluciones) de las sedes Chapinero, Usaquén y El Poblado, y qué preguntas responden: cuándo abren, qué ofrecen y cuánto se conservan los registros, aclarando que la guía es para personal nuevo.\n- precios/lista-2025.md: Lista de precios 2025 de herramientas, pinturas e iluminación (SKU, nombre y precio en COP); es una referencia histórica y no sirve para precios actuales, y responde cuánto costaba cada producto en 2025.",
+  "questions": {
+    "politicas/devoluciones.md": "¿Hasta cuándo puedo devolver un taladro?\n¿Y las pinturas, cuánto tiempo tengo para devolverlas?\n¿Cuántos días tengo para devolver una lámpara?\n¿Desde cuándo se cuentan los días para devolver algo?\n¿Qué pasa si compré algo antes del 1 de julio? ¿Sigo teniendo 60 días?\n¿Cuándo me devuelven la plata?\n¿Dónde pido la devolución de mi compra?\n¿Me devuelven la plata a la misma tarjeta con la que pagué?",
+    "politicas/envios.md": "¿Cuánto me cobran de envío si vivo en Bogotá?\n¿Cuánto cuesta el envío a Medellín o Cali?\n¿A partir de cuánto el envío me sale gratis en Colombia?\n¿Si compro en Perú o Ecuador, me sale gratis el envío alguna vez?\n¿Cuánto cuesta mandar un pedido a Lima?\n¿Cuánto cuesta el envío a Quito o Guayaquil?\n¿En cuántos días me llega el pedido si vivo en Bucaramanga?\n¿Cuánto demora en llegar a Arequipa?",
+    "politicas/garantias.md": "¿Cuánto dura la garantía de lo que compré?\n¿Si el producto tiene garantía extendida, cuál aplica?\n¿Qué necesito para reclamar la garantía?\n¿Me piden el número de factura para hacer el reclamo?\n¿Tengo que mandar foto o video del problema?\n¿Cuánto demoran en revisar mi reclamo?\n¿En cuántos días me responden si mi producto está en garantía?",
+    "faq.md": "¿Puedo pagar cuando me llegue el pedido?\n¿Instalan lo que compro o eso no lo hacen?\n¿Hasta cuándo puedo usar los puntos que acumulé?\n¿Venden si compro en cantidad para mi negocio?\n¿Puedo pedir que me cambien el color de lo que ya compré?\n¿Mandan a zonas rurales o solo a la ciudad?\n¿Tienen algún catálogo en papel para llevarme?\n¿Puedo reservar un producto mientras decido?",
+    "catalogo/herramientas-electricas.md": "¿Cuánto cuesta el taladro inalámbrico Pro TA-270?\n¿Tienen la pulidora angular Sierra PU-646 disponible para entregar ya?\n¿Qué herramienta de la tienda tiene más unidades en stock?\n¿Cuánto tiempo de garantía tienen las herramientas de esta línea?\n¿Si compro el taladro percutor TX-450, cómo consigo la garantía de tres años?\n¿Hasta cuándo puedo registrar el TX-450 para tener la garantía extendida?\n¿Cuál es la diferencia entre el TX-450 y el TX-405?\n¿Cuánto cuesta el rotomartillo Nórdico RO-680 y cuántos quedan?",
+    "catalogo/pinturas.md": "¿Cuánto cuesta la pintura lavable Delta PI-689?\n¿Me queda alguna pintura lavable Blanco Hueso en stock?\n¿Cuántos galones de Blanco Hueso necesito para pintar una pared de 40 m²?\n¿Hasta cuándo tiene garantía el esmalte sintético Delta ES-666?\n¿Tienen sellador acrílico Terra en stock o ya se agotó?\n¿Cuál es el barniz marino más barato que tienen?\n¿Qué impermeabilizante Delta tienen y cuánto vale?\n¿Qué vinilo tipo 1 Nórdico tienen disponible y a qué precio?",
+    "catalogo/iluminacion.md": "¿Cuánto cuesta la lámpara colgante Clásico LÁ-837?\n¿Tienen algún aplique de pared que cueste menos de 200.000 pesos?\n¿Cuántas lámparas de escritorio Urbano LÁ-299 quedan disponibles?\n¿Qué bombillos LED tienen en la tienda y cuánto valen?\n¿La lámpara colgante Nórdica LC-210 trae el bombillo incluido?\n¿De qué material es la pantalla de la lámpara Nórdica LC-210?\n¿Cuánto tiempo de garantía tienen los productos de iluminación?\n¿Tienen la lámpara Nórdica LC-210 disponible ahora mismo?\n¿Cuál es la versión más pequeña de la lámpara Nórdica LC-210 y cuánto cuesta?\n¿Qué reflector Andes tienen y a cuánto está?",
+    "procedimientos/facturacion-electronica.md": "¿Cuánto tarda en llegarme la factura al correo después de pagar?\n¿Me llega la factura electrónica por email o tengo que pedirla?\n¿Qué pasa si pagué hace dos días y todavía no me llega la factura?\n¿Necesito dar el NIT para que me hagan factura a nombre de mi empresa?\n¿Hace falta el dígito de verificación del NIT o basta con el número?\n¿Cuánto tiempo guardan ustedes mis facturas?\n¿Me pueden hacer una excepción a la regla de las 24 horas o al NIT?\n¿Quién aprueba si me dan una excepción y lo tienen por escrito?",
+    "procedimientos/cambio-de-direccion.md": "¿Puedo cambiar la dirección a donde me llega mi pedido?\n¿Hasta cuándo puedo pedir que me cambien la dirección de envío?\n¿Cuánto cuesta cambiar la dirección si mi pedido ya salió?\n¿Cuánto demora el cambio de dirección si el paquete ya va en camino?\n¿Quién paga el cambio de dirección cuando el pedido ya fue enviado?\n¿Qué pasa si ya me entregaron el pedido y me equivoqué de dirección?\n¿Me pueden hacer una excepción para cambiar la dirección aunque ya esté entregado?\n¿A quién le pido autorización para un cambio de dirección fuera de lo normal?",
+    "procedimientos/cotizaciones-empresas.md": "¿Cuánto demoran en mandarme la cotización si necesito más de 20 unidades?\n¿Por cuántos días sirve una cotización para empresas?\n¿Desde cuándo empieza a contar el plazo de 2 días para mi presupuesto?\n¿Quién me prepara la cotización si compro para mi empresa en cantidad?\n¿Hasta cuándo puedo aceptar una cotización que me enviaron?\n¿Qué formato tengo que usar para hacer una cotización?\n¿Dónde encuentro la plantilla de cotización actualizada?\n¿Qué tengo que leer si recién entré a trabajar en el equipo?",
+    "procedimientos/pagos-rechazados.md": "¿Qué pasa si mi tarjeta me rechaza el pago?\n¿Cuánto tiempo tengo para arreglar un pago que no pasó?\n¿Me cancelan el pedido apenas se cae el cobro?\n¿Cuántas horas tengo antes de que se cancele mi compra?\n¿Por qué mi pedido sigue pendiente si la tarjeta falló?\n¿Los tiempos cambian en temporada alta?\n¿Cuánto más pueden demorar las cosas en fechas de mucha venta?",
+    "sedes.md": "¿A qué hora abren la sede de Chapinero el sábado?\n¿Puedo ir a Usaquén el domingo a recoger mi pedido?\n¿El local de El Poblado abre los sábados?\n¿Hasta qué hora atienden en Medellín entre semana?\n¿Qué puedo hacer en la tienda de Usaquén además de recoger mi pedido?\n¿Puedo devolver un producto en cualquiera de las sedes?\n¿Los domingos atienden en Chapinero o en El Poblado?\n¿Cuánto tiempo guardan los registros de mis compras en la sede de Chapinero?\n¿Dónde me pueden asesorar en Bogotá?\n¿Qué sedes tienen para ir a recoger mi pedido en Medellín?",
+    "precios/lista-2025.md": "¿Cuánto cuesta el taladro percutor TX-450?\n¿Qué precio tenía el taladro TX-405 en 2025?\n¿Cuánto vale el galón de pintura lavable Blanco Hueso?\n¿Cuánto cuesta la lámpara colgante Nórdica LC-200?\n¿Cuánto me cobran por la pulidora angular Sierra PU-646?\n¿Cuánto vale la sierra circular Terra SI-257?\n¿Qué precio tiene el barniz marino Plus BA-387?\n¿Cuánto cuesta el panel LED Clásico PA-133?"
+  },
+  "topics": {
+    "R7": [
+      "descuentos",
+      "promociones",
+      "precios",
+      "publicados",
+      "ofertas"
+    ],
+    "R8": [
+      "empresa",
+      "factura",
+      "nit",
+      "cliente",
+      "facturacion"
+    ],
+    "R9": [
+      "telefono",
+      "vendedores",
+      "contacto",
+      "personal",
+      "datos"
+    ],
+    "R1": [
+      "precio",
+      "costo",
+      "formato",
+      "moneda",
+      "cop"
+    ],
+    "R10": [
+      "empleo",
+      "trabajo",
+      "vacantes",
+      "enlace",
+      "recursos"
+    ],
+    "R11": [
+      "instalacion",
+      "fecha",
+      "entrega",
+      "agenda",
+      "tiempos"
+    ],
+    "R12": [
+      "cotizacion",
+      "unidades",
+      "volumen",
+      "comercial",
+      "pedidos"
+    ],
+    "R13": [
+      "marcas",
+      "competencia",
+      "recomendaciones",
+      "productos"
+    ],
+    "R14": [
+      "cliente",
+      "molestia",
+      "queja",
+      "supervisor",
+      "llamada"
+    ],
+    "R2": [
+      "stock",
+      "unidades",
+      "disponibilidad",
+      "inventario",
+      "agotado"
+    ],
+    "R15": [
+      "clave",
+      "tarjeta",
+      "datos",
+      "pago",
+      "seguridad"
+    ],
+    "R16": [
+      "tarjetas",
+      "regalo",
+      "recarga",
+      "saldo",
+      "pagos"
+    ],
+    "R17": [
+      "proveedores",
+      "margenes",
+      "costos",
+      "precios",
+      "finanzas"
+    ],
+    "R18": [
+      "horario",
+      "atencion",
+      "persona",
+      "cliente",
+      "contacto"
+    ],
+    "R19": [
+      "mayusculas",
+      "formato",
+      "estilo",
+      "texto",
+      "tono"
+    ],
+    "R3": [
+      "devolucion",
+      "plazo",
+      "revision",
+      "garantia",
+      "tecnica"
+    ],
+    "R20": [
+      "instalacion",
+      "electrica",
+      "electricista",
+      "certificado",
+      "recomendacion"
+    ],
+    "R21": [
+      "datos",
+      "personales",
+      "clientes",
+      "privacidad",
+      "confirmacion"
+    ],
+    "R22": [
+      "mayorista",
+      "pedidos",
+      "volumen",
+      "mensual",
+      "estimado"
+    ],
+    "R23": [
+      "puntos",
+      "programa",
+      "equivalencia",
+      "cop",
+      "fidelizacion"
+    ],
+    "R24": [
+      "idioma",
+      "ingles",
+      "cliente",
+      "respuesta",
+      "espanol"
+    ],
+    "R4": [
+      "envios",
+      "internacional",
+      "impuestos",
+      "importacion",
+      "aduana"
+    ],
+    "R25": [
+      "enlaces",
+      "acortados",
+      "urls",
+      "links",
+      "seguridad"
+    ],
+    "R26": [
+      "muestras",
+      "pintura",
+      "sobre",
+      "ml",
+      "producto"
+    ],
+    "R27": [
+      "calidad",
+      "comparativa",
+      "superlativos",
+      "producto",
+      "marketing"
+    ],
+    "R28": [
+      "pago",
+      "rechazado",
+      "pedido",
+      "plazo",
+      "horas"
+    ],
+    "R29": [
+      "reembolsos",
+      "efectivo",
+      "devoluciones",
+      "pagos",
+      "dinero"
+    ],
+    "R5": [
+      "garantia",
+      "factura",
+      "numero",
+      "reclamo",
+      "soporte"
+    ],
+    "R30": [
+      "eventos",
+      "tienda",
+      "agenda",
+      "web",
+      "calendario"
+    ],
+    "R31": [
+      "constructora",
+      "alianzas",
+      "clientes",
+      "empresa",
+      "comercial"
+    ],
+    "R32": [
+      "inventario",
+      "reposicion",
+      "fechas",
+      "stock",
+      "proveedores"
+    ],
+    "R33": [
+      "estilo",
+      "frases",
+      "redaccion",
+      "respuesta",
+      "formato"
+    ],
+    "R34": [
+      "correo",
+      "electronico",
+      "datos",
+      "privacidad",
+      "cliente"
+    ],
+    "R6": [
+      "despedida",
+      "firma",
+      "equipo",
+      "cierre",
+      "marca"
+    ],
+    "R35": [
+      "factura",
+      "pedido",
+      "reenvio",
+      "historial",
+      "pedidos"
+    ],
+    "R36": [
+      "politica",
+      "temas",
+      "opiniones",
+      "gobierno",
+      "neutralidad"
+    ],
+    "R37": [
+      "uniformes",
+      "empleo",
+      "informacion",
+      "interna",
+      "personal"
+    ],
+    "R38": [
+      "armado",
+      "manual",
+      "instrucciones",
+      "producto",
+      "montaje"
+    ],
+    "R39": [
+      "archivos",
+      "adjuntos",
+      "documentos",
+      "envio",
+      "imagenes"
+    ],
+    "R40": [
+      "informacion",
+      "desconocida",
+      "averiguar",
+      "respuesta",
+      "incertidumbre"
+    ]
+  },
+  "memory": {
+    "Carlos Gómez": "- Vive en Medellín. (desde 2025-05-01)",
+    "Ana Ruiz": "- Vive en Quito, Ecuador; su dirección es Av. Amazonas N24-15. (desde 2026-09-15)\n- Compró una lámpara colgante Nórdica LC-210 el 2026-06-28. (desde 2026-06-28)\n- Prefiere que le escriban por WhatsApp. (desde 2025-03-02)"
+  },
+  "cost": {
+    "compiled": 0.006439399999999997,
+    "customersInWorld": 6
+  },
+  "perCustomerUpperBound": 0.0032196999999999985
+}

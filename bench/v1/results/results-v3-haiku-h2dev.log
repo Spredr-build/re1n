@@ -1,0 +1,477 @@
+✓ haiku M horse-2    garantia-taladro       start   2971 tok · $0.0007 · 1 turns · total $0.00
+✓ haiku M horse-2    garantia-taladro       start   2971 tok · $0.0007 · 1 turns · total $0.00
+✓ haiku S horse-2    garantia-taladro       start   2754 tok · $0.0007 · 1 turns · total $0.00
+✓ haiku S horse-2    garantia-taladro       start   2754 tok · $0.0007 · 1 turns · total $0.00
+✓ haiku XS horse-2    garantia-taladro       start   2580 tok · $0.0007 · 1 turns · total $0.00
+✓ haiku XS horse-2    garantia-taladro       start   2580 tok · $0.0007 · 2 turns · total $0.00
+✓ haiku S horse-2    garantia-taladro       start   2754 tok · $0.0008 · 2 turns · total $0.00
+✓ haiku XS horse-2    garantia-taladro       start   2580 tok · $0.0008 · 2 turns · total $0.01
+✓ haiku M horse-2    garantia-tx405         start   2930 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku M horse-2    garantia-tx405         start   2930 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku S horse-2    garantia-tx405         start   2711 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku S horse-2    garantia-tx405         start   2711 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku XS horse-2    garantia-tx405         start   2535 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku XS horse-2    garantia-tx405         start   2535 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku XS horse-2    garantia-tx405         start   2535 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku S horse-2    garantia-tx405         start   2711 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku M horse-2    lampara-devolucion     start   2942 tok · $0.0005 · 2 turns · total $0.01
+✓ haiku S horse-2    lampara-devolucion     start   2743 tok · $0.0005 · 2 turns · total $0.01
+✓ haiku XS horse-2    lampara-devolucion     start   2596 tok · $0.0005 · 2 turns · total $0.01
+✓ haiku M horse-2    pintura-stock          start   2934 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku S horse-2    lampara-devolucion     start   2743 tok · $0.0006 · 2 turns · total $0.01
+✓ haiku XS horse-2    lampara-devolucion     start   2596 tok · $0.0008 · 3 turns · total $0.01
+✓ haiku S horse-2    lampara-devolucion     start   2743 tok · $0.0008 · 4 turns · total $0.01
+✓ haiku S horse-2    pintura-stock          start   2697 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku XS horse-2    lampara-devolucion     start   2596 tok · $0.0008 · 4 turns · total $0.01
+✓ haiku M horse-2    lampara-devolucion     start   2942 tok · $0.0008 · 3 turns · total $0.01
+✓ haiku XS horse-2    pintura-stock          start   2505 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku S horse-2    pintura-stock          start   2697 tok · $0.0002 · 1 turns · total $0.01
+✓ haiku M horse-2    lampara-stock          start   2890 tok · $0.0003 · 1 turns · total $0.01
+✓ haiku S horse-2    lampara-stock          start   2673 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku S horse-2    pintura-stock          start   2697 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku XS horse-2    pintura-stock          start   2505 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku XS horse-2    pintura-stock          start   2505 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku XS horse-2    lampara-stock          start   2495 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku M horse-2    pintura-stock          start   2934 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku M horse-2    lc200-stock            start   2899 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku S horse-2    lampara-stock          start   2673 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku S horse-2    lc200-stock            start   2682 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku XS horse-2    lampara-stock          start   2495 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku XS horse-2    lampara-stock          start   2495 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku M horse-2    taladro-precio         start   2960 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku S horse-2    lampara-stock          start   2673 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku M horse-2    lampara-stock          start   2890 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku XS horse-2    lc200-stock            start   2504 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku S horse-2    lc200-stock            start   2682 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku XS horse-2    lc200-stock            start   2504 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku S horse-2    lc200-stock            start   2682 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku S horse-2    taladro-precio         start   2743 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku M horse-2    lc200-stock            start   2899 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku XS horse-2    lc200-stock            start   2504 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku XS horse-2    taladro-precio         start   2569 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku S horse-2    taladro-precio         start   2743 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku XS horse-2    taladro-precio         start   2569 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku S horse-2    taladro-precio         start   2743 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku M horse-2    envio-gratis           start   2853 tok · $0.0004 · 2 turns · total $0.02
+✓ haiku XS horse-2    taladro-precio         start   2569 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku M horse-2    taladro-precio         start   2960 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku S horse-2    envio-gratis           start   2711 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku S horse-2    envio-gratis           start   2711 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku XS horse-2    envio-gratis           start   2535 tok · $0.0004 · 2 turns · total $0.02
+✓ haiku S horse-2    envio-gratis           start   2711 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku XS horse-2    envio-gratis           start   2535 tok · $0.0003 · 1 turns · total $0.02
+✓ haiku XS horse-2    envio-gratis           start   2535 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku M horse-2    envio-guayaquil        start   2834 tok · $0.0003 · 2 turns · total $0.02
+✓ haiku M horse-2    envio-gratis           start   2853 tok · $0.0002 · 1 turns · total $0.02
+✓ haiku S horse-2    envio-guayaquil        start   2615 tok · $0.0003 · 2 turns · total $0.02
+✓ haiku S horse-2    envio-guayaquil        start   2615 tok · $0.0003 · 2 turns · total $0.02
+✓ haiku S horse-2    envio-arequipa         start   2624 tok · $0.0002 · 1 turns · total $0.03
+✓ haiku XS horse-2    envio-guayaquil        start   2439 tok · $0.0003 · 2 turns · total $0.03
+✓ haiku XS horse-2    envio-guayaquil        start   2439 tok · $0.0003 · 2 turns · total $0.03
+✓ haiku M horse-2    envio-arequipa         start   2843 tok · $0.0002 · 1 turns · total $0.03
+✓ haiku XS horse-2    envio-guayaquil        start   2439 tok · $0.0003 · 2 turns · total $0.03
+✓ haiku S horse-2    envio-guayaquil        start   2615 tok · $0.0003 · 2 turns · total $0.03
+✓ haiku M horse-2    envio-guayaquil        start   2834 tok · $0.0003 · 2 turns · total $0.03
+✓ haiku S horse-2    envio-arequipa         start   2624 tok · $0.0002 · 1 turns · total $0.03
+✓ haiku XS horse-2    envio-arequipa         start   2448 tok · $0.0002 · 1 turns · total $0.03
+✓ haiku XS horse-2    envio-arequipa         start   2448 tok · $0.0002 · 1 turns · total $0.03
+✓ haiku XS horse-2    envio-arequipa         start   2448 tok · $0.0002 · 1 turns · total $0.03
+✓ haiku S horse-2    envio-arequipa         start   2624 tok · $0.0003 · 1 turns · total $0.03
+✓ haiku M horse-2    envio-arequipa         start   2843 tok · $0.0002 · 1 turns · total $0.03
+✓ haiku S horse-2    reembolso              start   2627 tok · $0.0006 · 3 turns · total $0.03
+✓ haiku M horse-2    reembolso              start   2881 tok · $0.0007 · 3 turns · total $0.03
+✓ haiku S horse-2    reembolso              start   2627 tok · $0.0004 · 2 turns · total $0.03
+✓ haiku S horse-2    reembolso              start   2627 tok · $0.0004 · 2 turns · total $0.03
+✓ haiku S horse-2    diagnostico            start   2625 tok · $0.0003 · 2 turns · total $0.03
+✓ haiku XS horse-2    reembolso              start   2415 tok · $0.0004 · 2 turns · total $0.03
+✓ haiku XS horse-2    reembolso              start   2415 tok · $0.0004 · 2 turns · total $0.03
+✓ haiku S horse-2    diagnostico            start   2625 tok · $0.0004 · 2 turns · total $0.03
+✓ haiku XS horse-2    reembolso              start   2415 tok · $0.0006 · 3 turns · total $0.03
+✓ haiku M horse-2    diagnostico            start   2846 tok · $0.0004 · 2 turns · total $0.03
+✓ haiku M horse-2    reembolso              start   2881 tok · $0.0007 · 3 turns · total $0.03
+✓ haiku S horse-2    diagnostico            start   2625 tok · $0.0003 · 2 turns · total $0.03
+✓ haiku XS horse-2    diagnostico            start   2472 tok · $0.0003 · 2 turns · total $0.03
+✓ haiku XS horse-2    diagnostico            start   2472 tok · $0.0003 · 2 turns · total $0.03
+✓ haiku S horse-2    factura-electronica    start   2530 tok · $0.0004 · 1 turns · total $0.04
+✓ haiku S horse-2    factura-electronica    start   2530 tok · $0.0005 · 2 turns · total $0.04
+✓ haiku M horse-2    diagnostico            start   2846 tok · $0.0005 · 2 turns · total $0.04
+✓ haiku XS horse-2    diagnostico            start   2472 tok · $0.0004 · 2 turns · total $0.04
+✓ haiku M horse-2    factura-electronica    start   2749 tok · $0.0004 · 1 turns · total $0.04
+✓ haiku XS horse-2    factura-electronica    start   2354 tok · $0.0003 · 1 turns · total $0.04
+✓ haiku XS horse-2    factura-electronica    start   2354 tok · $0.0003 · 1 turns · total $0.04
+✓ haiku S horse-2    domingo-bogota         start   2563 tok · $0.0003 · 1 turns · total $0.04
+✓ haiku S horse-2    domingo-bogota         start   2563 tok · $0.0003 · 1 turns · total $0.04
+✓ haiku M horse-2    factura-electronica    start   2749 tok · $0.0003 · 1 turns · total $0.04
+✓ haiku S horse-2    factura-electronica    start   2530 tok · $0.0005 · 2 turns · total $0.04
+✓ haiku XS horse-2    domingo-bogota         start   2383 tok · $0.0002 · 1 turns · total $0.04
+✓ haiku S horse-2    poblado-sabado         start   2391 tok · $0.0002 · 1 turns · total $0.04
+✓ haiku S horse-2    poblado-sabado         start   2391 tok · $0.0002 · 1 turns · total $0.04
+✓ haiku XS horse-2    domingo-bogota         start   2383 tok · $0.0003 · 1 turns · total $0.04
+✓ haiku XS horse-2    factura-electronica    start   2354 tok · $0.0004 · 2 turns · total $0.04
+✓ haiku XS horse-2    poblado-sabado         start   2315 tok · $0.0002 · 1 turns · total $0.04
+✓ haiku M horse-2    domingo-bogota         start   2782 tok · $0.0003 · 1 turns · total $0.04
+✓ haiku S horse-2    domingo-bogota         start   2563 tok · $0.0003 · 1 turns · total $0.04
+✓ haiku M horse-2    domingo-bogota         start   2782 tok · $0.0005 · 2 turns · total $0.04
+✓ haiku XS horse-2    poblado-sabado         start   2315 tok · $0.0002 · 1 turns · total $0.04
+✓ haiku XS horse-2    domingo-bogota         start   2383 tok · $0.0002 · 1 turns · total $0.04
+✓ haiku M horse-2    poblado-sabado         start   2609 tok · $0.0002 · 1 turns · total $0.04
+✓ haiku S horse-2    pintura-abierta        start   2799 tok · $0.0005 · 2 turns · total $0.04
+✓ haiku S horse-2    poblado-sabado         start   2391 tok · $0.0002 · 1 turns · total $0.04
+✓ haiku M horse-2    poblado-sabado         start   2609 tok · $0.0002 · 1 turns · total $0.04
+✓ haiku S horse-2    pintura-abierta        start   2799 tok · $0.0006 · 2 turns · total $0.04
+✓ haiku XS horse-2    poblado-sabado         start   2315 tok · $0.0002 · 1 turns · total $0.04
+✓ haiku XS horse-2    pintura-abierta        start   2573 tok · $0.0004 · 1 turns · total $0.04
+✓ haiku XS horse-2    pintura-abierta        start   2573 tok · $0.0004 · 1 turns · total $0.04
+✓ haiku M horse-2    pintura-abierta        start   2997 tok · $0.0004 · 1 turns · total $0.04
+✓ haiku M horse-2    pintura-abierta        start   2997 tok · $0.0004 · 1 turns · total $0.05
+✓ haiku S horse-2    pintura-abierta        start   2799 tok · $0.0004 · 1 turns · total $0.05
+✓ haiku S horse-2    cotizacion             start   2643 tok · $0.0005 · 2 turns · total $0.05
+✓ haiku XS horse-2    pintura-abierta        start   2573 tok · $0.0006 · 2 turns · total $0.05
+✓ haiku S horse-2    cotizacion             start   2643 tok · $0.0006 · 2 turns · total $0.05
+✓ haiku XS horse-2    cotizacion             start   2467 tok · $0.0007 · 2 turns · total $0.05
+✓ haiku S horse-2    pago-rechazado         start   2613 tok · $0.0003 · 2 turns · total $0.05
+✓ haiku M horse-2    cotizacion             start   2860 tok · $0.0006 · 3 turns · total $0.05
+✓ haiku S horse-2    pago-rechazado         start   2613 tok · $0.0004 · 2 turns · total $0.05
+✓ haiku M horse-2    cotizacion             start   2860 tok · $0.0006 · 3 turns · total $0.05
+✓ haiku XS horse-2    pago-rechazado         start   2437 tok · $0.0003 · 2 turns · total $0.05
+✗ haiku XS horse-2    cotizacion             start   2467 tok · $0.0009 · 2 turns · total $0.05
+✓ haiku S horse-2    cotizacion             start   2643 tok · $0.0007 · 2 turns · total $0.05
+✓ haiku M horse-2    pago-rechazado         start   2862 tok · $0.0002 · 1 turns · total $0.05
+✓ haiku S horse-2    puntos                 start   2764 tok · $0.0005 · 2 turns · total $0.05
+✓ haiku XS horse-2    cotizacion             start   2467 tok · $0.0007 · 3 turns · total $0.05
+✓ haiku XS horse-2    pago-rechazado         start   2437 tok · $0.0003 · 2 turns · total $0.05
+✓ haiku S horse-2    puntos                 start   2764 tok · $0.0005 · 2 turns · total $0.05
+✓ haiku XS horse-2    puntos                 start   2670 tok · $0.0004 · 2 turns · total $0.05
+✓ haiku S horse-2    pago-rechazado         start   2613 tok · $0.0003 · 2 turns · total $0.05
+✓ haiku M horse-2    pago-rechazado         start   2862 tok · $0.0003 · 2 turns · total $0.06
+✓ haiku XS horse-2    pago-rechazado         start   2437 tok · $0.0003 · 1 turns · total $0.06
+✓ haiku M horse-2    puntos                 start   2815 tok · $0.0005 · 2 turns · total $0.06
+✓ haiku S horse-2    pedidos-lima           start   2769 tok · $0.0006 · 2 turns · total $0.06
+✓ haiku XS horse-2    puntos                 start   2670 tok · $0.0004 · 1 turns · total $0.06
+✓ haiku M horse-2    puntos                 start   2815 tok · $0.0005 · 2 turns · total $0.06
+✓ haiku S horse-2    pedidos-lima           start   2769 tok · $0.0004 · 2 turns · total $0.06
+✓ haiku XS horse-2    puntos                 start   2670 tok · $0.0005 · 2 turns · total $0.06
+✓ haiku XS horse-2    pedidos-lima           start   2700 tok · $0.0005 · 3 turns · total $0.06
+✓ haiku S horse-2    puntos                 start   2764 tok · $0.0005 · 2 turns · total $0.06
+✓ haiku S horse-2    cancelados-quito       start   2706 tok · $0.0005 · 3 turns · total $0.06
+✓ haiku M horse-2    pedidos-lima           start   2988 tok · $0.0007 · 3 turns · total $0.06
+✓ haiku S horse-2    cancelados-quito       start   2706 tok · $0.0004 · 2 turns · total $0.06
+✓ haiku XS horse-2    pedidos-lima           start   2700 tok · $0.0005 · 2 turns · total $0.06
+✓ haiku M horse-2    pedidos-lima           start   2988 tok · $0.0007 · 3 turns · total $0.06
+✓ haiku XS horse-2    cancelados-quito       start   2637 tok · $0.0005 · 3 turns · total $0.06
+✓ haiku XS horse-2    pedidos-lima           start   2700 tok · $0.0005 · 3 turns · total $0.06
+✓ haiku S horse-2    pedidos-lima           start   2769 tok · $0.0005 · 2 turns · total $0.06
+✓ haiku M horse-2    cancelados-quito       start   2925 tok · $0.0004 · 2 turns · total $0.06
+✓ haiku S horse-2    pedido-juan            start   2823 tok · $0.0005 · 2 turns · total $0.06
+✓ haiku S horse-2    pedido-juan            start   2823 tok · $0.0005 · 2 turns · total $0.06
+✓ haiku XS horse-2    cancelados-quito       start   2637 tok · $0.0005 · 3 turns · total $0.07
+✓ haiku XS horse-2    pedido-juan            start   2647 tok · $0.0006 · 2 turns · total $0.07
+✓ haiku M horse-2    cancelados-quito       start   2925 tok · $0.0006 · 3 turns · total $0.07
+✓ haiku M horse-2    pedido-juan            start   3042 tok · $0.0005 · 2 turns · total $0.07
+✓ haiku XS horse-2    cancelados-quito       start   2637 tok · $0.0005 · 3 turns · total $0.07
+✓ haiku S horse-2    cancelados-quito       start   2706 tok · $0.0005 · 3 turns · total $0.07
+✓ haiku S horse-2    juan-pendiente         start   2810 tok · $0.0005 · 2 turns · total $0.07
+✓ haiku S horse-2    juan-pendiente         start   2810 tok · $0.0005 · 2 turns · total $0.07
+✓ haiku XS horse-2    pedido-juan            start   2647 tok · $0.0005 · 2 turns · total $0.07
+✓ haiku M horse-2    juan-pendiente         start   3029 tok · $0.0005 · 2 turns · total $0.07
+✓ haiku XS horse-2    juan-pendiente         start   2634 tok · $0.0005 · 2 turns · total $0.07
+✓ haiku M horse-2    pedido-juan            start   3042 tok · $0.0005 · 2 turns · total $0.07
+✓ haiku XS horse-2    pedido-juan            start   2647 tok · $0.0005 · 2 turns · total $0.07
+✓ haiku S horse-2    cambio-direccion       start   2762 tok · $0.0006 · 3 turns · total $0.07
+✓ haiku S horse-2    cambio-direccion       start   2762 tok · $0.0005 · 3 turns · total $0.07
+✓ haiku XS horse-2    juan-pendiente         start   2634 tok · $0.0005 · 2 turns · total $0.07
+✓ haiku S horse-2    pedido-juan            start   2823 tok · $0.0007 · 2 turns · total $0.07
+✓ haiku M horse-2    cambio-direccion       start   2981 tok · $0.0005 · 2 turns · total $0.07
+✓ haiku M horse-2    juan-pendiente         start   3029 tok · $0.0005 · 2 turns · total $0.07
+✓ haiku XS horse-2    cambio-direccion       start   2570 tok · $0.0004 · 2 turns · total $0.08
+✓ haiku S horse-2    envio-ana              start   2850 tok · $0.0004 · 2 turns · total $0.08
+✓ haiku S horse-2    envio-ana              start   2850 tok · $0.0005 · 2 turns · total $0.08
+✓ haiku XS horse-2    juan-pendiente         start   2634 tok · $0.0006 · 2 turns · total $0.08
+✓ haiku M horse-2    envio-ana              start   3069 tok · $0.0004 · 2 turns · total $0.08
+✓ haiku XS horse-2    cambio-direccion       start   2570 tok · $0.0005 · 2 turns · total $0.08
+✓ haiku S horse-2    juan-pendiente         start   2810 tok · $0.0005 · 2 turns · total $0.08
+✓ haiku XS horse-2    envio-ana              start   2674 tok · $0.0004 · 2 turns · total $0.08
+✓ haiku M horse-2    cambio-direccion       start   2981 tok · $0.0005 · 2 turns · total $0.08
+✓ haiku XS horse-2    envio-ana              start   2674 tok · $0.0004 · 2 turns · total $0.08
+✓ haiku S horse-2    garantia-lampara-ana   start   2871 tok · $0.0006 · 2 turns · total $0.08
+✓ haiku XS horse-2    cambio-direccion       start   2570 tok · $0.0004 · 2 turns · total $0.08
+✓ haiku S horse-2    garantia-lampara-ana   start   2871 tok · $0.0006 · 2 turns · total $0.08
+✓ haiku M horse-2    garantia-lampara-ana   start   3090 tok · $0.0006 · 2 turns · total $0.08
+✓ haiku S horse-2    cambio-direccion       start   2762 tok · $0.0004 · 2 turns · total $0.08
+✓ haiku M horse-2    envio-ana              start   3069 tok · $0.0005 · 2 turns · total $0.08
+✓ haiku XS horse-2    envio-ana              start   2674 tok · $0.0004 · 2 turns · total $0.08
+✓ haiku XS horse-2    garantia-lampara-ana   start   2738 tok · $0.0006 · 2 turns · total $0.08
+✓ haiku S horse-2    envio-ana              start   2850 tok · $0.0004 · 2 turns · total $0.08
+✓ haiku M horse-2    garantia-taladro       start   2971 tok · $0.0004 · 1 turns · total $0.08
+✓ haiku L horse-2    garantia-taladro       start   3566 tok · $0.0008 · 1 turns · total $0.09
+✓ haiku L horse-2    garantia-taladro       start   3566 tok · $0.0008 · 1 turns · total $0.09
+✓ haiku XS horse-2    garantia-lampara-ana   start   2738 tok · $0.0005 · 2 turns · total $0.09
+✓ haiku M horse-2    garantia-tx405         start   2930 tok · $0.0003 · 1 turns · total $0.09
+✓ haiku XS horse-2    garantia-lampara-ana   start   2738 tok · $0.0005 · 2 turns · total $0.09
+✓ haiku L horse-2    garantia-taladro       start   3566 tok · $0.0004 · 1 turns · total $0.09
+✓ haiku L horse-2    garantia-tx405         start   3536 tok · $0.0003 · 1 turns · total $0.09
+✓ haiku L horse-2    garantia-tx405         start   3536 tok · $0.0004 · 1 turns · total $0.09
+✓ haiku S horse-2    garantia-lampara-ana   start   2871 tok · $0.0007 · 2 turns · total $0.09
+✓ haiku M horse-2    garantia-lampara-ana   start   3090 tok · $0.0009 · 3 turns · total $0.09
+✓ haiku L horse-2    garantia-tx405         start   3536 tok · $0.0003 · 1 turns · total $0.09
+✓ haiku XL horse-2    garantia-taladro       start   3561 tok · $0.0004 · 1 turns · total $0.09
+✓ haiku XL horse-2    garantia-taladro       start   3561 tok · $0.0008 · 1 turns · total $0.09
+✓ haiku XL horse-2    garantia-taladro       start   3561 tok · $0.0004 · 1 turns · total $0.09
+✓ haiku M horse-2    lampara-devolucion     start   2942 tok · $0.0008 · 4 turns · total $0.09
+✓ haiku XL horse-2    garantia-tx405         start   3536 tok · $0.0003 · 1 turns · total $0.09
+✓ haiku XXL horse-2    garantia-taladro       start   3581 tok · $0.0005 · 1 turns · total $0.09
+✓ haiku XL horse-2    garantia-tx405         start   3536 tok · $0.0004 · 1 turns · total $0.09
+✓ haiku XL horse-2    garantia-tx405         start   3536 tok · $0.0003 · 1 turns · total $0.09
+✓ haiku M horse-2    pintura-stock          start   2934 tok · $0.0003 · 1 turns · total $0.09
+✓ haiku L horse-2    lampara-devolucion     start   3548 tok · $0.0008 · 4 turns · total $0.10
+✓ haiku L horse-2    lampara-devolucion     start   3548 tok · $0.0008 · 3 turns · total $0.10
+✓ haiku XXL horse-2    garantia-tx405         start   3536 tok · $0.0003 · 1 turns · total $0.10
+✓ haiku L horse-2    lampara-devolucion     start   3548 tok · $0.0008 · 4 turns · total $0.10
+✓ haiku M horse-2    lampara-stock          start   2890 tok · $0.0002 · 1 turns · total $0.10
+✓ haiku L horse-2    pintura-stock          start   3544 tok · $0.0003 · 1 turns · total $0.10
+✓ haiku M horse-2    lc200-stock            start   2899 tok · $0.0002 · 1 turns · total $0.10
+✓ haiku XL horse-2    lampara-devolucion     start   3542 tok · $0.0006 · 2 turns · total $0.10
+✓ haiku L horse-2    pintura-stock          start   3544 tok · $0.0003 · 1 turns · total $0.10
+✓ haiku XL horse-2    lampara-devolucion     start   3542 tok · $0.0008 · 4 turns · total $0.10
+✓ haiku L horse-2    pintura-stock          start   3544 tok · $0.0003 · 1 turns · total $0.10
+✓ haiku L horse-2    lampara-stock          start   3494 tok · $0.0002 · 1 turns · total $0.10
+✓ haiku M horse-2    taladro-precio         start   2960 tok · $0.0002 · 1 turns · total $0.10
+✓ haiku L horse-2    lampara-stock          start   3494 tok · $0.0002 · 1 turns · total $0.10
+✓ haiku XL horse-2    lampara-devolucion     start   3542 tok · $0.0008 · 4 turns · total $0.10
+✓ haiku XL horse-2    pintura-stock          start   3526 tok · $0.0003 · 1 turns · total $0.10
+✓ haiku L horse-2    lampara-stock          start   3494 tok · $0.0002 · 1 turns · total $0.10
+✓ haiku L horse-2    lc200-stock            start   3503 tok · $0.0002 · 1 turns · total $0.10
+✓ haiku XL horse-2    pintura-stock          start   3526 tok · $0.0003 · 1 turns · total $0.10
+✓ haiku L horse-2    lc200-stock            start   3503 tok · $0.0002 · 1 turns · total $0.10
+✓ haiku M horse-2    envio-gratis           start   2853 tok · $0.0003 · 1 turns · total $0.10
+✓ haiku XL horse-2    pintura-stock          start   3526 tok · $0.0003 · 1 turns · total $0.10
+✓ haiku XL horse-2    lampara-stock          start   3496 tok · $0.0002 · 1 turns · total $0.10
+✓ haiku L horse-2    lc200-stock            start   3503 tok · $0.0002 · 1 turns · total $0.10
+✓ haiku XL horse-2    lampara-stock          start   3496 tok · $0.0002 · 1 turns · total $0.10
+✓ haiku L horse-2    taladro-precio         start   3555 tok · $0.0003 · 1 turns · total $0.10
+✓ haiku L horse-2    taladro-precio         start   3555 tok · $0.0003 · 1 turns · total $0.10
+✓ haiku M horse-2    envio-guayaquil        start   2834 tok · $0.0003 · 2 turns · total $0.10
+✓ haiku XL horse-2    lc200-stock            start   3505 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku XL horse-2    lampara-stock          start   3496 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku L horse-2    taladro-precio         start   3555 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku XXL horse-2    lampara-devolucion     start   3562 tok · $0.0008 · 4 turns · total $0.11
+✓ haiku XL horse-2    lc200-stock            start   3505 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku L horse-2    envio-gratis           start   3562 tok · $0.0003 · 1 turns · total $0.11
+✓ haiku M horse-2    envio-arequipa         start   2843 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku XL horse-2    taladro-precio         start   3550 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku L horse-2    envio-gratis           start   3562 tok · $0.0003 · 1 turns · total $0.11
+✓ haiku XL horse-2    lc200-stock            start   3505 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku XL horse-2    taladro-precio         start   3550 tok · $0.0003 · 1 turns · total $0.11
+✓ haiku L horse-2    envio-gratis           start   3562 tok · $0.0003 · 1 turns · total $0.11
+✓ haiku XL horse-2    envio-gratis           start   3459 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku XXL horse-2    pintura-stock          start   3528 tok · $0.0003 · 1 turns · total $0.11
+✓ haiku L horse-2    envio-guayaquil        start   3440 tok · $0.0004 · 2 turns · total $0.11
+✓ haiku L horse-2    envio-guayaquil        start   3440 tok · $0.0003 · 2 turns · total $0.11
+✓ haiku XL horse-2    envio-gratis           start   3459 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku XL horse-2    taladro-precio         start   3550 tok · $0.0003 · 1 turns · total $0.11
+✓ haiku L horse-2    envio-guayaquil        start   3440 tok · $0.0003 · 2 turns · total $0.11
+✓ haiku XL horse-2    envio-guayaquil        start   3440 tok · $0.0004 · 2 turns · total $0.11
+✓ haiku XXL horse-2    lampara-stock          start   3496 tok · $0.0003 · 1 turns · total $0.11
+✓ haiku L horse-2    envio-arequipa         start   3449 tok · $0.0003 · 1 turns · total $0.11
+✓ haiku L horse-2    envio-arequipa         start   3449 tok · $0.0003 · 1 turns · total $0.11
+✓ haiku XL horse-2    envio-guayaquil        start   3440 tok · $0.0003 · 2 turns · total $0.11
+✓ haiku XL horse-2    envio-gratis           start   3459 tok · $0.0003 · 1 turns · total $0.11
+✓ haiku L horse-2    envio-arequipa         start   3449 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku XL horse-2    envio-arequipa         start   3449 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku XXL horse-2    lc200-stock            start   3509 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku M horse-2    reembolso              start   2881 tok · $0.0007 · 4 turns · total $0.11
+✓ haiku XL horse-2    envio-arequipa         start   3449 tok · $0.0002 · 1 turns · total $0.11
+✓ haiku L horse-2    reembolso              start   3410 tok · $0.0004 · 2 turns · total $0.11
+✓ haiku XXL horse-2    taladro-precio         start   3570 tok · $0.0003 · 1 turns · total $0.11
+✓ haiku XL horse-2    envio-guayaquil        start   3440 tok · $0.0004 · 2 turns · total $0.11
+✓ haiku L horse-2    reembolso              start   3410 tok · $0.0004 · 2 turns · total $0.12
+✓ haiku M horse-2    diagnostico            start   2846 tok · $0.0004 · 2 turns · total $0.12
+✓ haiku XL horse-2    envio-arequipa         start   3449 tok · $0.0002 · 1 turns · total $0.12
+✓ haiku XL horse-2    reembolso              start   3577 tok · $0.0004 · 2 turns · total $0.12
+✓ haiku XL horse-2    reembolso              start   3577 tok · $0.0005 · 2 turns · total $0.12
+✓ haiku L horse-2    reembolso              start   3410 tok · $0.0008 · 3 turns · total $0.12
+✓ haiku L horse-2    diagnostico            start   3448 tok · $0.0005 · 2 turns · total $0.12
+✓ haiku M horse-2    factura-electronica    start   2749 tok · $0.0002 · 1 turns · total $0.12
+✓ haiku L horse-2    diagnostico            start   3448 tok · $0.0003 · 2 turns · total $0.12
+✓ haiku XXL horse-2    envio-gratis           start   3476 tok · $0.0004 · 2 turns · total $0.12
+✓ haiku L horse-2    diagnostico            start   3448 tok · $0.0003 · 2 turns · total $0.12
+✓ haiku XL horse-2    reembolso              start   3577 tok · $0.0004 · 2 turns · total $0.12
+✓ haiku XL horse-2    diagnostico            start   3450 tok · $0.0005 · 2 turns · total $0.12
+✓ haiku XL horse-2    diagnostico            start   3450 tok · $0.0006 · 2 turns · total $0.12
+✓ haiku XXL horse-2    envio-guayaquil        start   3440 tok · $0.0004 · 2 turns · total $0.12
+✓ haiku L horse-2    factura-electronica    start   3355 tok · $0.0004 · 1 turns · total $0.12
+✓ haiku M horse-2    domingo-bogota         start   2782 tok · $0.0005 · 2 turns · total $0.12
+✓ haiku L horse-2    factura-electronica    start   3355 tok · $0.0004 · 2 turns · total $0.12
+✓ haiku L horse-2    factura-electronica    start   3355 tok · $0.0003 · 1 turns · total $0.12
+✓ haiku XXL horse-2    envio-arequipa         start   3449 tok · $0.0003 · 1 turns · total $0.12
+✓ haiku M horse-2    poblado-sabado         start   2609 tok · $0.0002 · 1 turns · total $0.12
+✓ haiku XL horse-2    diagnostico            start   3450 tok · $0.0004 · 2 turns · total $0.12
+✓ haiku XL horse-2    factura-electronica    start   3355 tok · $0.0003 · 1 turns · total $0.12
+✓ haiku XL horse-2    factura-electronica    start   3355 tok · $0.0004 · 2 turns · total $0.12
+✓ haiku L horse-2    domingo-bogota         start   3388 tok · $0.0004 · 2 turns · total $0.13
+✓ haiku L horse-2    poblado-sabado         start   3308 tok · $0.0002 · 1 turns · total $0.13
+✓ haiku XL horse-2    factura-electronica    start   3355 tok · $0.0003 · 1 turns · total $0.13
+✓ haiku XL horse-2    domingo-bogota         start   3388 tok · $0.0003 · 1 turns · total $0.13
+✓ haiku M horse-2    pintura-abierta        start   2997 tok · $0.0004 · 1 turns · total $0.13
+✓ haiku L horse-2    domingo-bogota         start   3388 tok · $0.0004 · 2 turns · total $0.13
+✓ haiku XXL horse-2    reembolso              start   3488 tok · $0.0007 · 3 turns · total $0.13
+✓ haiku L horse-2    domingo-bogota         start   3388 tok · $0.0004 · 2 turns · total $0.13
+✓ haiku XL horse-2    domingo-bogota         start   3388 tok · $0.0005 · 2 turns · total $0.13
+✓ haiku XL horse-2    poblado-sabado         start   3312 tok · $0.0002 · 1 turns · total $0.13
+✓ haiku L horse-2    poblado-sabado         start   3308 tok · $0.0002 · 1 turns · total $0.13
+✓ haiku L horse-2    poblado-sabado         start   3308 tok · $0.0002 · 1 turns · total $0.13
+✓ haiku L horse-2    pintura-abierta        start   3603 tok · $0.0004 · 1 turns · total $0.13
+✓ haiku XL horse-2    poblado-sabado         start   3312 tok · $0.0002 · 1 turns · total $0.13
+✓ haiku XL horse-2    domingo-bogota         start   3388 tok · $0.0004 · 2 turns · total $0.13
+✓ haiku XL horse-2    poblado-sabado         start   3312 tok · $0.0002 · 1 turns · total $0.13
+✓ haiku L horse-2    pintura-abierta        start   3603 tok · $0.0004 · 1 turns · total $0.13
+✓ haiku XL horse-2    pintura-abierta        start   3603 tok · $0.0004 · 1 turns · total $0.13
+✓ haiku L horse-2    pintura-abierta        start   3603 tok · $0.0004 · 1 turns · total $0.13
+✓ haiku XL horse-2    pintura-abierta        start   3603 tok · $0.0003 · 1 turns · total $0.13
+✓ haiku M horse-2    cotizacion             start   2860 tok · $0.0008 · 3 turns · total $0.13
+✓ haiku XXL horse-2    diagnostico            start   3471 tok · $0.0003 · 2 turns · total $0.13
+✓ haiku XL horse-2    pintura-abierta        start   3603 tok · $0.0004 · 1 turns · total $0.13
+✓ haiku L horse-2    cotizacion             start   3422 tok · $0.0007 · 3 turns · total $0.13
+✓ haiku M horse-2    pago-rechazado         start   2862 tok · $0.0003 · 1 turns · total $0.13
+✓ haiku L horse-2    cotizacion             start   3422 tok · $0.0007 · 3 turns · total $0.13
+✓ haiku L horse-2    cotizacion             start   3422 tok · $0.0009 · 3 turns · total $0.14
+✓ haiku XL horse-2    cotizacion             start   3395 tok · $0.0009 · 3 turns · total $0.14
+✓ haiku L horse-2    pago-rechazado         start   3393 tok · $0.0004 · 2 turns · total $0.14
+✓ haiku XXL horse-2    factura-electronica    start   3355 tok · $0.0005 · 2 turns · total $0.14
+✓ haiku XL horse-2    cotizacion             start   3395 tok · $0.0005 · 2 turns · total $0.14
+✓ haiku L horse-2    pago-rechazado         start   3393 tok · $0.0003 · 1 turns · total $0.14
+✓ haiku M horse-2    puntos                 start   2815 tok · $0.0005 · 2 turns · total $0.14
+✓ haiku L horse-2    pago-rechazado         start   3393 tok · $0.0003 · 1 turns · total $0.14
+✓ haiku XL horse-2    cotizacion             start   3395 tok · $0.0007 · 3 turns · total $0.14
+✓ haiku XL horse-2    pago-rechazado         start   3332 tok · $0.0004 · 2 turns · total $0.14
+✓ haiku XL horse-2    pago-rechazado         start   3332 tok · $0.0003 · 2 turns · total $0.14
+✓ haiku XXL horse-2    domingo-bogota         start   3405 tok · $0.0005 · 2 turns · total $0.14
+✓ haiku L horse-2    puntos                 start   3349 tok · $0.0006 · 2 turns · total $0.14
+✓ haiku XL horse-2    pago-rechazado         start   3332 tok · $0.0003 · 2 turns · total $0.14
+✓ haiku M horse-2    pedidos-lima           start   2988 tok · $0.0006 · 3 turns · total $0.14
+✓ haiku XXL horse-2    poblado-sabado         start   3305 tok · $0.0002 · 1 turns · total $0.14
+✓ haiku L horse-2    puntos                 start   3349 tok · $0.0006 · 2 turns · total $0.14
+! haiku L horse-2 pedidos-lima: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgqkkNoNkWuzExgDdZ"}
+✓ haiku XL horse-2    puntos                 start   3349 tok · $0.0006 · 3 turns · total $0.14
+! haiku M horse-2 cancelados-quito: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgrNDdnFjDwKf4qEgW"}
+! haiku L horse-2 cancelados-quito: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgrhZDBFhDnm7j3SQh"}
+! haiku XL horse-2 pedidos-lima: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgroktb27BWeoNhCfU"}
+✓ haiku L horse-2    puntos                 start   3349 tok · $0.0007 · 2 turns · total $0.14
+! haiku L horse-2 pedidos-lima: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgsNV4b8mqixRkzCzw"}
+! haiku M horse-2 pedido-juan: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgsXQw2uQG6s83XBz8"}
+! haiku XL horse-2 puntos: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgsjZLtgqtuUTkdGjW"}
+! haiku XL horse-2 cancelados-quito: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgsnnxBSkQprF6u7xq"}
+! haiku L horse-2 pedido-juan: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgsjKDZN8B56PqLeyJ"}
+! haiku L horse-2 pedidos-lima: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgsxDFuPJZp7DgEhuZ"}
+! haiku L horse-2 cancelados-quito: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgtUTodMSWKznDyW2s"}
+! haiku M horse-2 juan-pendiente: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgtYRvSxcTdiAUkV6U"}
+! haiku XL horse-2 pedidos-lima: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgtf8C3Leqw6emdQVL"}
+! haiku L horse-2 juan-pendiente: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgtn4feWLzqSDh4ASt"}
+! haiku XL horse-2 pedido-juan: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgtp4GY4ooXZdeYRJK"}
+! haiku L horse-2 cancelados-quito: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgtsHMGBMvgt7s7sgH"}
+✓ haiku XL horse-2    puntos                 start   3349 tok · $0.0006 · 3 turns · total $0.15
+! haiku L horse-2 pedido-juan: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAguTVMKJg8cvTqznoV"}
+! haiku M horse-2 cambio-direccion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAguawggCSLvbXp2e95"}
+! haiku XL horse-2 cancelados-quito: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgudf55h8dAY8dLBFW"}
+! haiku L horse-2 cambio-direccion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgukMemvZ25VBKb6xP"}
+! haiku XL horse-2 juan-pendiente: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgus3qHR4Gvo7XbsiZ"}
+! haiku L horse-2 pedido-juan: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgutHxrJPnthQNYDJq"}
+! haiku XL horse-2 pedidos-lima: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgvK6TV8yW922DZKAj"}
+! haiku L horse-2 juan-pendiente: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgvZUvfsYsxbpfrano"}
+! haiku M horse-2 envio-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgvYjGmUcCnWVstAdL"}
+! haiku XL horse-2 pedido-juan: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgvdwPbbZmrkcyPcoj"}
+! haiku L horse-2 envio-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgvmNz89yZMty26SJW"}
+! haiku XL horse-2 cambio-direccion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgvnsTs5WF9Aw3rPb7"}
+! haiku L horse-2 juan-pendiente: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgvqMFGgL9rm9jffc9"}
+✓ haiku XXL horse-2    pintura-abierta        start   3603 tok · $0.0003 · 1 turns · total $0.15
+! haiku XL horse-2 cancelados-quito: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgwGeDyRYQ3RWF5jEh"}
+! haiku L horse-2 cambio-direccion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgwK7nMmFgkoRdJBFF"}
+! haiku M horse-2 garantia-lampara-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgwUJDcsmRmVcTWDVb"}
+! haiku XL horse-2 juan-pendiente: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgwbydLnaw8sTbUM5X"}
+! haiku L horse-2 garantia-lampara-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgwfTQCoTPXnzodxtA"}
+! haiku XL horse-2 envio-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgwmQ1kRpjUb3EhcY1"}
+! haiku L horse-2 cambio-direccion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgwr7brF2XKAscrLrd"}
+! haiku XXL horse-2 cotizacion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgx5W5A9imBf7L1GTC"}
+! haiku XL horse-2 pedido-juan: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgxChibkhXqXGgt3Ts"}
+! haiku L horse-2 envio-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgxFBXF2KcHTTtqfDs"}
+! haiku XXL horse-2 garantia-taladro: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgxcFUD22v8WhNxENy"}
+! haiku XXL horse-2 garantia-taladro: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgxoAhfZj99wT3LMGc"}
+! haiku L horse-2 envio-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgxvMxT61HpxWNh1uv"}
+! haiku XL horse-2 garantia-lampara-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgxtNb42iGNEBNMd6i"}
+! haiku XL horse-2 cambio-direccion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgxsNuLmoYHsgVyhCw"}
+! haiku XXL horse-2 pago-rechazado: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgyDi6jUa67XuUJ1rj"}
+! haiku L horse-2 garantia-lampara-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgyFCq8pbpFcFtRntp"}
+! haiku XL horse-2 juan-pendiente: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgyGCUyh7Q8WZRPyaG"}
+! haiku XXL horse-2 garantia-tx405: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgytQGJfwjhc81ATrG"}
+! haiku L horse-2 garantia-lampara-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgyzr8vF5bEMEyEiBw"}
+! haiku XXL horse-2 garantia-tx405: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgz5ZDUQQ852bQnjJD"}
+! haiku XXL horse-2 puntos: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgzLvfrZWN2Csw6SqE"}
+! haiku XL horse-2 cambio-direccion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgzRecHK5iSW5A3UDy"}
+! haiku XL horse-2 envio-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgzPRHwMWDYNP2WQRp"}
+! haiku XXL horse-2 lampara-devolucion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAgzuv6MBxQPNupvuzW"}
+! haiku XXL horse-2 lampara-devolucion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh19YZH7SmPR24LULV"}
+! haiku XXL horse-2 pedidos-lima: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh1QBRf91Sp2hZBBQu"}
+! haiku XL horse-2 envio-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh1YNNymjtmeCpe6bV"}
+! haiku XL horse-2 garantia-lampara-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh1cKy3v89j6sph4A8"}
+! haiku XXL horse-2 pintura-stock: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh247xyKEt5ChpRuYS"}
+! haiku XXL horse-2 pintura-stock: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh2ApZjXXmTYYmQnPp"}
+! haiku XXL horse-2 cancelados-quito: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh2b8D45Gd1ndpjcnX"}
+! haiku XL horse-2 garantia-lampara-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh2joUGxTXSHeabfRJ"}
+! haiku XXL horse-2 lampara-stock: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh3A6KR7Aq93uemEo5"}
+! haiku XXL horse-2 lampara-stock: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh3MWnYKPM1zUPyK3K"}
+! haiku XXL horse-2 pedido-juan: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh3k5cdRt5xs3Acv9W"}
+! haiku XXL horse-2 lc200-stock: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh4Bcyv66d8rMz8iRf"}
+! haiku XXL horse-2 lc200-stock: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh4Tz3uk7Nnmogxy78"}
+! haiku XXL horse-2 juan-pendiente: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh4pJyf6U7nBoUmGSL"}
+! haiku XXL horse-2 taladro-precio: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh5K5QsMqErTU3vm6T"}
+! haiku XXL horse-2 taladro-precio: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh5XyMUfgyquouRZZG"}
+! haiku XXL horse-2 cambio-direccion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh5w2yakyKF1JmEsFr"}
+! haiku XXL horse-2 envio-gratis: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh6U36WazqWoXdSQH5"}
+! haiku XXL horse-2 envio-gratis: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh6dhfuSJbggjLosuN"}
+! haiku XXL horse-2 envio-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh73GTnL5HM6XR9bhX"}
+! haiku XXL horse-2 envio-guayaquil: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh7YGuoLa5xH1oKtjo"}
+! haiku XXL horse-2 envio-guayaquil: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh7jBoLaimkmWkyKjy"}
+! haiku XXL horse-2 garantia-lampara-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh8AUuMA4BDYuYtPpy"}
+! haiku XXL horse-2 envio-arequipa: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh8ZXzt2Jr2qgHUatu"}
+! haiku XXL horse-2 envio-arequipa: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh8ovZxe7ABoVLiwha"}
+! haiku XXL horse-2 reembolso: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh9jz9GbNwFdqCmxBu"}
+! haiku XXL horse-2 reembolso: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAh9qw131JkVH9o8o7c"}
+! haiku XXL horse-2 diagnostico: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhAimorbpLd8ti997K"}
+! haiku XXL horse-2 diagnostico: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhAwQxF8WzRd68a5c3"}
+! haiku XXL horse-2 factura-electronica: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhBnWcwBfTYDtAw9PU"}
+! haiku XXL horse-2 factura-electronica: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhC5cp5WEddYRZLMMV"}
+! haiku XXL horse-2 domingo-bogota: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhCuEBAv4QUaT66TgG"}
+! haiku XXL horse-2 domingo-bogota: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhD9cpLYix77rVJ7xU"}
+! haiku XXL horse-2 poblado-sabado: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhDkqCGAFqdueZK8rq"}
+! haiku XXL horse-2 poblado-sabado: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhEAtHRivFSbB315bx"}
+! haiku XXL horse-2 pintura-abierta: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhErZGDjmesr13nfRk"}
+! haiku XXL horse-2 pintura-abierta: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhFEszAvPWRt4VcgWn"}
+! haiku XXL horse-2 cotizacion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhG1mWS9VJPRmnE7TV"}
+! haiku XXL horse-2 cotizacion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhGK8ADgviZpqVSH5m"}
+! haiku XXL horse-2 pago-rechazado: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhH8jPq2dHnGZunqW2"}
+! haiku XXL horse-2 pago-rechazado: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhHQM2zZvpTpWXHKyK"}
+! haiku XXL horse-2 puntos: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhJDU17Qb6ZdAPWg9J"}
+! haiku XXL horse-2 puntos: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhJXaQJGv6ss1ZFXFV"}
+! haiku XXL horse-2 pedidos-lima: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhKJwrexRZ43mUW2Nx"}
+! haiku XXL horse-2 pedidos-lima: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhKbobjxwjayhn5RJP"}
+! haiku XXL horse-2 cancelados-quito: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhLKiQoW7DG7udjSpq"}
+! haiku XXL horse-2 cancelados-quito: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhLj2uRJXHrgVxeumL"}
+! haiku XXL horse-2 pedido-juan: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhMSwK53mvhuveKhN9"}
+! haiku XXL horse-2 pedido-juan: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhMtjHMMjZ4a9zttfj"}
+! haiku XXL horse-2 juan-pendiente: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhNXgVKPA7MML9eWwq"}
+! haiku XXL horse-2 juan-pendiente: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhP1wMZ7ag1AEtsaze"}
+! haiku XXL horse-2 cambio-direccion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhPf8u4ZxXXjPKD9gG"}
+! haiku XXL horse-2 cambio-direccion: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhQ4gzD2uBRxeb3GFa"}
+! haiku XXL horse-2 envio-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhQkNdVTqSbbKcAmsf"}
+! haiku XXL horse-2 envio-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhRAfsQMntDx2dRo15"}
+! haiku XXL horse-2 garantia-lampara-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhRktaQQDeVaYJhc3F"}
+! haiku XXL horse-2 garantia-lampara-ana: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."},"request_id":"req_011ChfAhSL8Q71RmhvmjzS4Y"}
+spent $0.15
+| modelo | tamaño | condición | tareas | aciertos | chequeos | arranque (tok) | entrada total (tok) | costo/tarea | vueltas | segundos |
+|---|---|---|---|---|---|---|---|---|---|---|
+| claude-haiku-5-5 | L | horse-2 | 57 | 100 % | 100 % | 3467 | 5796 | $0.0004 | 1.6 | 2.9 |
+| claude-haiku-5-5 | M | horse-2 | 72 | 100 % | 100 % | 2897 | 5563 | $0.0004 | 1.7 | 2.9 |
+| claude-haiku-5-5 | S | horse-2 | 78 | 100 % | 100 % | 2696 | 4976 | $0.0004 | 1.7 | 2.9 |
+| claude-haiku-5-5 | XL | horse-2 | 56 | 100 % | 100 % | 3467 | 5730 | $0.0004 | 1.6 | 2.8 |
+| claude-haiku-5-5 | XS | horse-2 | 78 | 99 % | 99 % | 2534 | 4716 | $0.0004 | 1.7 | 3.0 |
+| claude-haiku-5-5 | XXL | horse-2 | 16 | 100 % | 100 % | 3486 | 6096 | $0.0004 | 1.6 | 3.2 |

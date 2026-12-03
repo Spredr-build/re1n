@@ -1,0 +1,31 @@
+{
+  "S": {
+    "compiled": 0.0030892,
+    "customersInWorld": 6
+  },
+  "S-pkg": {
+    "dollars": 0.0045322999999999995,
+    "calls": 30
+  },
+  "L": {
+    "compiled": 0.009061900000000003,
+    "customersInWorld": 60
+  },
+  "L-pkg": {
+    "dollars": 0.0173741,
+    "calls": 96
+  },
+  "XXL": {
+    "compiled": 0.03532739999999997,
+    "customersInWorld": 400
+  },
+  "XXL-pkg": {
+    "dollars": 0.07011510000000003,
+    "calls": 96
+  },
+  "bill": {
+    "calls": 0,
+    "cost": 0.04747849999999997,
+    "cached": 0.04747849999999997
+  }
+}

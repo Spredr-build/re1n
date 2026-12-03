@@ -1,0 +1,19 @@
+{
+  "S": {
+    "compiled": 0.0042467999999999985,
+    "customersInWorld": 6
+  },
+  "L": {
+    "compiled": 0.015304200000000004,
+    "customersInWorld": 60
+  },
+  "XXL": {
+    "compiled": 0.06770219999999999,
+    "customersInWorld": 400
+  },
+  "bill": {
+    "calls": 49,
+    "cost": 0.08725319999999999,
+    "cached": 0.08104339999999999
+  }
+}

@@ -1,0 +1,228 @@
+<title>horse-project en el blog</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research post on spredr's blog, for people who build agents
+   IDEA the post as it will sit on spredr.cloud/blog: the site's light page, its centred head, its 16:9 cover, prose and «On this page»
+   PICTURE the cover: what an agent reads before each task as it learns, one line climbing, one flat
+   COLOUR the blog's own inks: page #FDFDFC, ink #21201C, body #45443F, panel #F5F5F2, label cobalt #2A55D6
+   TYPE Mona Sans (the site's sans), Geist Mono for figures and code
+   LAYOUT centred head, wide cover, prose 680 px with the page index beside it on a laptop; one column on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#FDFDFC,#0B0C0C);--ink:light-dark(#21201C,#F4F4F2);--body:light-dark(#45443F,#CFD1CC);--soft:light-dark(#5F5E58,#A8ABA6);--dim:light-dark(#6B6A64,#8B8E8A);--panel:light-dark(#F5F5F2,#141615);--rule:light-dark(#E4E3DE,#1F2120);--blue:light-dark(#2A55D6,#8FA8FF);--orange:light-dark(#C2410C,#FF8A63);--grey:light-dark(#A3A29C,#5F625E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 "Mona Sans",ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.art{padding:40px max(5vw,16px,env(safe-area-inset-right,0px)) 120px max(5vw,16px,env(safe-area-inset-left,0px))}
+.back{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--soft);text-decoration:none}
+.head{max-width:860px;margin:44px auto 0;text-align:center;display:flex;flex-direction:column;align-items:center}
+.kind{font-size:13.5px;color:var(--blue);font-weight:500;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.kind span{color:var(--dim);font-weight:400}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.06;font-weight:500;letter-spacing:-0.035em;margin:16px 0 0;text-wrap:balance}
+.dek{font-size:19px;line-height:1.55;color:var(--soft);max-width:640px;margin:18px 0 0;text-wrap:pretty}
+.by{margin-top:24px;font-size:14px;color:var(--soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.dot{width:28px;height:28px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font:600 12px "Mona Sans",sans-serif}
+.cover{max-width:1160px;margin:52px auto 0;aspect-ratio:16/9;border-radius:16px;background:var(--panel);position:relative;overflow:hidden}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.cover text{font:13px "Geist Mono",ui-monospace,monospace;fill:var(--dim)}
+.cover .big{font:500 clamp(14px,1.6vw,18px) "Mona Sans",sans-serif}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 680px minmax(0,1fr);gap:56px;max-width:1160px;margin:64px auto 0}
+.prose{grid-column:2;display:flex;flex-direction:column;gap:20px}
+.rail{grid-column:3}
+.toc{position:sticky;top:32px;display:flex;flex-direction:column;gap:11px;font-size:14px}
+.toc b{font-size:12.5px;color:var(--dim);font-weight:500;letter-spacing:.02em}
+.toc a{color:var(--soft);text-decoration:none}
+.toc a:hover{color:var(--ink)}
+p,li{color:var(--body);font-size:18px;line-height:1.7;margin:0;text-wrap:pretty}
+.prose>p:first-child{font-size:19px;color:var(--ink)}
+h2{font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-0.02em;margin:40px 0 -6px;scroll-margin-top:24px}
+ul,ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+b{color:var(--ink);font-weight:600}
+code{font:500 .86em "Geist Mono",monospace;padding:2px 6px;border-radius:5px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--rule);color:var(--ink)}
+.note{font-size:16px;line-height:1.6;color:var(--ink);background:color-mix(in srgb,var(--blue) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 25%,transparent);border-radius:12px;padding:16px 18px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.figs div{background:var(--panel);border-radius:12px;padding:16px}
+.figs strong{display:block;font:500 28px/1.1 "Mona Sans",sans-serif;letter-spacing:-0.02em;color:var(--ink)}
+.figs span{display:block;font-size:14px;line-height:1.45;color:var(--soft);margin-top:6px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--soft);font-size:13.5px;padding:8px 10px;border-bottom:1px solid var(--rule)}
+td{padding:10px;border-bottom:1px solid var(--rule);color:var(--body);vertical-align:top;font-variant-numeric:tabular-nums}
+td:first-child{color:var(--ink)}
+.pending{color:var(--dim);font-style:italic}
+.end{margin-top:12px;font-size:15px;color:var(--dim)}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr);max-width:680px}.prose,.rail{grid-column:1}.rail{display:none}}
+@media(max-width:700px){.head{text-align:left;align-items:flex-start}.kind,.by{justify-content:flex-start}p,li{font-size:17px}.figs{grid-template-columns:minmax(0,1fr)}.cover{margin-top:36px;border-radius:12px;aspect-ratio:4/3}}
+</style>
+
+<article class="art">
+<a class="back" href="#">← Blog</a>
+<header class="head">
+<div class="kind">Investigación <span>3 de diciembre de 2026 · 14 min</span></div>
+<h1>horse-project: que tu agente no lea más de lo que necesita</h1>
+<p class="dek">Cada cosa que un agente aprende la vuelve a leer antes de cada tarea. Probamos otra forma de darle el contexto, la medimos con cerca de 10.700 corridas contra las alternativas de la industria y te contamos lo que se sostuvo y lo que no.</p>
+<div class="by"><span class="dot">s</span>Equipo spredr</div>
+</header>
+
+<div class="cover" id="cover" role="img" aria-label="Tokens que lee un agente antes de cada tarea según lo que sabe: meter todo llega a 305.556, RAG a 4.164 y horse a 3.624"></div>
+
+<div class="grid">
+<div class="prose">
+<p>Un agente útil acumula cosas: los archivos de su dueño, las reglas que le fueron dando, lo que recuerda de cada cliente. La forma más común de usarlas es pegarlas en el prompt de cada tarea. Funciona el primer día. El día 300 el agente lee cientos de miles de tokens para contestar «¿cuánto cuesta el envío?».</p>
+<p>La industria responde con ventanas cada vez más grandes. Nosotros creemos que el problema no es que no quepa todo, sino que todo se lea cada vez. A esa idea la llamamos <b>horse</b>, y a su prueba, <b>horse-project</b>.</p>
+
+<h2 id="tesis">La tesis</h2>
+<p>Lo que una tarea lee antes de empezar no debería crecer al ritmo de lo que el agente sabe. Para lograrlo, horse separa el contexto en cuatro capas:</p>
+<ul>
+<li><b>Un índice fijo.</b> Un renglón por archivo que dice qué hay y dónde está, sin traer el contenido. Como no cambia entre tareas, el caché lo cobra a una fracción.</li>
+<li><b>Pedazos a pedido.</b> El agente busca y lee solo la parte que necesita.</li>
+<li><b>Datos que se consultan.</b> Una lista de 6.000 pedidos no entra al prompt: se filtra, se cuenta y se suma fuera del modelo.</li>
+<li><b>Un compilador en los ratos libres.</b> Resume archivos, consolida la memoria y anota de qué habla cada regla una sola vez, cuando algo se escribe, no en cada lectura.</li>
+</ul>
+<p>No es una idea nueva. Anthropic recomienda darle al modelo «el conjunto más chico de tokens que más informa», y varias herramientas hacen piezas de esto. Lo que nos interesaba era medirlo junto, en el lugar donde corre el agente.</p>
+
+<h2 id="como">Cómo lo medimos</h2>
+<p>Inventamos una tienda, Andina Hogar, con catálogo, políticas, sedes, procedimientos, clientes y pedidos, y la generamos en varios tamaños: de unos pocos KB de archivos a casi 700 KB. Le hicimos preguntas de clientes con respuestas que se verifican sin juez: precios, plazos, horarios, pedidos y reglas del dueño. Cada pregunta corrió varias veces con Claude Haiku 5.5 y Claude Opus 5.5, y comparamos las respuestas de a pares: la misma pregunta, el mismo tamaño y la misma ronda, con dos formas de dar el contexto.</p>
+
+<h2 id="v1">Primera versión: contra meter todo</h2>
+<p>Con la tienda en seis tamaños, de 6 KB a 705 KB, comparamos horse contra meter todo en el prompt. Dos cosas se sostuvieron:</p>
+<ul>
+<li><b>El arranque casi no crece.</b> Lo que sabía el agente creció 117 veces y lo que leía horse antes de cada tarea, un 40 % (de 2.451 a 3.427 tokens). Meter todo llegó a 418.591.</li>
+<li><b>Con mucho que saber, cuesta una fracción.</b> Con 705 KB y Opus, $0,013 por tarea en lugar de $0,219; con el caché vencido, $0,026 en lugar de $2,147. Con 6 KB no hay ahorro.</li>
+</ul>
+<p>Lo demás no se sostuvo. horse parecía acertar más, pero tenía ayudas que los rivales no: una herramienta de pedidos que contaba y sumaba, una memoria que ya venía con fechas y reglas que se activaban con palabras que escribimos conociendo las preguntas. Y el rival era el más débil posible: lo normal en la industria es RAG.</p>
+<div class="note">Escribir esa autocrítica fue lo más útil del proyecto. Si un banco lo arma quien diseña la solución, el banco tiende a darle la razón. Por eso la segunda versión se preregistró: antes de correr nada, escribimos qué compararíamos y qué contaría como éxito o fracaso.</div>
+
+<h2 id="v2">Segunda versión: contra RAG, sin ayudas</h2>
+<p>Quitamos cada ventaja de la primera:</p>
+<ul>
+<li><b>Rivales de la industria:</b> RAG, que trae los 6 pedazos más parecidos a la pregunta, y RAG con una herramienta para buscar más. También meter todo.</li>
+<li><b>Lo mismo para todos:</b> las mismas herramientas, las mismas reglas y la misma memoria, con la fecha en que se anotó cada cosa.</li>
+<li><b>Datos sucios:</b> catálogos en tablas, políticas sin títulos y la lista de precios del año pasado, que sigue ahí con otros precios.</li>
+<li><b>Un compilador de verdad.</b> Un modelo escribe el índice, deduce de qué habla cada regla y consolida la memoria, sin ver las preguntas. Su costo entra en la cuenta: $0,13 por los tres tamaños, una sola vez.</li>
+<li><b>Lo que decide el resultado</b> son diez preguntas que ninguna versión había visto.</li>
+</ul>
+<div class="figs">
+<div><strong>100 % y 90 %</strong><span>con Opus 5.5, horse y RAG en las preguntas nunca vistas. 6 pares a favor y 0 en contra (p = 0,03).</span></div>
+<div><strong>99 % y 92 %</strong><span>con Haiku 5.5. A favor de horse (7 a 1), pero no concluyente (p = 0,07).</span></div>
+<div><strong>$0,019 y $0,102</strong><span>por tarea con Opus y 489 KB: horse y meter todo, con el caché caliente. Frío, $0,057 y $1,547.</span></div>
+</div>
+<p>En las 35 preguntas, horse le gana a RAG 31 a 3 con Haiku y 19 a 0 con Opus. Donde se nota:</p>
+<ul>
+<li><b>Precios viejos.</b> El índice compilado marcó la lista de 2025 como histórica. RAG ve los dos precios y duda: acierta el 13 % de las veces en la pregunta por la pintura; horse, el 100 %.</li>
+<li><b>Otras palabras.</b> Ante «¿en cuánto tiempo me regresan la plata?», RAG no encuentra «reembolso».</li>
+<li><b>Reglas.</b> Las reglas del dueño se recuerdan junto al dato que les toca: en las preguntas de reglas, RAG acierta entre el 80 % y el 87 %; horse, el 100 %.</li>
+</ul>
+
+<h2 id="contra">Lo que juega en contra de horse</h2>
+<ul>
+<li><b>RAG con búsqueda casi lo alcanza.</b> Con Opus, horse le gana 4 a 0, sin significancia. Buena parte de la ventaja sobre RAG viene de poder buscar más; el índice y lo compilado suman encima, pero menos.</li>
+<li><b>Su arranque sí crece:</b> de 5.263 a 9.849 tokens, con la cantidad de archivos, porque el índice lleva un renglón por cada uno. RAG se queda en unos 4.000. Por eso, con el caché vencido, horse cuesta el doble que RAG.</li>
+<li><b>Meter todo acierta igual.</b> Con las mismas herramientas y la misma memoria, acierta entre el 97 % y el 99 %, aun con 489 KB. En la primera versión dijimos que meter todo empeoraba a un modelo económico; eso venía de las ayudas, no del tamaño, y lo retiramos. Lo que meter todo no resuelve es el costo.</li>
+<li><b>Un índice más corto no alcanzó la meta.</b> Probamos renglones de 12 palabras: el arranque bajó un 27 % sin perder aciertos, pero habíamos fijado un 30 % como meta, así que no lo adoptamos todavía.</li>
+<li><b>Nuestro RAG busca por palabras, no por significado.</b> Con embeddings, casos como el del reembolso probablemente los encontraría.</li>
+</ul>
+
+<h2 id="v3">Tercera versión: RAG no es el rival</h2>
+<p>La segunda versión dejó una lección: RAG arranca más liviano y horse acierta más. En lugar de elegir, los juntamos. horse-3 arranca como RAG, sin índice al principio y con los pedazos más parecidos a la pregunta, y le pega a cada pedazo lo que el compilador sabe de su archivo:</p>
+<ul>
+<li><b>una nota</b> que dice qué es el archivo, por ejemplo «lista de 2025, ya no vale»;</li>
+<li><b>las preguntas que ese archivo responde, con palabras de cliente,</b> sumadas a la búsqueda, para que «la plata» encuentre «reembolso»;</li>
+<li><b>las reglas del dueño que tocan a ese dato.</b></li>
+</ul>
+<p>Lo medimos con diez preguntas nuevas, escritas antes de correr nada:</p>
+<div class="figs">
+<div><strong>100 % y 88 %</strong><span>con Opus 5.5 en las preguntas nuevas: horse-3 y RAG. 7 pares a favor y 0 en contra (p = 0,016).</span></div>
+<div><strong>−37 %</strong><span>de arranque frente a horse con 489 KB (6.173 tokens contra 9.849), con los mismos aciertos.</span></div>
+<div><strong>1,45×</strong><span>lo que arranca RAG. La meta era 1,2×, así que todavía no la alcanzamos.</span></div>
+</div>
+<p>Con Haiku, horse-3 le gana a RAG 8 a 2, pero sin significancia (p = 0,11). Por la regla que fijamos antes de correr, horse-3 no reemplaza a horse, porque no llegó a la meta de arranque. Lo que sí muestran los datos es que no es peor que horse en nada: acierta lo mismo y cuesta un tercio menos con el caché frío. Donde RAG sigue fallando es justo donde horse compila: el precio vigente cuando hay una lista vieja y lo que hoy es cierto del cliente.</p>
+
+<h2 id="v4">Cuarta versión: el paquete</h2>
+<p>horse-4 es horse-3 gastando menos: la nota de cada archivo también entra en la búsqueda, como en el Contextual Retrieval de Anthropic, y los pedazos de un mismo archivo van juntos bajo una sola nota. No perdió aciertos y su costo con el caché vencido quedó en 1,2 veces el de RAG. El arranque quedó en 1,28 veces: la meta era 1,2 y en esa versión no la alcanzamos.</p>
+<p>Con eso lo empaquetamos. <b>horse</b> es una biblioteca sin dependencias y un servidor MCP:</p>
+<ul>
+<li>compila los archivos y las reglas una vez, y solo vuelve a preguntar por lo que cambió;</li>
+<li>arma el contexto de cada tarea;</li>
+<li>da dos herramientas para pedir más;</li>
+<li>guarda la memoria con sus fechas.</li>
+</ul>
+<p>Cualquier agente que hable MCP lo puede usar, y el modelo que compila se elige. Para darlo por estable corrimos el banco entero a través del paquete:</p>
+<div class="figs">
+<div><strong>99 %</strong><span>de aciertos con Haiku 5.5 y con Opus 5.5 en 45 preguntas, sin perder contra la versión medida.</span></div>
+<div><strong>$0,034</strong><span>por tarea con Opus y 489 KB, con el caché vencido. Meter todo: $1,547. RAG: $0,028.</span></div>
+<div><strong>$0,07</strong><span>cuesta compilar 489 KB de archivos, una sola vez.</span></div>
+</div>
+
+<h2 id="v6">Quinta y sexta versión: menos que RAG</h2>
+<p>Medimos de dónde salían los tokens de más frente a RAG: la lista de rutas de archivos, dos herramientas que RAG no tiene, reglas repetidas y tablas que traían diez filas cuando la pregunta tocaba una. Probamos cuatro cambios, de a dos para separar lo seguro de lo arriesgado, y diez preguntas nuevas pensadas para romper el recorte de tablas:</p>
+<ul>
+<li>sacar la lista de rutas;</li>
+<li>recortar cada tabla a las filas que tocan la pregunta, avisando cuántas quedaron fuera;</li>
+<li>una sola herramienta para buscar o leer;</li>
+<li>recordar las reglas por su número en vez de repetirlas.</li>
+</ul>
+<div class="figs">
+<div><strong>0,87×</strong><span>lo que lee RAG antes de pensar, con 489 KB de archivos. Con 11 KB, 0,95×.</span></div>
+<div><strong>99 % y 90 %</strong><span>de aciertos en 55 preguntas: horse-6 y RAG, con los dos modelos. Pares: 51–4 con Haiku y 32–1 con Opus.</span></div>
+<div><strong>0,93×</strong><span>el costo de RAG por tarea con Opus y el caché vencido. Meter todo cuesta unas 60 veces más.</span></div>
+</div>
+<p>Con esos cuatro cambios, horse-6 lee menos que RAG, cuesta un poco menos y sigue acertando más. Es la forma por defecto del paquete desde ahora. Queda una señal sin significancia que vamos a vigilar: con Haiku, el recorte de tablas falló tres veces en «¿qué tipos de pintura venden?». Las preguntas que piden listar quieren ver la tabla entera.</p>
+
+<h2 id="otros">Dónde entra horse</h2>
+<p>Ninguna pieza de horse es nueva, y lo que publicaron otros coincide con lo que medimos:</p>
+<ul>
+<li><b>Meter todo acierta, pero cuesta.</b> Un estudio de 2026 encontró que el contexto largo acierta más que RAG a unas 26 veces el costo. Nosotros vimos lo mismo: meter todo acierta como lo mejor y, con el caché frío, cuesta 27 veces más que horse.</li>
+<li><b>Buscar más le gana a buscar una vez.</b> Con novelas completas, el RAG que puede pedir más le gana al simple. A nosotros también.</li>
+<li><b>Compilar en los ratos libres rinde.</b> Letta y Berkeley midieron que pensar antes de la pregunta reduce unas 5 veces el cómputo en el momento de responder. Nuestro compilador es eso.</li>
+<li><b>Entrenar una memoria propia</b> (Cartridges, MeMo) promete, pero exige un modelo propio por cada corpus. Con un modelo por API, lo que se puede tomar es la forma de preguntar: partir la pregunta en subpreguntas.</li>
+</ul>
+<p>horse es un RAG que puede buscar más, con lo que se compila en los ratos libres pegado a cada pedazo. Lo nuestro es tenerlo por defecto donde corre el agente, y no encender nada sin medirlo.</p>
+
+<h2 id="sigue">Lo que sigue</h2>
+<ul>
+<li>Conectar horse a agentes y archivos reales de spredr y medirlo ahí, que es lo que de verdad importa.</li>
+<li>Un RAG con embeddings como rival y un benchmark público de memoria.</li>
+<li>Subpreguntas al estilo MeMo para las preguntas de varios saltos.</li>
+<li>Otro dominio, otro idioma y preguntas de varios turnos.</li>
+</ul>
+<p class="end">Todas las respuestas, el preregistro y el análisis quedaron guardados. Las cerca de 10.700 corridas de las seis versiones costaron unos $125.</p>
+</div>
+<aside class="rail"><nav class="toc"><b>En esta página</b><a href="#tesis">La tesis</a><a href="#como">Cómo lo medimos</a><a href="#v1">Primera versión</a><a href="#v2">Segunda versión</a><a href="#contra">Lo que juega en contra</a><a href="#v3">Tercera versión</a><a href="#v4">El paquete</a><a href="#v6">Menos que RAG</a><a href="#otros">Dónde entra horse</a><a href="#sigue">Lo que sigue</a></nav></aside>
+</div>
+</article>
+
+<script>
+{
+const SIZES = [['S', 11], ['L', 75], ['XXL', 489]];
+const ALL = [7895, 44251, 305556];
+const RAG = [3623, 4215, 4164];
+const HORSE = [3453, 3603, 3624];
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const fmt = (value) => Math.round(value).toLocaleString('es-CO').replace(/,/g, '.');
+function draw() {
+  const box = document.getElementById('cover');
+  const W = box.clientWidth, H = box.clientHeight;
+  const narrow = W < 560;
+  const m = { l: narrow ? 20 : 56, r: narrow ? 74 : 230, t: narrow ? 64 : 84, b: 44 };
+  const x = (index) => m.l + (index * (W - m.l - m.r)) / (SIZES.length - 1);
+  const lo = Math.log10(2500), hi = Math.log10(500000);
+  const y = (value) => m.t + (1 - (Math.log10(value) - lo) / (hi - lo)) * (H - m.t - m.b);
+  let svg = `<text class="big" x="${m.l}" y="${narrow ? 30 : 44}" style="fill:${css('--ink')}">Tokens que lee el agente antes de cada tarea</text>`;
+  if (!narrow) svg += `<text x="${m.l}" y="68">sexta versión, datos sucios · escala logarítmica · Haiku y Opus leen lo mismo</text>`;
+  SIZES.forEach(([size, kb], index) => { svg += `<text x="${x(index)}" y="${H - 16}" text-anchor="middle">${narrow ? size : `${kb} KB`}</text>`; });
+  for (const [points, color, name, dy] of [[ALL, css('--orange'), 'Meter todo', 0], [RAG, css('--grey'), 'RAG', -8], [HORSE, css('--blue'), 'horse', 12]]) {
+    svg += `<path d="${points.map((value, index) => `${index ? 'L' : 'M'}${x(index)},${y(value)}`).join('')}" fill="none" stroke="${color}" stroke-width="${narrow ? 2.5 : 3.5}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    points.forEach((value, index) => { svg += `<circle cx="${x(index)}" cy="${y(value)}" r="${narrow ? 3 : 4.5}" fill="${color}"/>`; });
+    const last = points.at(-1);
+    svg += `<text class="big" x="${x(SIZES.length - 1) + 12}" y="${y(last) + 6 + dy}" style="fill:${color}">${narrow ? (last > 99999 ? `${Math.round(last / 1000)} mil` : fmt(last)) : `${name} ${fmt(last)}`}</text>`;
+  }
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+}
+draw();
+const ro = new ResizeObserver(draw);
+ro.observe(document.getElementById('cover'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
+</script>

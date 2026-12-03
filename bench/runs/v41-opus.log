@@ -1,0 +1,277 @@
+compiled S: $0.0031 (cached 0.0031)
+package compiled S: $0.0052 in 30 calls
+compiled L: $0.0091 (cached 0.0122)
+package compiled L: $0.0174 in 96 calls
+compiled XXL: $0.0353 (cached 0.0475)
+package compiled XXL: $0.0697 in 96 calls
+✓ opus L horse-pkg  garantia-taladro       start   5653 · $0.0343 · 1t · total $0.03
+✓ opus S horse-pkg  garantia-taladro       start   4696 · $0.0306 · 1t · total $0.06
+✓ opus L horse-pkg  garantia-taladro       start   5653 · $0.0349 · 1t · total $0.10
+✓ opus S horse-pkg  garantia-taladro       start   4696 · $0.0299 · 1t · total $0.13
+✓ opus XXL horse-pkg  garantia-taladro       start   5236 · $0.0329 · 1t · total $0.16
+✓ opus XXL horse-pkg  garantia-taladro       start   5236 · $0.0385 · 2t · total $0.20
+✓ opus L horse-pkg  garantia-tx405         start   5636 · $0.0223 · 1t · total $0.22
+✓ opus S horse-pkg  garantia-tx405         start   5174 · $0.0221 · 1t · total $0.25
+✓ opus S horse-pkg  garantia-tx405         start   5174 · $0.0218 · 1t · total $0.27
+✓ opus L horse-pkg  garantia-tx405         start   5636 · $0.0221 · 1t · total $0.29
+✓ opus XXL horse-pkg  garantia-tx405         start   5857 · $0.0233 · 1t · total $0.31
+✓ opus XXL horse-pkg  garantia-tx405         start   5857 · $0.0242 · 1t · total $0.34
+✓ opus L horse-pkg  lampara-devolucion     start   5905 · $0.0227 · 1t · total $0.36
+✓ opus S horse-pkg  lampara-devolucion     start   4784 · $0.0203 · 1t · total $0.38
+✓ opus S horse-pkg  lampara-devolucion     start   4784 · $0.0203 · 1t · total $0.40
+✓ opus L horse-pkg  lampara-devolucion     start   5905 · $0.0231 · 1t · total $0.42
+✓ opus XXL horse-pkg  lampara-devolucion     start   5429 · $0.0224 · 1t · total $0.45
+✓ opus S horse-pkg  pintura-stock          start   4385 · $0.0165 · 1t · total $0.46
+✓ opus S horse-pkg  pintura-stock          start   4385 · $0.0166 · 1t · total $0.48
+✓ opus XXL horse-pkg  lampara-devolucion     start   5429 · $0.0354 · 2t · total $0.51
+✓ opus XXL horse-pkg  pintura-stock          start   5161 · $0.0184 · 1t · total $0.53
+✓ opus S horse-pkg  lampara-stock          start   4427 · $0.0177 · 1t · total $0.55
+✓ opus XXL horse-pkg  pintura-stock          start   5161 · $0.0183 · 1t · total $0.57
+✓ opus S horse-pkg  lampara-stock          start   4427 · $0.0172 · 1t · total $0.59
+✓ opus L horse-pkg  pintura-stock          start   5145 · $0.0322 · 2t · total $0.62
+✓ opus XXL horse-pkg  lampara-stock          start   5553 · $0.0204 · 1t · total $0.64
+✓ opus L horse-pkg  pintura-stock          start   5145 · $0.0317 · 2t · total $0.67
+✓ opus S horse-pkg  lc200-stock            start   4436 · $0.0165 · 1t · total $0.69
+✓ opus S horse-pkg  lc200-stock            start   4436 · $0.0164 · 1t · total $0.70
+✓ opus XXL horse-pkg  lampara-stock          start   5553 · $0.0203 · 1t · total $0.72
+✓ opus L horse-pkg  lampara-stock          start   5906 · $0.0217 · 1t · total $0.75
+✓ opus S horse-pkg  taladro-precio         start   4529 · $0.0165 · 1t · total $0.76
+✓ opus XXL horse-pkg  lc200-stock            start   5562 · $0.0191 · 1t · total $0.78
+✓ opus S horse-pkg  taladro-precio         start   4529 · $0.0179 · 1t · total $0.80
+✓ opus XXL horse-pkg  lc200-stock            start   5562 · $0.0191 · 1t · total $0.82
+✓ opus S horse-pkg  envio-gratis           start   4391 · $0.0157 · 1t · total $0.83
+✓ opus L horse-pkg  lampara-stock          start   5906 · $0.0328 · 2t · total $0.87
+✓ opus XXL horse-pkg  taladro-precio         start   5229 · $0.0189 · 1t · total $0.89
+✓ opus S horse-pkg  envio-gratis           start   4391 · $0.0159 · 1t · total $0.90
+✓ opus S horse-pkg  envio-guayaquil        start   4466 · $0.0152 · 1t · total $0.92
+✓ opus L horse-pkg  lc200-stock            start   5948 · $0.0211 · 1t · total $0.94
+✓ opus L horse-pkg  lc200-stock            start   5948 · $0.0352 · 2t · total $0.97
+✓ opus XXL horse-pkg  envio-gratis           start   5300 · $0.0172 · 1t · total $0.99
+✓ opus XXL horse-pkg  taladro-precio         start   5229 · $0.0196 · 1t · total $1.01
+✓ opus S horse-pkg  envio-arequipa         start   3912 · $0.0127 · 1t · total $1.02
+✓ opus S horse-pkg  envio-guayaquil        start   4466 · $0.0154 · 1t · total $1.04
+✓ opus XXL horse-pkg  envio-guayaquil        start   4818 · $0.0141 · 1t · total $1.05
+✓ opus XXL horse-pkg  envio-gratis           start   5300 · $0.0177 · 1t · total $1.07
+✓ opus L horse-pkg  taladro-precio         start   5729 · $0.0235 · 1t · total $1.09
+✓ opus XXL horse-pkg  envio-arequipa         start   5265 · $0.0166 · 1t · total $1.11
+✓ opus L horse-pkg  taladro-precio         start   5729 · $0.0230 · 1t · total $1.13
+✓ opus XXL horse-pkg  envio-guayaquil        start   4818 · $0.0143 · 1t · total $1.15
+✓ opus S horse-pkg  envio-arequipa         start   3912 · $0.0128 · 1t · total $1.16
+✓ opus S horse-pkg  reembolso              start   4419 · $0.0176 · 1t · total $1.18
+✓ opus L horse-pkg  envio-gratis           start   5261 · $0.0169 · 1t · total $1.19
+✓ opus L horse-pkg  envio-gratis           start   5261 · $0.0165 · 1t · total $1.21
+✓ opus XXL horse-pkg  envio-arequipa         start   5265 · $0.0166 · 1t · total $1.23
+✓ opus S horse-pkg  diagnostico            start   4761 · $0.0166 · 1t · total $1.24
+✓ opus XXL horse-pkg  reembolso              start   4818 · $0.0159 · 1t · total $1.26
+✓ opus S horse-pkg  reembolso              start   4419 · $0.0167 · 1t · total $1.28
+✓ opus L horse-pkg  envio-guayaquil        start   5096 · $0.0157 · 1t · total $1.29
+✓ opus L horse-pkg  envio-guayaquil        start   5096 · $0.0155 · 1t · total $1.31
+✓ opus XXL horse-pkg  reembolso              start   4818 · $0.0146 · 1t · total $1.32
+✓ opus L horse-pkg  envio-arequipa         start   5197 · $0.0161 · 1t · total $1.34
+✓ opus S horse-pkg  diagnostico            start   4761 · $0.0167 · 1t · total $1.35
+✓ opus S horse-pkg  factura-electronica    start   4397 · $0.0176 · 1t · total $1.37
+✓ opus L horse-pkg  envio-arequipa         start   5197 · $0.0163 · 1t · total $1.39
+✓ opus XXL horse-pkg  diagnostico            start   5758 · $0.0361 · 3t · total $1.42
+✓ opus XXL horse-pkg  diagnostico            start   5758 · $0.0296 · 2t · total $1.45
+✓ opus L horse-pkg  reembolso              start   4964 · $0.0167 · 1t · total $1.47
+✓ opus S horse-pkg  domingo-bogota         start   4763 · $0.0175 · 1t · total $1.49
+✓ opus L horse-pkg  reembolso              start   4964 · $0.0162 · 1t · total $1.50
+✓ opus S horse-pkg  factura-electronica    start   4397 · $0.0181 · 1t · total $1.52
+✓ opus S horse-pkg  poblado-sabado         start   4539 · $0.0153 · 1t · total $1.54
+✓ opus XXL horse-pkg  factura-electronica    start   5036 · $0.0183 · 1t · total $1.56
+✓ opus L horse-pkg  diagnostico            start   5645 · $0.0219 · 2t · total $1.58
+✓ opus XXL horse-pkg  factura-electronica    start   5036 · $0.0187 · 1t · total $1.60
+✓ opus L horse-pkg  diagnostico            start   5645 · $0.0319 · 2t · total $1.63
+✓ opus S horse-pkg  domingo-bogota         start   4763 · $0.0173 · 1t · total $1.65
+✓ opus XXL horse-pkg  domingo-bogota         start   5225 · $0.0185 · 1t · total $1.66
+✓ opus S horse-pkg  pintura-abierta        start   4798 · $0.0184 · 1t · total $1.68
+✓ opus L horse-pkg  factura-electronica    start   4866 · $0.0165 · 1t · total $1.70
+✓ opus S horse-pkg  poblado-sabado         start   4539 · $0.0152 · 1t · total $1.71
+✓ opus XXL horse-pkg  poblado-sabado         start   5221 · $0.0159 · 1t · total $1.73
+✓ opus XXL horse-pkg  domingo-bogota         start   5225 · $0.0254 · 2t · total $1.76
+✓ opus L horse-pkg  factura-electronica    start   4866 · $0.0201 · 1t · total $1.78
+✓ opus XXL horse-pkg  poblado-sabado         start   5221 · $0.0163 · 1t · total $1.79
+✓ opus XXL horse-pkg  pintura-abierta        start   5597 · $0.0201 · 1t · total $1.81
+✓ opus L horse-pkg  domingo-bogota         start   5294 · $0.0204 · 1t · total $1.83
+✓ opus S horse-pkg  pintura-abierta        start   4798 · $0.0210 · 1t · total $1.85
+✓ opus S horse-pkg  pago-rechazado         start   4482 · $0.0204 · 1t · total $1.87
+✓ opus L horse-pkg  domingo-bogota         start   5294 · $0.0181 · 1t · total $1.89
+✓ opus L horse-pkg  poblado-sabado         start   5290 · $0.0144 · 1t · total $1.91
+✓ opus L horse-pkg  poblado-sabado         start   5290 · $0.0158 · 1t · total $1.92
+✓ opus XXL horse-pkg  pintura-abierta        start   5597 · $0.0196 · 1t · total $1.94
+✓ opus S horse-pkg  puntos                 start   4639 · $0.0167 · 1t · total $1.96
+✓ opus XXL horse-pkg  pago-rechazado         start   4772 · $0.0155 · 1t · total $1.97
+✓ opus S horse-pkg  pago-rechazado         start   4482 · $0.0173 · 1t · total $1.99
+✓ opus L horse-pkg  pintura-abierta        start   5551 · $0.0207 · 1t · total $2.01
+✓ opus XXL horse-pkg  pago-rechazado         start   4772 · $0.0151 · 1t · total $2.03
+✓ opus S horse-pkg  puntos                 start   4639 · $0.0166 · 1t · total $2.04
+✓ opus L horse-pkg  pintura-abierta        start   5551 · $0.0208 · 1t · total $2.06
+✓ opus L horse-pkg  pago-rechazado         start   5137 · $0.0168 · 1t · total $2.08
+✓ opus XXL horse-pkg  puntos                 start   4925 · $0.0190 · 2t · total $2.10
+✓ opus S horse-pkg  pedidos-lima           start   4710 · $0.0260 · 2t · total $2.13
+✓ opus XXL horse-pkg  puntos                 start   4925 · $0.0194 · 2t · total $2.15
+✓ opus L horse-pkg  pago-rechazado         start   5137 · $0.0176 · 1t · total $2.16
+✓ opus S horse-pkg  pedidos-lima           start   4710 · $0.0223 · 2t · total $2.19
+✓ opus L horse-pkg  puntos                 start   5945 · $0.0335 · 2t · total $2.22
+✓ opus XXL horse-pkg  pedidos-lima           start   5100 · $0.0213 · 2t · total $2.24
+✓ opus XXL horse-pkg  pedidos-lima           start   5100 · $0.0215 · 2t · total $2.26
+✓ opus L horse-pkg  puntos                 start   5945 · $0.0209 · 1t · total $2.28
+✓ opus L horse-pkg  pedidos-lima           start   5172 · $0.0194 · 2t · total $2.30
+✓ opus XXL horse-pkg  cancelados-quito       start   5043 · $0.0166 · 2t · total $2.32
+✓ opus S horse-pkg  cancelados-quito       start   4742 · $0.0257 · 3t · total $2.35
+✗ opus S horse-pkg  cancelados-quito       start   4742 · $0.0246 · 3t · total $2.37
+✓ opus XXL horse-pkg  cancelados-quito       start   5043 · $0.0201 · 2t · total $2.39
+✓ opus L horse-pkg  cancelados-quito       start   5079 · $0.0184 · 2t · total $2.41
+✓ opus L horse-pkg  pedidos-lima           start   5172 · $0.0205 · 2t · total $2.43
+✓ opus XXL horse-pkg  pedido-juan            start   4979 · $0.0225 · 2t · total $2.45
+✓ opus S horse-pkg  pedido-juan            start   4402 · $0.0245 · 2t · total $2.48
+✓ opus L horse-pkg  cancelados-quito       start   5079 · $0.0178 · 2t · total $2.49
+✓ opus S horse-pkg  pedido-juan            start   4402 · $0.0256 · 2t · total $2.52
+✓ opus XXL horse-pkg  pedido-juan            start   4979 · $0.0231 · 2t · total $2.54
+✓ opus L horse-pkg  pedido-juan            start   5408 · $0.0260 · 2t · total $2.57
+✓ opus S horse-pkg  juan-pendiente         start   4521 · $0.0263 · 2t · total $2.59
+✓ opus XXL horse-pkg  juan-pendiente         start   5010 · $0.0285 · 2t · total $2.62
+✓ opus L horse-pkg  pedido-juan            start   5408 · $0.0258 · 2t · total $2.65
+✓ opus S horse-pkg  juan-pendiente         start   4521 · $0.0278 · 2t · total $2.68
+✓ opus L horse-pkg  juan-pendiente         start   5294 · $0.0283 · 2t · total $2.70
+✓ opus XXL horse-pkg  juan-pendiente         start   5010 · $0.0276 · 2t · total $2.73
+✓ opus S horse-pkg  cambio-direccion       start   4516 · $0.0204 · 2t · total $2.75
+✓ opus XXL horse-pkg  cambio-direccion       start   5221 · $0.0238 · 2t · total $2.78
+✓ opus S horse-pkg  cambio-direccion       start   4516 · $0.0227 · 2t · total $2.80
+✓ opus L horse-pkg  juan-pendiente         start   5294 · $0.0295 · 2t · total $2.83
+✓ opus S horse-pkg  envio-ana              start   4638 · $0.0186 · 1t · total $2.85
+✓ opus XXL horse-pkg  cambio-direccion       start   5221 · $0.0237 · 2t · total $2.87
+✓ opus L horse-pkg  cambio-direccion       start   5429 · $0.0240 · 2t · total $2.90
+✓ opus XXL horse-pkg  envio-ana              start   5427 · $0.0205 · 1t · total $2.92
+✓ opus XXL horse-pkg  envio-ana              start   5427 · $0.0195 · 1t · total $2.94
+✓ opus L horse-pkg  envio-ana              start   5570 · $0.0208 · 1t · total $2.96
+✓ opus S horse-pkg  envio-ana              start   4638 · $0.0198 · 1t · total $2.98
+✓ opus L horse-pkg  cambio-direccion       start   5429 · $0.0246 · 2t · total $3.00
+✓ opus L horse-pkg  envio-ana              start   5570 · $0.0203 · 1t · total $3.02
+✓ opus S horse-pkg  garantia-lampara-ana   start   4871 · $0.0318 · 2t · total $3.05
+✓ opus XXL horse-pkg  garantia-lampara-ana   start   5068 · $0.0461 · 3t · total $3.10
+✓ opus XXL horse-pkg  h-tx405-stock          start   5596 · $0.0203 · 1t · total $3.12
+✓ opus S horse-pkg  h-tx405-stock          start   4518 · $0.0181 · 1t · total $3.14
+✓ opus S horse-pkg  garantia-lampara-ana   start   4871 · $0.0322 · 2t · total $3.17
+✓ opus L horse-pkg  garantia-lampara-ana   start   5677 · $0.0361 · 2t · total $3.21
+✓ opus XXL horse-pkg  garantia-lampara-ana   start   5068 · $0.0487 · 4t · total $3.25
+✓ opus S horse-pkg  h-tx405-stock          start   4518 · $0.0180 · 1t · total $3.27
+✓ opus XXL horse-pkg  h-lc210-precio         start   4955 · $0.0173 · 1t · total $3.29
+✓ opus S horse-pkg  h-lc210-precio         start   4425 · $0.0183 · 1t · total $3.31
+✓ opus L horse-pkg  h-tx405-stock          start   5624 · $0.0208 · 1t · total $3.33
+✓ opus XXL horse-pkg  h-tx405-stock          start   5596 · $0.0200 · 1t · total $3.35
+✓ opus XXL horse-pkg  h-envio-medellin       start   5286 · $0.0158 · 1t · total $3.36
+✓ opus L horse-pkg  garantia-lampara-ana   start   5677 · $0.0525 · 3t · total $3.42
+✓ opus S horse-pkg  h-envio-medellin       start   4439 · $0.0150 · 1t · total $3.43
+✓ opus S horse-pkg  h-lc210-precio         start   4425 · $0.0177 · 1t · total $3.45
+✓ opus L horse-pkg  h-lc210-precio         start   5415 · $0.0197 · 1t · total $3.47
+✓ opus XXL horse-pkg  h-lc210-precio         start   4955 · $0.0172 · 1t · total $3.49
+✓ opus S horse-pkg  h-envio-medellin       start   4439 · $0.0146 · 1t · total $3.50
+✓ opus L horse-pkg  h-tx405-stock          start   5624 · $0.0201 · 1t · total $3.52
+✓ opus XXL horse-pkg  h-envio-medellin       start   5286 · $0.0149 · 1t · total $3.54
+✓ opus XXL horse-pkg  h-devolucion-taladro   start   5712 · $0.0212 · 1t · total $3.56
+✓ opus S horse-pkg  h-devolucion-taladro   start   5026 · $0.0207 · 1t · total $3.58
+✓ opus L horse-pkg  h-envio-medellin       start   4979 · $0.0147 · 1t · total $3.59
+✓ opus L horse-pkg  h-lc210-precio         start   5415 · $0.0196 · 1t · total $3.61
+✓ opus S horse-pkg  h-devolucion-taladro   start   5026 · $0.0200 · 1t · total $3.63
+✓ opus XXL horse-pkg  h-pintura-garantia     start   5541 · $0.0196 · 1t · total $3.65
+✓ opus L horse-pkg  h-envio-medellin       start   4979 · $0.0134 · 1t · total $3.67
+✓ opus L horse-pkg  h-devolucion-taladro   start   5576 · $0.0204 · 1t · total $3.69
+✓ opus S horse-pkg  h-pintura-garantia     start   4616 · $0.0174 · 1t · total $3.70
+✓ opus XXL horse-pkg  h-devolucion-taladro   start   5712 · $0.0278 · 2t · total $3.73
+✓ opus S horse-pkg  h-pintura-garantia     start   4616 · $0.0167 · 1t · total $3.75
+✓ opus XXL horse-pkg  h-chapinero-domingo    start   5215 · $0.0166 · 1t · total $3.76
+✓ opus L horse-pkg  h-pintura-garantia     start   5124 · $0.0174 · 1t · total $3.78
+✓ opus S horse-pkg  h-chapinero-domingo    start   4084 · $0.0154 · 1t · total $3.80
+✓ opus L horse-pkg  h-devolucion-taladro   start   5576 · $0.0207 · 1t · total $3.82
+✓ opus XXL horse-pkg  h-pintura-garantia     start   5541 · $0.0190 · 1t · total $3.84
+✓ opus S horse-pkg  h-chapinero-domingo    start   4084 · $0.0149 · 1t · total $3.85
+✓ opus L horse-pkg  h-chapinero-domingo    start   5284 · $0.0172 · 1t · total $3.87
+✓ opus XXL horse-pkg  h-chapinero-domingo    start   5215 · $0.0165 · 1t · total $3.89
+✓ opus XXL horse-pkg  h-entregados-bogota    start   5302 · $0.0238 · 3t · total $3.91
+✓ opus L horse-pkg  h-pintura-garantia     start   5124 · $0.0224 · 2t · total $3.93
+✓ opus S horse-pkg  h-entregados-bogota    start   4740 · $0.0288 · 3t · total $3.96
+✓ opus XXL horse-pkg  h-ana-tiempo           start   5336 · $0.0178 · 1t · total $3.98
+✓ opus L horse-pkg  h-chapinero-domingo    start   5284 · $0.0169 · 1t · total $4.00
+✓ opus S horse-pkg  h-entregados-bogota    start   4740 · $0.0287 · 3t · total $4.02
+✓ opus L horse-pkg  h-entregados-bogota    start   5351 · $0.0251 · 3t · total $4.05
+✓ opus S horse-pkg  h-ana-tiempo           start   4884 · $0.0181 · 1t · total $4.07
+✓ opus XXL horse-pkg  h-factura-empresa      start   4851 · $0.0146 · 1t · total $4.08
+✓ opus S horse-pkg  h-ana-tiempo           start   4884 · $0.0183 · 1t · total $4.10
+✓ opus XXL horse-pkg  h-entregados-bogota    start   5302 · $0.0342 · 3t · total $4.13
+✓ opus S horse-pkg  h-factura-empresa      start   4251 · $0.0146 · 1t · total $4.15
+✓ opus L horse-pkg  h-ana-tiempo           start   5536 · $0.0183 · 1t · total $4.17
+✓ opus XXL horse-pkg  h-rendimiento          start   5550 · $0.0194 · 1t · total $4.19
+✓ opus S horse-pkg  h-factura-empresa      start   4251 · $0.0150 · 1t · total $4.20
+✓ opus L horse-pkg  h-entregados-bogota    start   5351 · $0.0251 · 3t · total $4.23
+✓ opus XXL horse-pkg  h-ana-tiempo           start   5336 · $0.0177 · 1t · total $4.24
+✓ opus S horse-pkg  h-rendimiento          start   4371 · $0.0166 · 1t · total $4.26
+✓ opus L horse-pkg  h-ana-tiempo           start   5536 · $0.0183 · 1t · total $4.28
+✓ opus L horse-pkg  h-factura-empresa      start   4725 · $0.0137 · 1t · total $4.29
+✓ opus XXL horse-pkg  n-envio-barranquilla   start   4986 · $0.0146 · 1t · total $4.31
+✓ opus S horse-pkg  h-rendimiento          start   4371 · $0.0163 · 1t · total $4.32
+✓ opus XXL horse-pkg  h-factura-empresa      start   4851 · $0.0152 · 1t · total $4.34
+✓ opus S horse-pkg  n-envio-barranquilla   start   4082 · $0.0138 · 1t · total $4.35
+✓ opus L horse-pkg  h-factura-empresa      start   4725 · $0.0140 · 1t · total $4.37
+✓ opus S horse-pkg  n-envio-barranquilla   start   4082 · $0.0140 · 1t · total $4.38
+✓ opus XXL horse-pkg  h-rendimiento          start   5550 · $0.0187 · 1t · total $4.40
+✓ opus XXL horse-pkg  n-garantia-iluminacion start   5694 · $0.0255 · 2t · total $4.42
+✓ opus XXL horse-pkg  n-envio-barranquilla   start   4986 · $0.0145 · 1t · total $4.44
+✓ opus S horse-pkg  n-garantia-iluminacion start   5057 · $0.0227 · 2t · total $4.46
+✓ opus L horse-pkg  h-rendimiento          start   5131 · $0.0282 · 2t · total $4.49
+✓ opus S horse-pkg  n-garantia-iluminacion start   5057 · $0.0238 · 2t · total $4.51
+✓ opus XXL horse-pkg  n-manguera             start   4952 · $0.0190 · 1t · total $4.53
+✓ opus XXL horse-pkg  n-garantia-iluminacion start   5694 · $0.0232 · 2t · total $4.56
+✓ opus L horse-pkg  n-envio-barranquilla   start   5290 · $0.0293 · 2t · total $4.59
+✓ opus L horse-pkg  h-rendimiento          start   5131 · $0.0290 · 2t · total $4.61
+✓ opus XXL horse-pkg  n-tiempo-medellin      start   4939 · $0.0132 · 1t · total $4.63
+✓ opus S horse-pkg  n-manguera             start   4553 · $0.0200 · 1t · total $4.65
+✓ opus S horse-pkg  n-tiempo-medellin      start   4637 · $0.0157 · 1t · total $4.66
+✓ opus XXL horse-pkg  n-tx405-precio         start   5219 · $0.0169 · 1t · total $4.68
+✓ opus L horse-pkg  n-garantia-iluminacion start   6042 · $0.0264 · 2t · total $4.71
+✓ opus L horse-pkg  n-envio-barranquilla   start   5290 · $0.0215 · 2t · total $4.73
+✓ opus S horse-pkg  n-manguera             start   4553 · $0.0254 · 2t · total $4.75
+✓ opus XXL horse-pkg  n-cotizacion-vence     start   4895 · $0.0151 · 1t · total $4.77
+✓ opus S horse-pkg  n-tx405-precio         start   4525 · $0.0179 · 1t · total $4.79
+✓ opus S horse-pkg  n-tiempo-medellin      start   4637 · $0.0156 · 1t · total $4.80
+✓ opus XXL horse-pkg  n-manguera             start   4952 · $0.0399 · 2t · total $4.84
+! opus XXL horse-pkg n-juan-entregados: 400 400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at
+· budget reached ($6.50): opus XXL horse-pkg n-ana-direccion not run
+· budget reached ($6.50): opus XXL horse-pkg n-bogota-pendientes not run
+· budget reached ($6.50): opus XXL horse-pkg n-impuestos-guayaquil not run
+✓ opus XXL horse-pkg  n-tiempo-medellin      start   4939 · $0.0132 · 1t · total $6.51
+· budget reached ($6.51): opus XXL horse-pkg n-tx405-precio not run
+· budget reached ($6.51): opus XXL horse-pkg n-cotizacion-vence not run
+· budget reached ($6.51): opus XXL horse-pkg n-juan-entregados not run
+· budget reached ($6.51): opus XXL horse-pkg n-ana-direccion not run
+· budget reached ($6.51): opus XXL horse-pkg n-bogota-pendientes not run
+· budget reached ($6.51): opus XXL horse-pkg n-impuestos-guayaquil not run
+✓ opus L horse-pkg  n-manguera             start   5564 · $0.0230 · 1t · total $6.54
+· budget reached ($6.54): opus L horse-pkg n-tiempo-medellin not run
+· budget reached ($6.54): opus L horse-pkg n-tx405-precio not run
+· budget reached ($6.54): opus L horse-pkg n-cotizacion-vence not run
+· budget reached ($6.54): opus L horse-pkg n-juan-entregados not run
+· budget reached ($6.54): opus L horse-pkg n-ana-direccion not run
+· budget reached ($6.54): opus L horse-pkg n-bogota-pendientes not run
+· budget reached ($6.54): opus L horse-pkg n-impuestos-guayaquil not run
+✓ opus L horse-pkg  n-garantia-iluminacion start   6042 · $0.0264 · 2t · total $6.56
+· budget reached ($6.56): opus L horse-pkg n-manguera not run
+· budget reached ($6.56): opus L horse-pkg n-tiempo-medellin not run
+· budget reached ($6.56): opus L horse-pkg n-tx405-precio not run
+· budget reached ($6.56): opus L horse-pkg n-cotizacion-vence not run
+· budget reached ($6.56): opus L horse-pkg n-juan-entregados not run
+· budget reached ($6.56): opus L horse-pkg n-ana-direccion not run
+· budget reached ($6.56): opus L horse-pkg n-bogota-pendientes not run
+· budget reached ($6.56): opus L horse-pkg n-impuestos-guayaquil not run
+✓ opus S horse-pkg  n-cotizacion-vence     start   4352 · $0.0152 · 1t · total $6.58
+· budget reached ($6.58): opus S horse-pkg n-juan-entregados not run
+· budget reached ($6.58): opus S horse-pkg n-ana-direccion not run
+· budget reached ($6.58): opus S horse-pkg n-bogota-pendientes not run
+· budget reached ($6.58): opus S horse-pkg n-impuestos-guayaquil not run
+✓ opus S horse-pkg  n-tx405-precio         start   4525 · $0.0169 · 1t · total $6.59
+· budget reached ($6.59): opus S horse-pkg n-cotizacion-vence not run
+· budget reached ($6.59): opus S horse-pkg n-juan-entregados not run
+· budget reached ($6.59): opus S horse-pkg n-ana-direccion not run
+· budget reached ($6.59): opus S horse-pkg n-bogota-pendientes not run
+· budget reached ($6.59): opus S horse-pkg n-impuestos-guayaquil not run
+spent on tasks $6.59 · compile $0.0475
