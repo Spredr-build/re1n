@@ -38,6 +38,14 @@ stuffing everything into the prompt and RAG, with Claude Haiku 5.5 and Claude Op
 On unseen questions Rein 0.2 ties RAG (8 wins, 7 losses) reading half its tokens. On the 90 it is level with the whole
 context (7–4, p = 0.55) reading 2.8 % of it. It still loses on several documents at once. See thesis 9.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/anycontext-dark.svg">
+    <img src="docs/charts/anycontext-light.svg" width="800" alt="Correct answers on LongBench v2 with 95 % intervals. 45 unseen questions: Rein 0.2 55.6 %, RAG 53.3 %. The 90 questions: Rein 0.2 64.4 %, the whole context 61.1 %, RAG 56.7 %, Rein 0.1 47.8 %. The intervals overlap.">
+  </picture>
+</p>
+
+
 **On one business's files**, the form measured in v6 (*horse-6*, available as options):
 
 | On 55 questions, 10 of them written before any run | Rein (horse-6) | RAG | Everything in the prompt |
@@ -53,7 +61,7 @@ Rein against RAG, the same question, size and round, in pairs: Haiku **51 wins, 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/charts/tokens-dark.svg">
-    <img src="docs/charts/tokens-light.svg" width="800" alt="What a task reads before thinking as the files grow from 11 KB to 489 KB: everything in the prompt climbs to 305,556 tokens; RAG stays near 4,164 and Rein near 3,624.">
+    <img src="docs/charts/tokens-light.svg" width="800" alt="What a task reads before thinking as the files grow from 11 KB to 489 KB: everything in the prompt climbs to 305,556 tokens; RAG stays near 4,164, Rein in the horse-6 form near 3,624, and Rein 0.2 with its defaults near 6,527.">
   </picture>
 </p>
 
@@ -108,6 +116,37 @@ retracted stays here.
 | 7 | Reading in pieces is enough for an agent's memory of long conversations. | **Not supported** | LongMemEval (ICLR 2025), the public memory benchmark: 120 questions sampled by type from `longmemeval_s_cleaned`, about 167,000 tokens of chat history each, Haiku 5.5, graded with the benchmark's own prompts (by Claude Opus 5.5, not GPT-4o). Preregistered in `bench/PREREGISTRO-lme.md`. | The whole history: 85.8 %. Rein: 72.5 %, losing 5–21 in pairs (p = 0.0025), level with RAG (70.8 %). Rein fails where answers gather many sessions: 35 % vs 70 % on multi-session questions. It reads 1.6 % of the tokens and costs $0.052 vs $0.084 per question, compile included. |
 | 8 | Rein works for any kind of context, not only a business's files. | **Not supported** | LongBench v2, the public long-context benchmark: 90 multiple-choice questions, 15 from each of its 6 kinds of context (one document, several documents, long in-context learning, dialogue history, code repositories, structured data), short and medium lengths, Haiku 5.5, graded by the letter with no judge. Preregistered in `bench/PREREGISTRO-lb2.md`. | The whole context 61.1 %, RAG 56.7 %, Rein 47.8 % (7–19 against the whole context, p = 0.029). Rein wins only on single documents (86.7 % vs 66.7 %) and loses hardest on structured data (26.7 % vs 73.3 %). The cause was in the code, not in the idea: Rein 0.1's chunker assumed markdown, so a one-line JSON or a CSV became one piece cut at 900 characters when shown, and the model never saw 74 % of the structured-data text (23 % of code). Rein 0.2 is the fix, preregistered in `bench/PREREGISTRO-lb2-rein2.md`. |
 | 9 | Rein 0.2, with a budget of tokens instead of a count of pieces, reading everything when it fits, and a chunker that hides nothing, works on any kind of context without losing the store. | **Held against RAG; level with the whole context only on questions already seen** | Preregistered in `bench/PREREGISTRO-lb2-rein2.md` after reading 0.1's code, committed before running. 45 LongBench v2 questions never run before (Rein 0.2 and RAG), the same 90 as thesis 8, and the 55 store tasks against horse-6 (Haiku, 495 runs). RAG's baseline frozen on the 0.1 chunker. | Unseen: 55.6 % vs RAG 53.3 % (8–7), 0.52× its tokens. The 90: 64.4 % vs the whole context 61.1 % (7–4, p = 0.55) and Rein 0.1 47.8 % (19–4, p = 0.003); structured data 26.7 % → 73.3 %. Store: 99.4 % vs horse-6 99.2 % (4–3), but 1.6× RAG's tokens instead of 0.9×. |
+
+### Rein 0.2: from one business's files to any kind of context
+
+Rein 0.1 lost on LongBench v2 (thesis 8). The cause was in its code: it assumed markdown, so text in any other shape
+was cut where the model could never see it.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/hidden-dark.svg">
+    <img src="docs/charts/hidden-light.svg" width="800" alt="Share of each kind of context Rein 0.1 could never show: structured data 74 %, code repository 23 %, dialogue history 14 %, learning from examples 4 %, several documents 3 %, one document 1 %. Rein 0.2 shows all of it.">
+  </picture>
+</p>
+
+Fixing that, and reading by a budget of tokens instead of a count of pieces, moved every kind but one:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/kinds-dark.svg">
+    <img src="docs/charts/kinds-light.svg" width="800" alt="Accuracy by kind of context on the 90 questions, Rein 0.1 to Rein 0.2 against the whole context: structured data 27 % to 73 % (whole 73 %), dialogue 53 % to 80 % (whole 73 %), code 33 % to 47 % (whole 47 %), learning from examples 60 % to 67 % (whole 67 %), several documents 27 % to 33 % (whole 40 %), one document 87 % both (whole 67 %).">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/tradeoff-dark.svg">
+    <img src="docs/charts/tradeoff-light.svg" width="800" alt="Accuracy against tokens read on the 90 questions: Rein 0.2 64.4 % at 4,165 tokens, the whole context 61.1 % at 147,373, RAG 56.7 % at 7,534, Rein 0.1 47.8 % at 3,494.">
+  </picture>
+</p>
+
+The 90 are not independent: the fixes were written after seeing them. On 45 questions never run before, Rein 0.2 ties
+RAG (55.6 % and 53.3 %) reading half its tokens.
 
 What did not reach its preregistered goal, and was reported as such:
 

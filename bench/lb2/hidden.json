@@ -1,0 +1,38 @@
+[
+  {
+    "domain": "Long Structured Data Understanding",
+    "v1": 0.7404470177327633,
+    "v2": 0.0000033238285685558337,
+    "questions": 15
+  },
+  {
+    "domain": "Code Repository Understanding",
+    "v1": 0.23364031635497476,
+    "v2": 0.0001283635559853036,
+    "questions": 15
+  },
+  {
+    "domain": "Long-dialogue History Understanding",
+    "v1": 0.14030541106667674,
+    "v2": 0,
+    "questions": 15
+  },
+  {
+    "domain": "Long In-context Learning",
+    "v1": 0.03807031710899026,
+    "v2": 0,
+    "questions": 15
+  },
+  {
+    "domain": "Multi-Document QA",
+    "v1": 0.033310614530964955,
+    "v2": 0,
+    "questions": 15
+  },
+  {
+    "domain": "Single-Document QA",
+    "v1": 0.00616561919372326,
+    "v2": 0,
+    "questions": 15
+  }
+]
