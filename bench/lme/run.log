@@ -1,0 +1,411 @@
+✓ rein knowledge-update           5831f84d         start    2223 · $0.0003 · 1t · total $0.36
+✓ rein knowledge-update           e61a7584         start    2426 · $0.0004 · 1t · total $0.38
+✓ rein knowledge-update           0f05491a         start    2715 · $0.0005 · 1t · total $0.38
+✓ rein knowledge-update           18bc8abd         start    2737 · $0.0004 · 1t · total $0.40
+✗ rein knowledge-update           22d2cb42         start    2216 · $0.0003 · 1t · total $0.40
+✗ rein knowledge-update           9ea5eabc         start    2881 · $0.0005 · 1t · total $0.41
+✓ rein knowledge-update           c6853660         start    2676 · $0.0003 · 1t · total $0.42
+✓ rein knowledge-update           71315a70         start    2496 · $0.0004 · 1t · total $0.45
+✗ rein knowledge-update           852ce960         start    3073 · $0.0005 · 1t · total $0.74
+✓ rein knowledge-update           26bdc477         start    2477 · $0.0004 · 1t · total $0.76
+✓ rein knowledge-update           89941a94         start    3059 · $0.0005 · 1t · total $0.77
+✓ rein knowledge-update           7a87bd0c         start    2483 · $0.0004 · 1t · total $0.78
+✗ rein knowledge-update           41698283         start    2305 · $0.0004 · 1t · total $0.80
+✓ rein knowledge-update           6aeb4375         start    2605 · $0.0004 · 1t · total $0.81
+✓ rein knowledge-update           6a27ffc2         start    2471 · $0.0003 · 1t · total $0.84
+✗ rein knowledge-update           f9e8c073         start    2444 · $0.0003 · 1t · total $0.89
+✓ rein knowledge-update           7e974930         start    2540 · $0.0005 · 1t · total $0.09
+✓ rein knowledge-update           45dc21b6         start    2772 · $0.0004 · 1t · total $0.12
+✓ rein knowledge-update           2133c1b5_abs     start    2848 · $0.0006 · 1t · total $0.16
+✓ rein multi-session              a3332713         start    2695 · $0.0005 · 1t · total $0.17
+✓ rein knowledge-update           b01defab         start    2782 · $0.0004 · 1t · total $0.18
+✗ rein multi-session              46a3abf7         start    2822 · $0.0005 · 1t · total $0.19
+✗ rein multi-session              51c32626         start    2460 · $0.0004 · 1t · total $0.19
+✗ rein multi-session              0100672e         start    2526 · $0.0009 · 2t · total $0.20
+✗ rein multi-session              gpt4_31ff4165    start    2410 · $0.0010 · 2t · total $0.48
+✓ rein multi-session              60472f9c         start    2556 · $0.0003 · 1t · total $0.54
+✗ rein multi-session              gpt4_a56e767c    start    3003 · $0.0010 · 2t · total $0.54
+✗ rein multi-session              gpt4_ab202e7f    start    3052 · $0.0005 · 1t · total $0.56
+✓ rein multi-session              c2ac3c61         start    2336 · $0.0004 · 1t · total $0.56
+✓ rein multi-session              7405e8b1         start    2485 · $0.0011 · 2t · total $0.59
+✗ rein multi-session              7024f17c         start    2287 · $0.0005 · 1t · total $0.60
+✓ rein multi-session              gpt4_2ba83207    start    2274 · $0.0004 · 1t · total $0.68
+✗ rein multi-session              d851d5ba         start    2976 · $0.0010 · 2t · total $0.87
+✓ rein multi-session              27016adc         start    2456 · $0.0004 · 1t · total $0.93
+✗ rein multi-session              37f165cf         start    2597 · $0.0013 · 2t · total $0.95
+✗ rein multi-session              1c549ce4         start    2665 · $0.0004 · 1t · total $0.95
+✗ rein multi-session              e25c3b8d         start    2841 · $0.0010 · 2t · total $1.01
+✗ rein multi-session              2e6d26dc         start    2737 · $0.0006 · 1t · total $1.03
+✓ rein multi-session              eeda8a6d_abs     start    2458 · $0.0009 · 2t · total $1.04
+✗ rein multi-session              gpt4_f2262a51    start    2524 · $0.0010 · 2t · total $1.04
+✓ rein single-session-assistant   71a3fd6b         start    2850 · $0.0004 · 1t · total $1.25
+✓ rein single-session-assistant   e9327a54         start    2926 · $0.0004 · 1t · total $1.31
+✓ rein single-session-assistant   ceb54acb         start    3099 · $0.0005 · 1t · total $1.37
+✓ rein single-session-assistant   8752c811         start    3793 · $0.0006 · 1t · total $1.39
+✓ rein single-session-assistant   dc439ea3         start    2656 · $0.0004 · 1t · total $1.41
+✓ rein single-session-assistant   18dcd5a5         start    3254 · $0.0004 · 1t · total $1.43
+✓ rein single-session-assistant   f523d9fe         start    2573 · $0.0003 · 1t · total $1.45
+✓ rein single-session-assistant   e3fc4d6e         start    2577 · $0.0003 · 1t · total $1.49
+✓ rein single-session-assistant   561fabcd         start    2478 · $0.0004 · 1t · total $1.67
+✓ rein single-session-assistant   c4f10528         start    2955 · $0.0004 · 1t · total $1.72
+✓ rein single-session-assistant   778164c6         start    2587 · $0.0005 · 1t · total $1.73
+✓ rein single-session-assistant   e8a79c70         start    2934 · $0.0004 · 1t · total $1.79
+✓ rein single-session-assistant   4c36ccef         start    2865 · $0.0003 · 1t · total $1.81
+✓ rein single-session-assistant   c8f1aeed         start    2475 · $0.0003 · 1t · total $1.86
+✓ rein single-session-assistant   a40e080f         start    2584 · $0.0003 · 1t · total $1.89
+✓ rein single-session-assistant   cc539528         start    2056 · $0.0003 · 1t · total $1.89
+✓ rein single-session-assistant   8aef76bc         start    2651 · $0.0003 · 1t · total $2.09
+✓ rein single-session-assistant   352ab8bd         start    2636 · $0.0004 · 1t · total $2.10
+✓ rein single-session-assistant   488d3006         start    2832 · $0.0003 · 1t · total $2.11
+✓ rein single-session-assistant   3e321797         start    2593 · $0.0004 · 1t · total $2.20
+✓ rein single-session-preference  35a27287         start    2307 · $0.0009 · 2t · total $2.22
+✓ rein single-session-preference  1d4e3b97         start    2635 · $0.0013 · 2t · total $2.25
+✓ rein single-session-preference  07b6f563         start    3250 · $0.0005 · 1t · total $2.32
+✗ rein single-session-preference  57f827a0         start    2591 · $0.0005 · 1t · total $2.35
+✓ rein single-session-preference  afdc33df         start    2604 · $0.0005 · 1t · total $2.50
+✗ rein single-session-preference  a89d7624         start    2732 · $0.0007 · 1t · total $2.52
+✓ rein single-session-preference  95228167         start    3116 · $0.0007 · 1t · total $2.54
+✓ rein single-session-preference  38146c39         start    3071 · $0.0005 · 1t · total $2.62
+✓ rein single-session-preference  1a1907b4         start    2915 · $0.0011 · 2t · total $2.63
+✗ rein single-session-preference  06878be2         start    3060 · $0.0012 · 2t · total $2.68
+✗ rein single-session-preference  75832dbd         start    2693 · $0.0011 · 2t · total $2.76
+✓ rein single-session-preference  8a2466db         start    2907 · $0.0012 · 2t · total $2.77
+✗ rein single-session-preference  0edc2aef         start    2865 · $0.0010 · 2t · total $2.92
+✗ rein single-session-preference  d6233ab6         start    2739 · $0.0010 · 2t · total $2.93
+✓ rein single-session-preference  505af2f5         start    3039 · $0.0027 · 4t · total $2.99
+✗ rein single-session-preference  1da05512         start    2434 · $0.0011 · 2t · total $3.07
+✓ rein single-session-preference  195a1a1b         start    3085 · $0.0006 · 1t · total $3.10
+✗ rein single-session-preference  06f04340         start    3063 · $0.0013 · 2t · total $3.11
+✗ rein single-session-preference  09d032c9         start    2931 · $0.0012 · 2t · total $3.16
+✓ rein single-session-preference  fca70973         start    2830 · $0.0006 · 1t · total $3.17
+✓ rein single-session-user        caf9ead2         start    2229 · $0.0003 · 1t · total $3.30
+✓ rein single-session-user        6f9b354f         start    2674 · $0.0003 · 1t · total $3.40
+✓ rein single-session-user        0862e8bf         start    2497 · $0.0003 · 1t · total $3.43
+✓ rein single-session-user        b320f3f8         start    2991 · $0.0004 · 1t · total $3.46
+✓ rein single-session-user        1faac195         start    2297 · $0.0003 · 1t · total $3.48
+✓ rein single-session-user        66f24dbb         start    2979 · $0.0003 · 1t · total $3.54
+✓ rein single-session-user        577d4d32         start    2291 · $0.0003 · 1t · total $3.54
+✓ rein single-session-user        8e9d538c         start    2777 · $0.0003 · 1t · total $3.57
+✓ rein single-session-user        6b168ec8         start    2352 · $0.0003 · 1t · total $3.68
+✓ rein single-session-user        545bd2b5         start    2383 · $0.0003 · 1t · total $3.80
+✗ rein single-session-user        58ef2f1c         start    2551 · $0.0004 · 1t · total $3.84
+✓ rein single-session-user        3d86fd0a         start    1582 · $0.0002 · 1t · total $3.86
+✓ rein single-session-user        36580ce8         start    2579 · $0.0003 · 1t · total $3.90
+✓ rein single-session-user        f4f1d8a4_abs     start    2682 · $0.0009 · 2t · total $3.93
+✓ rein single-session-user        853b0a1d         start    2650 · $0.0003 · 1t · total $3.95
+✓ rein single-session-user        6ade9755         start    2508 · $0.0004 · 1t · total $3.97
+✓ rein single-session-user        1e043500         start    2719 · $0.0003 · 1t · total $4.10
+✓ rein temporal-reasoning         b46e15ee         start    2806 · $0.0004 · 1t · total $4.23
+✓ rein single-session-user        86b68151         start    2340 · $0.0003 · 1t · total $4.25
+✓ rein single-session-user        c14c00dd         start    3170 · $0.0011 · 2t · total $4.26
+✓ rein single-session-user        19b5f2b3_abs     start    2654 · $0.0012 · 2t · total $4.30
+✓ rein temporal-reasoning         gpt4_8279ba02    start    2563 · $0.0012 · 2t · total $4.34
+✓ rein temporal-reasoning         e4e14d04         start    2667 · $0.0005 · 1t · total $4.36
+✓ rein temporal-reasoning         gpt4_c27434e8_abs start    2670 · $0.0012 · 2t · total $4.39
+✓ rein temporal-reasoning         gpt4_4ef30696    start    2609 · $0.0009 · 2t · total $4.48
+✓ rein temporal-reasoning         gpt4_a2d1d1f6    start    2513 · $0.0003 · 1t · total $4.62
+✗ rein temporal-reasoning         gpt4_e061b84f    start    2793 · $0.0014 · 2t · total $4.63
+✓ rein temporal-reasoning         gpt4_fe651585_abs start    2465 · $0.0009 · 2t · total $4.66
+✗ rein temporal-reasoning         gpt4_d9af6064    start    2740 · $0.0010 · 2t · total $4.71
+✗ rein temporal-reasoning         b9cfe692         start    2709 · $0.0004 · 1t · total $4.76
+✓ rein temporal-reasoning         4dfccbf7         start    2665 · $0.0005 · 1t · total $4.77
+✗ rein temporal-reasoning         9a707b81         start    2967 · $0.0006 · 1t · total $4.87
+✓ rein temporal-reasoning         a3045048         start    2888 · $0.0004 · 1t · total $4.95
+✓ rag  knowledge-update           c6853660         start    2563 · $0.0003 · 1t · total $4.96
+✓ rag  knowledge-update           e61a7584         start    2242 · $0.0003 · 1t · total $4.96
+✓ rag  knowledge-update           22d2cb42         start    2051 · $0.0003 · 1t · total $4.97
+✓ rag  knowledge-update           5831f84d         start    2252 · $0.0003 · 1t · total $4.97
+✓ rag  knowledge-update           9ea5eabc         start    2112 · $0.0004 · 1t · total $4.98
+✓ rag  knowledge-update           18bc8abd         start    2449 · $0.0004 · 1t · total $4.99
+✓ rag  knowledge-update           71315a70         start    2164 · $0.0003 · 1t · total $4.99
+✗ rag  knowledge-update           0f05491a         start    2390 · $0.0004 · 1t · total $5.00
+✓ rag  knowledge-update           7a87bd0c         start    1970 · $0.0003 · 1t · total $5.00
+✓ rag  knowledge-update           89941a94         start    2651 · $0.0004 · 1t · total $5.01
+✓ rag  knowledge-update           26bdc477         start    2172 · $0.0003 · 1t · total $5.02
+✗ rag  knowledge-update           41698283         start    1978 · $0.0004 · 1t · total $5.02
+✓ rag  knowledge-update           6aeb4375         start    2021 · $0.0003 · 1t · total $5.03
+✓ rag  knowledge-update           6a27ffc2         start    2134 · $0.0003 · 1t · total $5.03
+✗ rag  knowledge-update           852ce960         start    2513 · $0.0004 · 1t · total $5.04
+✓ rag  knowledge-update           f9e8c073         start    2300 · $0.0003 · 1t · total $5.04
+✓ rag  knowledge-update           7e974930         start    2365 · $0.0003 · 1t · total $5.05
+✓ rag  knowledge-update           2133c1b5_abs     start    2423 · $0.0004 · 1t · total $5.06
+✓ rag  knowledge-update           45dc21b6         start    2372 · $0.0003 · 1t · total $5.06
+✓ rag  knowledge-update           b01defab         start    2318 · $0.0003 · 1t · total $5.06
+✓ rein temporal-reasoning         eac54add         start    3031 · $0.0013 · 2t · total $5.07
+✓ rein temporal-reasoning         982b5123         start    2946 · $0.0005 · 1t · total $5.07
+✗ rag  multi-session              46a3abf7         start    2444 · $0.0004 · 1t · total $5.07
+✗ rag  multi-session              51c32626         start    2218 · $0.0004 · 1t · total $5.08
+✓ rag  multi-session              a3332713         start    2334 · $0.0003 · 1t · total $5.08
+✓ rag  multi-session              0100672e         start    2561 · $0.0003 · 1t · total $5.08
+✓ rein temporal-reasoning         gpt4_ec93e27f    start    2688 · $0.0004 · 1t · total $5.08
+✓ rag  multi-session              c2ac3c61         start    1943 · $0.0003 · 1t · total $5.08
+✗ rag  multi-session              gpt4_a56e767c    start    2099 · $0.0003 · 1t · total $5.09
+✗ rag  multi-session              gpt4_31ff4165    start    2072 · $0.0004 · 1t · total $5.09
+✓ rag  multi-session              60472f9c         start    2011 · $0.0003 · 1t · total $5.09
+✗ rag  multi-session              gpt4_ab202e7f    start    2268 · $0.0003 · 1t · total $5.09
+✗ rag  multi-session              7024f17c         start    2409 · $0.0004 · 1t · total $5.10
+✗ rag  multi-session              d851d5ba         start    2434 · $0.0003 · 1t · total $5.10
+✗ rag  multi-session              gpt4_2ba83207    start    2337 · $0.0004 · 1t · total $5.10
+✗ rag  multi-session              7405e8b1         start    2068 · $0.0003 · 1t · total $5.11
+✓ rag  multi-session              1c549ce4         start    2203 · $0.0003 · 1t · total $5.11
+✓ rag  multi-session              27016adc         start    2034 · $0.0003 · 1t · total $5.12
+✗ rag  multi-session              37f165cf         start    2366 · $0.0004 · 1t · total $5.12
+✓ rag  multi-session              2e6d26dc         start    2121 · $0.0005 · 1t · total $5.12
+✗ rag  multi-session              e25c3b8d         start    2542 · $0.0003 · 1t · total $5.12
+✓ rag  multi-session              eeda8a6d_abs     start    2299 · $0.0003 · 1t · total $5.12
+✓ rag  single-session-assistant   71a3fd6b         start    2184 · $0.0003 · 1t · total $5.13
+✓ rag  single-session-assistant   e9327a54         start    2564 · $0.0003 · 1t · total $5.13
+✗ rag  multi-session              gpt4_f2262a51    start    2427 · $0.0004 · 1t · total $5.13
+✓ rag  single-session-assistant   ceb54acb         start    1991 · $0.0003 · 1t · total $5.13
+✗ rag  single-session-assistant   8752c811         start    2549 · $0.0003 · 1t · total $5.13
+✓ rag  single-session-assistant   dc439ea3         start    2386 · $0.0003 · 1t · total $5.14
+✓ rag  single-session-assistant   18dcd5a5         start    2253 · $0.0002 · 1t · total $5.14
+✓ rag  single-session-assistant   e3fc4d6e         start    2297 · $0.0003 · 1t · total $5.14
+✓ rag  single-session-assistant   f523d9fe         start    2216 · $0.0003 · 1t · total $5.14
+✓ rag  single-session-assistant   c4f10528         start    2617 · $0.0003 · 1t · total $5.14
+✗ rag  single-session-assistant   561fabcd         start    2461 · $0.0004 · 1t · total $5.15
+✓ rag  single-session-assistant   e8a79c70         start    2878 · $0.0004 · 1t · total $5.15
+✓ rag  single-session-assistant   a40e080f         start    2166 · $0.0002 · 1t · total $5.15
+✓ rag  single-session-assistant   c8f1aeed         start    2113 · $0.0003 · 1t · total $5.15
+✓ rag  single-session-assistant   4c36ccef         start    2406 · $0.0003 · 1t · total $5.15
+✓ rag  single-session-assistant   cc539528         start    1789 · $0.0002 · 1t · total $5.16
+✓ rag  single-session-assistant   778164c6         start    2460 · $0.0005 · 1t · total $5.16
+✓ rag  single-session-assistant   352ab8bd         start    2331 · $0.0002 · 1t · total $5.16
+✓ rag  single-session-assistant   488d3006         start    2463 · $0.0003 · 1t · total $5.16
+✓ rag  single-session-assistant   3e321797         start    2259 · $0.0003 · 1t · total $5.16
+✓ rag  single-session-assistant   8aef76bc         start    2344 · $0.0002 · 1t · total $5.17
+✓ rag  single-session-preference  35a27287         start    2001 · $0.0003 · 1t · total $5.17
+✗ rag  single-session-preference  1d4e3b97         start    2039 · $0.0003 · 1t · total $5.18
+✓ rag  single-session-preference  07b6f563         start    2443 · $0.0004 · 1t · total $5.18
+✗ rag  single-session-preference  57f827a0         start    2296 · $0.0004 · 1t · total $5.18
+✗ rag  single-session-preference  95228167         start    2222 · $0.0003 · 1t · total $5.18
+✗ rag  single-session-preference  1a1907b4         start    2222 · $0.0003 · 1t · total $5.19
+✗ rag  single-session-preference  a89d7624         start    2168 · $0.0004 · 1t · total $5.19
+✗ rag  single-session-preference  06878be2         start    2319 · $0.0004 · 1t · total $5.19
+✓ rag  single-session-preference  38146c39         start    2371 · $0.0004 · 1t · total $5.20
+✓ rag  single-session-preference  afdc33df         start    2443 · $0.0004 · 1t · total $5.21
+✗ rag  single-session-preference  75832dbd         start    2295 · $0.0004 · 1t · total $5.21
+✗ rag  single-session-preference  d6233ab6         start    1997 · $0.0003 · 1t · total $5.21
+✗ rag  single-session-preference  0edc2aef         start    2419 · $0.0003 · 1t · total $5.21
+✓ rag  single-session-preference  8a2466db         start    2259 · $0.0004 · 1t · total $5.22
+✗ rag  single-session-preference  1da05512         start    2192 · $0.0003 · 1t · total $5.22
+✓ rag  single-session-preference  505af2f5         start    2448 · $0.0004 · 1t · total $5.23
+✗ rag  single-session-preference  06f04340         start    2290 · $0.0004 · 1t · total $5.23
+✗ rag  single-session-preference  09d032c9         start    2189 · $0.0003 · 1t · total $5.23
+✓ rag  single-session-user        caf9ead2         start    2047 · $0.0002 · 1t · total $5.24
+✗ rag  single-session-preference  195a1a1b         start    2490 · $0.0004 · 1t · total $5.24
+✓ rag  single-session-user        6f9b354f         start    2511 · $0.0003 · 1t · total $5.24
+✓ rag  single-session-user        0862e8bf         start    2174 · $0.0002 · 1t · total $5.24
+✓ rag  single-session-preference  fca70973         start    2402 · $0.0005 · 1t · total $5.25
+✓ rag  single-session-user        b320f3f8         start    2456 · $0.0003 · 1t · total $5.25
+✓ rag  single-session-user        1faac195         start    2446 · $0.0003 · 1t · total $5.25
+✓ rag  single-session-user        66f24dbb         start    2545 · $0.0003 · 1t · total $5.25
+✓ rag  single-session-user        8e9d538c         start    2470 · $0.0003 · 1t · total $5.26
+✓ rag  single-session-user        577d4d32         start    1850 · $0.0002 · 1t · total $5.26
+✓ rag  single-session-user        6b168ec8         start    2176 · $0.0002 · 1t · total $5.26
+✓ rag  single-session-user        3d86fd0a         start    1984 · $0.0002 · 1t · total $5.26
+✓ rag  single-session-user        545bd2b5         start    2416 · $0.0003 · 1t · total $5.26
+✓ rag  single-session-user        36580ce8         start    2124 · $0.0002 · 1t · total $5.26
+✓ rag  single-session-user        f4f1d8a4_abs     start    2131 · $0.0003 · 1t · total $5.26
+✗ rag  single-session-user        58ef2f1c         start    2198 · $0.0004 · 1t · total $5.27
+✓ rag  single-session-user        853b0a1d         start    2136 · $0.0002 · 1t · total $5.27
+✓ rag  single-session-user        6ade9755         start    2207 · $0.0003 · 1t · total $5.27
+✓ rag  single-session-user        86b68151         start    2161 · $0.0002 · 1t · total $5.27
+✗ rein temporal-reasoning         gpt4_59149c77    start    2768 · $0.0006 · 1t · total $5.28
+✓ rag  single-session-user        1e043500         start    2314 · $0.0003 · 1t · total $5.28
+✓ rag  single-session-user        19b5f2b3_abs     start    2256 · $0.0003 · 1t · total $5.28
+✓ rag  single-session-user        c14c00dd         start    2359 · $0.0003 · 1t · total $5.28
+✓ rag  temporal-reasoning         b46e15ee         start    2524 · $0.0004 · 1t · total $5.28
+✓ rein temporal-reasoning         gpt4_7a0daae1    start    2646 · $0.0004 · 1t · total $5.29
+✓ rag  temporal-reasoning         gpt4_8279ba02    start    2179 · $0.0003 · 1t · total $5.29
+✓ rag  temporal-reasoning         gpt4_c27434e8_abs start    2221 · $0.0003 · 1t · total $5.29
+✓ rag  temporal-reasoning         gpt4_4ef30696    start    1910 · $0.0003 · 1t · total $5.29
+✓ rag  temporal-reasoning         gpt4_a2d1d1f6    start    2278 · $0.0003 · 1t · total $5.29
+✓ rag  temporal-reasoning         e4e14d04         start    2293 · $0.0005 · 1t · total $5.30
+✗ rag  temporal-reasoning         gpt4_e061b84f    start    2298 · $0.0003 · 1t · total $5.30
+✓ rag  temporal-reasoning         gpt4_fe651585_abs start    2085 · $0.0003 · 1t · total $5.30
+✓ rag  temporal-reasoning         gpt4_d9af6064    start    2171 · $0.0003 · 1t · total $5.30
+✓ rein temporal-reasoning         eac54adc         start    2995 · $0.0014 · 2t · total $5.30
+✓ rag  temporal-reasoning         b9cfe692         start    2395 · $0.0003 · 1t · total $5.30
+✓ rag  temporal-reasoning         a3045048         start    2514 · $0.0003 · 1t · total $5.31
+✓ rag  temporal-reasoning         4dfccbf7         start    2387 · $0.0004 · 1t · total $5.31
+✓ rag  temporal-reasoning         gpt4_7a0daae1    start    2100 · $0.0003 · 1t · total $5.31
+✗ rag  temporal-reasoning         eac54add         start    2383 · $0.0004 · 1t · total $5.31
+✗ rag  temporal-reasoning         gpt4_ec93e27f    start    2453 · $0.0004 · 1t · total $5.31
+✓ rag  temporal-reasoning         eac54adc         start    2139 · $0.0003 · 1t · total $5.32
+✓ rag  temporal-reasoning         982b5123         start    2548 · $0.0005 · 1t · total $5.32
+✗ rag  temporal-reasoning         9a707b81         start    2538 · $0.0005 · 1t · total $5.32
+✓ rag  temporal-reasoning         gpt4_59149c77    start    2513 · $0.0004 · 1t · total $5.32
+✓ rag  temporal-reasoning         bbf86515         start    2448 · $0.0004 · 1t · total $5.32
+✓ todo knowledge-update           c6853660         start  167694 · $0.0844 · 1t · total $5.49
+✓ todo knowledge-update           5831f84d         start  165596 · $0.0832 · 1t · total $5.49
+✓ todo knowledge-update           22d2cb42         start  165956 · $0.0844 · 1t · total $5.66
+✓ todo knowledge-update           71315a70         start  168400 · $0.0847 · 1t · total $5.84
+✓ todo knowledge-update           e61a7584         start  168853 · $0.0851 · 1t · total $5.84
+✓ todo knowledge-update           9ea5eabc         start  166097 · $0.0848 · 1t · total $5.84
+✓ todo knowledge-update           0f05491a         start  165740 · $0.0838 · 1t · total $6.09
+✓ todo knowledge-update           7a87bd0c         start  167468 · $0.0846 · 1t · total $6.09
+✓ todo knowledge-update           18bc8abd         start  164692 · $0.0828 · 1t · total $6.09
+✓ todo knowledge-update           6aeb4375         start  163113 · $0.0818 · 1t · total $6.34
+✓ todo knowledge-update           26bdc477         start  166761 · $0.0840 · 1t · total $6.35
+✓ todo knowledge-update           89941a94         start  167798 · $0.0851 · 1t · total $6.35
+✓ todo knowledge-update           6a27ffc2         start  166173 · $0.0836 · 1t · total $6.68
+✓ todo knowledge-update           7e974930         start  164578 · $0.0825 · 1t · total $6.85
+✓ todo knowledge-update           41698283         start  164969 · $0.0839 · 1t · total $6.85
+✓ todo knowledge-update           f9e8c073         start  167799 · $0.0846 · 1t · total $6.94
+✓ todo knowledge-update           2133c1b5_abs     start  164842 · $0.0831 · 1t · total $6.94
+✓ todo knowledge-update           45dc21b6         start  167002 · $0.0839 · 1t · total $6.94
+✗ todo knowledge-update           852ce960         start  165781 · $0.0836 · 1t · total $6.94
+✓ todo multi-session              a3332713         start  166442 · $0.0836 · 1t · total $7.20
+✗ todo multi-session              51c32626         start  168259 · $0.0849 · 1t · total $7.28
+✓ todo multi-session              c2ac3c61         start  171099 · $0.0862 · 1t · total $7.29
+✗ todo multi-session              46a3abf7         start  168799 · $0.0856 · 1t · total $7.37
+✓ todo multi-session              0100672e         start  170181 · $0.0864 · 1t · total $7.37
+✓ todo knowledge-update           b01defab         start  167549 · $0.0843 · 1t · total $7.54
+✓ todo multi-session              gpt4_a56e767c    start  168499 · $0.0849 · 1t · total $7.71
+✓ todo multi-session              gpt4_31ff4165    start  163504 · $0.0833 · 1t · total $7.71
+✗ todo multi-session              7024f17c         start  168481 · $0.0845 · 1t · total $7.80
+✓ todo multi-session              60472f9c         start  156872 · $0.0790 · 1t · total $7.80
+✓ todo multi-session              7405e8b1         start  168562 · $0.0853 · 1t · total $7.88
+✓ todo multi-session              gpt4_ab202e7f    start  169060 · $0.0869 · 1t · total $8.14
+✗ todo multi-session              d851d5ba         start  166401 · $0.0846 · 1t · total $8.31
+✗ todo multi-session              gpt4_2ba83207    start  168968 · $0.0861 · 1t · total $8.31
+✓ todo multi-session              2e6d26dc         start  164679 · $0.0840 · 1t · total $8.32
+✓ todo multi-session              1c549ce4         start  168310 · $0.0848 · 1t · total $8.32
+✗ todo multi-session              37f165cf         start  168863 · $0.0852 · 1t · total $8.40
+✓ todo multi-session              27016adc         start  171187 · $0.0860 · 1t · total $8.49
+✓ todo single-session-assistant   e9327a54         start  165692 · $0.0834 · 1t · total $8.75
+✓ todo multi-session              e25c3b8d         start  169255 · $0.0856 · 1t · total $8.75
+✓ todo multi-session              eeda8a6d_abs     start  166051 · $0.0840 · 1t · total $8.75
+✓ todo single-session-assistant   71a3fd6b         start  166902 · $0.0841 · 1t · total $8.92
+✓ todo multi-session              gpt4_f2262a51    start  165794 · $0.0841 · 1t · total $8.92
+! rein bbf86515: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-assistant   8752c811         start  166578 · $0.0834 · 1t · total $9.00
+✓ todo single-session-assistant   ceb54acb         start  167329 · $0.0843 · 1t · total $9.09
+! todo 18dcd5a5: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo dc439ea3: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo e3fc4d6e: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo f523d9fe: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 561fabcd: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-assistant   778164c6         start  160411 · $0.0812 · 1t · total $9.26
+✓ todo single-session-assistant   c4f10528         start  169438 · $0.0851 · 1t · total $9.26
+! todo e8a79c70: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo c8f1aeed: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 4c36ccef: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo a40e080f: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-assistant   cc539528         start  166034 · $0.0832 · 1t · total $9.34
+! todo 352ab8bd: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 3e321797: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 35a27287: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 1d4e3b97: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 57f827a0: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-assistant   488d3006         start  169985 · $0.0863 · 1t · total $9.60
+✓ todo single-session-assistant   8aef76bc         start  169006 · $0.0846 · 1t · total $9.60
+✓ todo single-session-preference  a89d7624         start  166414 · $0.0852 · 1t · total $9.61
+✓ todo single-session-preference  07b6f563         start  168133 · $0.0850 · 1t · total $9.69
+! todo 95228167: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo afdc33df: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 06878be2: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 1a1907b4: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-preference  505af2f5         start  169727 · $0.0860 · 1t · total $9.78
+! todo 8a2466db: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 0edc2aef: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✗ todo single-session-preference  38146c39         start  167871 · $0.0845 · 1t · total $9.87
+! todo 06f04340: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 1da05512: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-preference  75832dbd         start  166983 · $0.0848 · 1t · total $10.04
+! todo 195a1a1b: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo fca70973: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-user        6f9b354f         start  171004 · $0.0857 · 1t · total $10.13
+✗ todo single-session-preference  d6233ab6         start  168477 · $0.0852 · 1t · total $10.14
+! todo 0862e8bf: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-user        caf9ead2         start  167520 · $0.0840 · 1t · total $10.30
+✗ todo single-session-preference  09d032c9         start  166593 · $0.0836 · 1t · total $10.31
+! todo b320f3f8: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 66f24dbb: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-user        3d86fd0a         start  167498 · $0.0840 · 1t · total $10.47
+✓ todo single-session-user        1faac195         start  167735 · $0.0840 · 1t · total $10.47
+! todo 6b168ec8: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 8e9d538c: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 58ef2f1c: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-user        545bd2b5         start  163915 · $0.0822 · 1t · total $10.56
+! todo 36580ce8: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-user        577d4d32         start  168027 · $0.0843 · 1t · total $10.64
+! todo f4f1d8a4_abs: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 6ade9755: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 1e043500: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo single-session-user        853b0a1d         start  167711 · $0.0841 · 1t · total $10.73
+! todo c14c00dd: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 19b5f2b3_abs: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 86b68151: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo temporal-reasoning         b46e15ee         start  166725 · $0.0843 · 1t · total $10.90
+✓ todo temporal-reasoning         gpt4_8279ba02    start  163290 · $0.0819 · 1t · total $10.90
+! todo gpt4_c27434e8_abs: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo gpt4_4ef30696: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo gpt4_a2d1d1f6: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo temporal-reasoning         e4e14d04         start  167424 · $0.0852 · 1t · total $11.07
+✓ todo temporal-reasoning         gpt4_e061b84f    start  167061 · $0.0851 · 1t · total $11.07
+! todo gpt4_d9af6064: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo b9cfe692: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo 4dfccbf7: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo temporal-reasoning         gpt4_fe651585_abs start  168086 · $0.0846 · 1t · total $11.16
+! todo 9a707b81: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo temporal-reasoning         982b5123         start  169956 · $0.0861 · 1t · total $11.33
+! todo gpt4_ec93e27f: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo eac54add: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo temporal-reasoning         a3045048         start  165997 · $0.0838 · 1t · total $11.33
+! todo eac54adc: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+! todo gpt4_7a0daae1: 429 429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit of 5,000,000 input tokens per minute (org: a1d21f67-
+✓ todo temporal-reasoning         gpt4_59149c77    start  166600 · $0.0843 · 1t · total $11.42
+✓ todo temporal-reasoning         bbf86515         start  164668 · $0.0828 · 1t · total $11.50
+spent $11.50 (compile $4.87 in 9581 calls)
+✓ todo single-session-assistant   18dcd5a5         start  169156 · $0.0846 · 1t · total $0.09
+✓ todo single-session-assistant   dc439ea3         start  167697 · $0.0843 · 1t · total $0.17
+✓ todo single-session-assistant   e3fc4d6e         start  167029 · $0.0841 · 1t · total $0.26
+✓ rein temporal-reasoning         bbf86515         start    2414 · $0.0004 · 1t · total $0.35
+✓ todo single-session-assistant   f523d9fe         start  170312 · $0.0854 · 1t · total $0.35
+✓ todo single-session-assistant   e8a79c70         start  171447 · $0.0860 · 1t · total $0.43
+✓ todo single-session-assistant   4c36ccef         start  168193 · $0.0841 · 1t · total $0.60
+✓ todo single-session-assistant   561fabcd         start  167642 · $0.0845 · 1t · total $0.60
+✓ todo single-session-assistant   a40e080f         start  166776 · $0.0834 · 1t · total $0.69
+✓ todo single-session-assistant   c8f1aeed         start  165094 · $0.0830 · 1t · total $0.77
+✓ todo single-session-assistant   352ab8bd         start  167258 · $0.0844 · 1t · total $0.95
+✓ todo single-session-assistant   3e321797         start  171709 · $0.0863 · 1t · total $0.95
+✗ todo single-session-preference  35a27287         start  165005 · $0.0827 · 1t · total $1.03
+✓ todo single-session-preference  1d4e3b97         start  166535 · $0.0841 · 1t · total $1.12
+✗ todo single-session-preference  57f827a0         start  168699 · $0.0852 · 1t · total $1.21
+✓ todo single-session-preference  95228167         start  165192 · $0.0847 · 1t · total $1.38
+✓ todo single-session-preference  afdc33df         start  171367 · $0.0869 · 1t · total $1.39
+✓ todo single-session-preference  1a1907b4         start  168822 · $0.0863 · 1t · total $1.48
+✓ todo single-session-preference  06878be2         start  168961 · $0.0862 · 1t · total $1.57
+✓ todo single-session-preference  8a2466db         start  168822 · $0.0852 · 1t · total $1.65
+✗ todo single-session-preference  0edc2aef         start  168381 · $0.0847 · 1t · total $1.74
+✓ todo single-session-preference  06f04340         start  166252 · $0.0841 · 1t · total $1.83
+✓ todo single-session-preference  1da05512         start  171200 · $0.0867 · 1t · total $2.00
+✗ todo single-session-preference  195a1a1b         start  165866 · $0.0840 · 1t · total $2.01
+✓ todo single-session-user        0862e8bf         start  160849 · $0.0806 · 1t · total $2.17
+✓ todo single-session-preference  fca70973         start  165509 · $0.0846 · 1t · total $2.18
+✓ todo single-session-user        b320f3f8         start  164422 · $0.0825 · 1t · total $2.26
+✓ todo single-session-user        66f24dbb         start  164840 · $0.0827 · 1t · total $2.35
+✓ todo single-session-user        8e9d538c         start  166339 · $0.0834 · 1t · total $2.43
+✓ todo single-session-user        6b168ec8         start  170751 · $0.0855 · 1t · total $2.52
+✓ todo single-session-user        36580ce8         start  163365 · $0.0818 · 1t · total $2.60
+✗ todo single-session-user        58ef2f1c         start  163471 · $0.0824 · 1t · total $2.69
+✓ todo single-session-user        f4f1d8a4_abs     start  168110 · $0.0846 · 1t · total $2.77
+✓ todo single-session-user        1e043500         start  168498 · $0.0843 · 1t · total $2.94
+✓ todo single-session-user        6ade9755         start  166735 · $0.0839 · 1t · total $2.94
+✓ todo single-session-user        19b5f2b3_abs     start  164703 · $0.0828 · 1t · total $3.11
+✓ todo single-session-user        c14c00dd         start  168093 · $0.0844 · 1t · total $3.11
+✓ todo single-session-user        86b68151         start  166207 · $0.0833 · 1t · total $3.20
+✓ todo temporal-reasoning         gpt4_c27434e8_abs start  170392 · $0.0858 · 1t · total $3.29
+✓ todo temporal-reasoning         gpt4_4ef30696    start  167549 · $0.0844 · 1t · total $3.37
+✓ todo temporal-reasoning         gpt4_a2d1d1f6    start  169179 · $0.0849 · 1t · total $3.46
+✓ todo temporal-reasoning         gpt4_d9af6064    start  166891 · $0.0843 · 1t · total $3.54
+✓ todo temporal-reasoning         b9cfe692         start  167343 · $0.0843 · 1t · total $3.63
+✓ todo temporal-reasoning         4dfccbf7         start  165676 · $0.0839 · 1t · total $3.71
+✗ todo temporal-reasoning         9a707b81         start  166974 · $0.0851 · 1t · total $3.80
+✓ todo temporal-reasoning         gpt4_7a0daae1    start  169976 · $0.0859 · 1t · total $3.89
+✓ todo temporal-reasoning         gpt4_ec93e27f    start  166286 · $0.0839 · 1t · total $4.06
+✗ todo temporal-reasoning         eac54add         start  165285 · $0.0833 · 1t · total $4.06
+✓ todo temporal-reasoning         eac54adc         start  168852 · $0.0854 · 1t · total $4.14
+spent $4.14 (compile $0.00 in 5 calls)

@@ -87,6 +87,7 @@ retracted stays here.
 | 4 | Compiling when something is written answers what retrieval alone cannot: stale data, today's facts about a person, rules tied to data. | **Held** | RAG and RAG-with-search as rivals, the same tools and notes for all, a 2025 price list left in the files as a trap, 10 questions unseen by any version (v2, v3). | Opus on unseen questions: 100 % vs 90 % (6–0, p = 0.031). On the stale price, RAG was right 13 % of the time; Rein 100 %. |
 | 5 | Rein can read less than RAG and still be right more often. | **Held** | Four cuts measured one by one (v5, v6), with 10 more unseen questions built to break the table trim. | v6: 0.85–0.95× RAG's tokens, 0.93–0.97× its cold cost, 51–4 and 32–1 against it. |
 | 6 | Writing table rows in TOON instead of JSON saves meaningfully. | **Not supported** | The same condition with TOON and with JSON rows (v1, v2). | No change in accuracy, under 5 % fewer input tokens: Rein already brings few rows. |
+| 7 | Reading in pieces is enough for an agent's memory of long conversations. | **Not supported** | LongMemEval (ICLR 2025), the public memory benchmark: 120 questions sampled by type from `longmemeval_s_cleaned`, about 167,000 tokens of chat history each, Haiku 5.5, graded with the benchmark's own prompts (by Claude Opus 5.5, not GPT-4o). Preregistered in `bench/PREREGISTRO-lme.md`. | The whole history: 85.8 %. Rein: 72.5 %, losing 5–21 in pairs (p = 0.0025), level with RAG (70.8 %). Rein fails where answers gather many sessions: 35 % vs 70 % on multi-session questions. It reads 1.6 % of the tokens and costs $0.052 vs $0.084 per question, compile included. |
 
 What did not reach its preregistered goal, and was reported as such:
 
@@ -136,6 +137,8 @@ And what it is worth:
 - **Scale and cost.** About 10,700 runs from v1 to v6, about $125 in API costs. Every answer, token count and cost is in `bench/runs/*/runs.jsonl` and `bench/v1/results/`.
 
 ## What it does not show
+
+- **Long conversational memory is a weak spot, measured.** On LongMemEval, the public memory benchmark, Rein scored 72.5 % against 85.8 % for the whole history (thesis 7). Questions that gather many sessions need to see them all, and 8 pieces are not enough. Rein is built and measured for what a business knows, not for walking a long chat history.
 
 - **One business, one language.** One invented store, in Spanish, with single-turn questions. Rein ships English texts, but they are not measured.
 - **Not compared with market products or public benchmarks yet.** The rivals are techniques built inside the bench (stuffing, RAG, RAG with search), not products such as Mem0, Zep, Letta or a hosted RAG, and not public benchmarks such as LongMemEval or LoCoMo. Published studies point the same way (`bench/ESTADO-DEL-ARTE.md`), but their numbers are not comparable with these.

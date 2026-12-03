@@ -1,0 +1,117 @@
+{
+  "accuracy": [
+    {
+      "cond": "todo",
+      "name": "the whole history",
+      "accuracy": 1,
+      "low": 0.6096569663469354,
+      "high": 0.9999999999999999,
+      "runs": 6
+    },
+    {
+      "cond": "rag",
+      "name": "RAG",
+      "accuracy": 1,
+      "low": 0.6096569663469354,
+      "high": 0.9999999999999999,
+      "runs": 6
+    },
+    {
+      "cond": "rein",
+      "name": "Rein",
+      "accuracy": 1,
+      "low": 0.6096569663469354,
+      "high": 0.9999999999999999,
+      "runs": 6
+    }
+  ],
+  "types": [
+    {
+      "type": "knowledge-update",
+      "cells": [
+        "100.0 %",
+        "100.0 %",
+        "100.0 %"
+      ]
+    },
+    {
+      "type": "multi-session",
+      "cells": [
+        "100.0 %",
+        "100.0 %",
+        "100.0 %"
+      ]
+    },
+    {
+      "type": "single-session-assistant",
+      "cells": [
+        "100.0 %",
+        "100.0 %",
+        "100.0 %"
+      ]
+    },
+    {
+      "type": "single-session-preference",
+      "cells": [
+        "100.0 %",
+        "100.0 %",
+        "100.0 %"
+      ]
+    },
+    {
+      "type": "single-session-user",
+      "cells": [
+        "100.0 %",
+        "100.0 %",
+        "100.0 %"
+      ]
+    },
+    {
+      "type": "temporal-reasoning",
+      "cells": [
+        "100.0 %",
+        "100.0 %",
+        "100.0 %"
+      ]
+    }
+  ],
+  "pairs": {
+    "rein-todo": {
+      "wins": 0,
+      "losses": 0,
+      "ties": 6,
+      "p": 1
+    },
+    "rein-rag": {
+      "wins": 0,
+      "losses": 0,
+      "ties": 6,
+      "p": 1
+    },
+    "rag-todo": {
+      "wins": 0,
+      "losses": 0,
+      "ties": 6,
+      "p": 1
+    }
+  },
+  "tokens": {
+    "todo": 168469.5,
+    "rag": 2288,
+    "rein": 2736.5
+  },
+  "cost": {
+    "todo": {
+      "answer": 0.08496725,
+      "total": 0.08496725
+    },
+    "rag": {
+      "answer": 0.0003756333333333333,
+      "total": 0.0003756333333333333
+    },
+    "rein": {
+      "answer": 0.00043056666666666665,
+      "total": 0.049693049999999996
+    }
+  }
+}
