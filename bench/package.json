@@ -5,7 +5,8 @@
   "description": "Rein's bench: the preregistered experiments behind its theses, with every answer kept",
   "scripts": {
     "run": "node --env-file-if-exists=.env src/run2.mjs",
-    "analyze": "node src/analyze-v6.mjs"
+    "analyze": "node src/analyze-v6.mjs",
+    "charts": "node src/charts.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

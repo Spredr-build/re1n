@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://spredr.cloud">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/spredr-mark-white.svg">
+      <img src="docs/brand/spredr-mark.svg" width="72" height="72" alt="spredr">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">Rein</h1>
 
 <p align="center"><b>Context for agents as an index, not a deposit.</b><br>
@@ -26,6 +35,13 @@ everything into the prompt and against RAG, with Claude Haiku 5.5 and Claude Opu
 
 Rein against RAG, the same question, size and round, in pairs: Haiku **51 wins, 4 losses**; Opus **32 wins, 1 loss**
 (sign test, p < 0.001). The table's limits are in [What it does not show](#what-it-does-not-show).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/tokens-dark.svg">
+    <img src="docs/charts/tokens-light.svg" width="800" alt="What a task reads before thinking as the files grow from 11 KB to 489 KB: everything in the prompt climbs to 305,556 tokens; RAG stays near 4,164 and Rein near 3,624.">
+  </picture>
+</p>
 
 ## Contents
 
@@ -79,6 +95,31 @@ What did not reach its preregistered goal, and was reported as such:
 - **horse-5a (v5):** 1.18× at the smallest size against 1.1×.
 - **horse-4 (v4):** 1.28× against 1.2×. It was packaged anyway, by the rule written before the run: no worse than the version before it on any measure.
 
+How the gap with RAG closed, one preregistered step at a time:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/gap-dark.svg">
+    <img src="docs/charts/gap-light.svg" width="800" alt="Tokens read before thinking as a multiple of RAG, at 489 KB: 2.32 in v2, 1.45 in v3, 1.29 in v4, 1.06 in v5a, 0.97 in v5b, 0.87 in v6.">
+  </picture>
+</p>
+
+And what it is worth:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/accuracy-dark.svg">
+    <img src="docs/charts/accuracy-light.svg" width="800" alt="Correct answers on 55 questions. Haiku 5.5: Rein 99.2 %, RAG with search 94.3 %, RAG 89.7 %. Opus 5.5: Rein 99.7 %, RAG with search 97.0 %, RAG 90.3 %.">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/cost-dark.svg">
+    <img src="docs/charts/cost-light.svg" width="800" alt="Dollars per task with Opus 5.5 and 489 KB of files, warm and expired cache: everything in the prompt $0.102 and $1.546; RAG $0.019 and $0.028; Rein $0.017 and $0.026.">
+  </picture>
+</p>
+
 ## How it was measured
 
 - **The world.** A business that does not exist, generated the same way every time from a seed: catalogs, policies, sites, procedures, customers with dated notes, and up to 6,000 orders. From v2 on it is «messy»: catalogs as tables with no sections, policies without headings, all sites in one file, and last year's price list left in place with different prices for the very products the questions ask about.
@@ -97,6 +138,7 @@ What did not reach its preregistered goal, and was reported as such:
 ## What it does not show
 
 - **One business, one language.** One invented store, in Spanish, with single-turn questions. Rein ships English texts, but they are not measured.
+- **Not compared with market products or public benchmarks yet.** The rivals are techniques built inside the bench (stuffing, RAG, RAG with search), not products such as Mem0, Zep, Letta or a hosted RAG, and not public benchmarks such as LongMemEval or LoCoMo. Published studies point the same way (`bench/ESTADO-DEL-ARTE.md`), but their numbers are not comparable with these.
 - **One author.** The same person wrote the store, the questions, the checks and Rein. Preregistration and unseen questions reduce this bias; they do not remove it.
 - **No embeddings rival.** RAG here searches by words (BM25), not by meaning. A RAG with embeddings would find some answers ours missed.
 - **The table trim and listing questions.** With Haiku, the trim lost 3 times on «what kinds of paint do you sell?» (0–3 against horse-4 on unseen questions, p = 0.25, not significant). Questions that ask to list want the whole table: if your agent asks many, try `trimTables: false`.
@@ -141,6 +183,7 @@ engine/   @spredr/rein: compile, context, memory, the MCP server and the CLI. No
 bench/    the experiments: the generated world, the conditions, the runners, the analyses, the preregistrations
           (PREREGISTRO-v2 … v6), the results (RESULTS.md), the state of the art (ESTADO-DEL-ARTE.md), and every answer.
 bench/v1/ the first version, frozen with the code that graded it.
+docs/     the charts in this README (drawn from bench/runs by bench/src/charts.mjs) and spredr's mark.
 ```
 
 The research documents in `bench/` are in Spanish, as they were written.
@@ -149,6 +192,7 @@ To reproduce the analyses without spending anything:
 
 ```sh
 cd bench && npm install && npm run analyze                 # v5 and v6, graded again from the stored answers
+node src/charts.mjs                                       # the README's charts, from those numbers
 node src/analyze2.mjs runs/v2-haiku runs/v2-opus          # v2
 cd v1 && node src/analyze.mjs results/results-v2-haiku results/results-v2-opus --drop=cotizacion --set=dev
 ```
@@ -164,3 +208,15 @@ in dollars and stops starting runs when the budget is spent.
 4. Another domain and another language.
 
 Status: private, inside spredr. License to be decided.
+
+---
+
+<p align="center">
+  <a href="https://spredr.cloud">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/spredr-mark-white.svg">
+      <img src="docs/brand/spredr-mark.svg" width="40" height="40" alt="spredr">
+    </picture>
+  </a><br>
+  <sub>Rein is part of <a href="https://spredr.cloud">spredr</a>. The spredr name and mark belong to Candhrly, LLC.</sub>
+</p>
