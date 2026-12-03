@@ -12,6 +12,10 @@ use std::collections::HashMap;
 use unicode_normalization::UnicodeNormalization;
 
 const CONTENT_MOST: usize = 60_000;
+/// A note goes in every context that shows its file, and the model writes past the words it is asked for (up to 71
+/// for 12 in the bench). Eight times what is asked never cut a measured note, and bounds one that runs away or that a
+/// document talked into saying more.
+const NOTE_SLACK: usize = 8;
 
 pub struct Compile<'a> {
     pub docs: &'a [File],
@@ -61,7 +65,7 @@ impl<'a> Compile<'a> {
             }
             let head: String = file.text.chars().take(CONTENT_MOST).collect();
             let content = format!("{}: {}\n\n{head}", say.file, file.path);
-            let note = one_line(&ask.ask(&say.note(self.note_words), &content)?);
+            let note = capped(&one_line(&ask.ask(&say.note(self.note_words), &content)?), self.note_words * NOTE_SLACK);
             let questions = trim(&ask.ask(say.questions, &content)?).to_owned();
             asked += 2;
             docs.push(Doc { path: file.path.clone(), hash, text: file.text.clone(), note, questions });
@@ -119,6 +123,10 @@ impl<'a> Compile<'a> {
             rules,
         })
     }
+}
+
+fn capped(line: &str, most: usize) -> String {
+    line.split(' ').take(most).collect::<Vec<_>>().join(" ")
 }
 
 fn one_line(text: &str) -> String {

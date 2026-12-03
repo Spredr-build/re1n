@@ -1,0 +1,11 @@
+CPU(s):                                  16
+Model name:                              AMD Ryzen 7 7700X 8-Core Processor
+CPU(s) scaling MHz:                      88%
+CPU max MHz:                             5575.8662
+CPU min MHz:                             403.0750
+               total        used        free      shared  buff/cache   available
+Mem:              29          19           1           5          15          10
+7.0.0-44-generic
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+v24.22.1
+ 18:34:41 up  3:39,  1 user,  load average: 4.74, 6.64, 4.30

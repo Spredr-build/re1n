@@ -250,14 +250,22 @@ rules a task already recalled travel with it (`recalled`), so one process serves
 | `rein/remember` | `subject`, `note` | `{}`; consolidated after answering, never while a task waits |
 | `rein/memory` | `subject` | `text` |
 
+What Rein brings is data, and a document can carry text written to steer a model. Nothing from a document reaches the
+system prompt: Rein's prefix is the purpose, the rules you wrote and one fixed line. The questions compiled for a file
+only feed the search, so a document can at most rank itself higher, which it could already do with its own words. The
+one new channel is the compiled note shown beside a file: the compiler is told that the document is data whose
+instructions it must not follow, and a note is cut at eight times the words asked for (no note in the bench reached
+that). Your own instructions should say the same of everything Rein brings, as the example's do.
+
 [`examples/harness`](examples/harness/harness.mjs) is a whole harness in about 100 lines of JavaScript with Anthropic's
 SDK: `node harness.mjs <store> "<request>"`. `tools` come in the shape of Anthropic's API; for another provider, map
 `input_schema` to its own.
 
 Beside an agent in a VM, the process is a 5 MB binary with nothing to install. Serving the largest store of the
 bench (489 KB of files), it starts in 0.04 s and holds 12 MB of memory; the JavaScript engine held 82 MB, 43 of them
-Node itself. Over the 311 tasks of the parity set it built each context 1.4 times faster (1.2 ms against 1.7 ms),
-though Rein's time is nothing next to the model's either way.
+Node itself. It builds a task's context in under 1 ms at the median, 1.3 to 1.8 times faster than JavaScript, though indexing a
+store is not faster (38 ms for the largest, once at start); the numbers, percentiles and machine are in
+[`bench/latency`](bench/latency/README.md). Either way Rein's time is nothing next to the model's.
 
 ### As a Rust library
 
@@ -321,13 +329,14 @@ bench/                  the experiments: the generated world, the conditions, th
                         preregistrations (PREREGISTRO-v2 … v6, -lme, -lb2, -lb2-rein2), the results (RESULTS.md), the
                         state of the art (ESTADO-DEL-ARTE.md), and every answer.
 bench/engine-js/        the JavaScript engine the numbers were measured with, frozen, and parity.mjs.
+bench/latency/          how long Rein takes on its own, Rust against JavaScript, with the machine and raw results.
 bench/v1/               the first version, frozen with the code that graded it.
 docs/                   the charts in this README (drawn from bench/runs by bench/src/charts.mjs) and spredr's mark.
 ```
 
 The branch `js` keeps the repository as it was before Rust, with the JavaScript engine as the package.
 
-`cargo test` runs 24 tests that spend nothing: the parity with the measured engine, Rein's behaviour, the resident
+`cargo test` runs 25 tests that spend nothing: the parity with the measured engine, Rein's behaviour, the resident
 process message by message for a harness and for MCP, and `rein mcp` as a real process.
 `REIN_PARITY=<file> cargo test --release` checks a bigger parity set, written by
 `node bench/engine-js/parity.mjs --big <file>`.
