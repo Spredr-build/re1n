@@ -58,6 +58,22 @@ Ninguna pieza es nueva. Lo que sí es nuestro es tenerlas juntas y por defecto e
 - **Qué dicen:** las cifras de 2026 (Mem0 92,5–94,4 %, Zep 71–95 %) las reporta cada proveedor, con configuraciones distintas, y no son comparables entre sí.
 - **Qué tomamos:** correr horse en un benchmark público sería la mejor forma de compararnos fuera de nuestro banco. LongMemEval-S tiene unos 115.000 tokens de historia por pregunta, así que es caro: hay que presupuestarlo.
 
+## Lo que hace RAG para acertar (investigado el 3 de diciembre, para no reinventar)
+
+| Patrón | Qué hace | Evidencia | Para Rein |
+|---|---|---|---|
+| Pedazo chico para buscar, grande para leer (small-to-big, parent document, sentence window) | Se busca con pedazos chicos, que son precisos, y al modelo se le muestra el pedazo con sus vecinos o su sección | Patrón estándar de LangChain y LlamaIndex; la evidencia publicada es floja | Coincide con nuestros datos: RAG con pedazos grandes le gana a RAG con pedazos chicos 18 a 10 en LongBench, con la misma búsqueda. Rein busca y muestra pedazos de 900 caracteres |
+| Más contexto (top-k o presupuesto mayor) | Más pedazos por pregunta | Los estudios fijan 256 a 512 tokens y k de 4 a 10, sin un barrido claro | Rein lee unos 4.000 tokens reales; nunca barrimos el presupuesto |
+| Diversidad (MMR) | Cada pedazo elegido descuenta su parecido con los ya elegidos | DF-RAG: hasta 4 % sobre RAG simple | Para varios documentos. 4 % está por debajo del ruido que podemos ver con 45 preguntas |
+| Varias consultas fusionadas (RAG-Fusion, RRF) | Se busca con variantes de la pregunta y se fusionan los rankings | DMQR-RAG: varias consultas suelen ganarle a una | Buscar cada opción por separado es la versión sin modelo |
+| Búsqueda híbrida (BM25 + embeddings) y reranking | Dos búsquedas fusionadas y un modelo que reordena | Mejora el recall; el reranking mejora los primeros puestos | Pide un proveedor de embeddings o un modelo que reordene: dependencia y costo por tarea |
+
+Fuentes: [LongBench v2](https://arxiv.org/pdf/2412.15204), [Best practices de RAG](https://arxiv.org/html/2501.07391v1),
+[DF-RAG](https://arxiv.org/html/2601.17212v1), [DMQR-RAG](https://arxiv.org/html/2411.13154v1),
+[Parent document retriever](https://python.langchain.com/docs/how_to/parent_document_retriever),
+[Pedazo chico, contexto grande](https://barkingiguana.com/writing/parent-document-retrieval-small-chunks-big-context/),
+[BM25S](https://arxiv.org/abs/2407.03618).
+
 ## Qué probar para mejorar horse
 
 En orden de costo, de menor a mayor. Cada uno se preregistra antes de correrlo, como la v2 y la v3.

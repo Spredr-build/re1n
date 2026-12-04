@@ -274,3 +274,19 @@ fn an_index_written_once_is_read_back_and_answers_the_same() {
     let request = Request::new("¿Devoluciones de electrodomésticos?");
     assert_eq!(rebuilt.context(request).first, Rein::new(other, Options::default()).context(request).first);
 }
+
+#[test]
+fn around_brings_the_neighbours_of_each_piece_found_from_the_same_file() {
+    let text = (0..40)
+        .map(|at| format!("Paragraph {at} talks about item {at} and nothing else at all, for a while longer."))
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    let store = Compile::new(&[File::new("notes.md", text)]).lang(Lang::En).run(&mut Fake::default()).unwrap();
+    let alone = Rein::new(store.clone(), Options { budget: 400, ..Options::default() });
+    let around = Rein::new(store, Options { budget: 400, around: 1, ..Options::default() });
+    let request = Request::new("item 17");
+    let (alone, around) = (alone.context(request), around.context(request));
+    assert!(alone.first.contains("item 17") && around.first.contains("item 17"));
+    let sixteen = "Paragraph 16 talks";
+    assert!(around.first.contains(sixteen) || around.first.contains("Paragraph 18 talks"), "{}", around.first);
+}

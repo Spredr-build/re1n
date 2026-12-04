@@ -116,7 +116,12 @@ async function setup(cond, item) {
   }
   // rust: Rein 0.2 served by the Rust binary (`rein serve`) from the index `rein compile` wrote, over the same stores
   // rein2 compiled (the cache answers, so compiling costs nothing). Rein 0.2's purpose goes before its prefix, as in rein2.
-  if (cond === 'rust') return rustSetup(item);
+  // a repetition (`@2`, `@3`) is the same condition run again: Haiku answers otherwise on the same input about 6 times
+  // in 45 (PREREGISTRO-lb2-leer-mas.md)
+  if (/@\d+$/.test(cond)) return setup(cond.replace(/@\d+$/, ''), item);
+  // rust-b<budget>-a<around>: rein serve reading more, and with the neighbours of each piece found
+  const reading = cond.match(/^rust(?:-b(\d+))?(?:-a(\d+))?$/);
+  if (reading) return rustSetup(item, [...(reading[1] ? ['--budget', reading[1]] : []), ...(reading[2] ? ['--around', reading[2]] : [])]);
   // rein2again: rein2 run a second time, to see how often the same model on the same input answers otherwise
   if (cond === 'rein2again') return setup('rein2', item);
   if (cond === 'rein') throw new Error('rein is Rein 0.1, measured at commit a48468f; this engine is 0.2 (rein2)');
@@ -132,7 +137,7 @@ async function setup(cond, item) {
 
 const REIN_BIN = new URL('../../target/release/rein', import.meta.url).pathname;
 const PURPOSE = 'You answer questions about a long text. Ask for more of it with the knowledge tool when the pieces you have are not enough.';
-async function rustSetup(item) {
+async function rustSetup(item, flags = []) {
   const bill = { dollars: 0 };
   const store = await compile({ docs: partsOf(item), rules: [], ask: (system, content, options) => cachedAsk(system, content, options, bill), lang: 'en' });
   const dir = `${HERE}rust-stores/${item._id}`;
@@ -142,7 +147,7 @@ async function rustSetup(item) {
   writeFileSync(`${dir}/.rein/store.json`, JSON.stringify({ ...store, docs: store.docs.map((doc) => ({ ...doc, path: `${doc.path}.md` })) }));
   const compiled = spawnSync(REIN_BIN, ['compile', `${dir}/docs`, '--store', `${dir}/.rein`, '--lang', 'en'], { env: { ...process.env, ANTHROPIC_API_KEY: '', ANTHROPIC_AUTH_TOKEN: '' }, encoding: 'utf8' });
   if (compiled.status !== 0 || !existsSync(`${dir}/.rein/index.json`)) throw new Error(`rein compile: ${compiled.stderr}`);
-  const child = spawn(REIN_BIN, ['serve', '--store', `${dir}/.rein`], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const child = spawn(REIN_BIN, ['serve', '--store', `${dir}/.rein`, ...flags], { stdio: ['pipe', 'pipe', 'inherit'] });
   const waiting = new Map();
   let last = 0;
   createInterface({ input: child.stdout }).on('line', (line) => { const reply = JSON.parse(line); waiting.get(reply.id)(reply); waiting.delete(reply.id); });
@@ -190,7 +195,7 @@ async function pool(jobs, width) {
 mkdirSync(out, { recursive: true });
 const file = `${out}/runs.jsonl`;
 const done = new Set(existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((row) => !row.error).map((row) => `${row.cond} ${row.id}`) : []);
-for (const cond of ['rein', 'rein2', 'rein2again', 'rust', 'rag', 'rag2', 'rag2b', 'todo'].filter((one) => conds.includes(one))) {
+for (const cond of conds) {
   const jobs = questions.filter((item) => !done.has(`${cond} ${item._id}`)).map((item) => async () => {
     if (spent >= budget) { console.log(`· budget reached ($${spent.toFixed(2)}): ${cond} ${item._id} not run`); return; }
     try {
@@ -205,7 +210,7 @@ for (const cond of ['rein', 'rein2', 'rein2again', 'rust', 'rag', 'rag2', 'rag2b
       if (/usage limits/.test(String(error.message))) spent = budget;
     }
   });
-  await pool(jobs, cond === 'todo' ? parallelTodo : parallel);
+  await pool(jobs, cond.startsWith('todo') ? parallelTodo : parallel);
 }
 if (compileBill.calls) writeFileSync(`${out}/compile.json`, JSON.stringify(compileBill));
 console.log(`spent $${spent.toFixed(2)} (compile $${compileBill.dollars.toFixed(2)} in ${compileBill.calls} calls)`);

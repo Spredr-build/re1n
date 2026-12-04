@@ -5,6 +5,8 @@
 //! rein context "<request>" [--subject name] [--store .rein]
 //! rein serve [--store .rein]       for the harness that calls the model
 //! rein mcp [--store .rein]         for an MCP client
+//!   serve takes --budget <tokens> (2000) and --around <pieces> (0): how much a task reads, and how many
+//!   neighbours come with each piece found
 //! ```
 
 mod args;
@@ -23,12 +25,19 @@ const USAGE: &str = "rein compile <folder> | rein context \"<request>\" | rein s
 fn main() -> ExitCode {
     let args = Args::parse(std::env::args().skip(1));
     let dir = PathBuf::from(args.flag("store").unwrap_or(".rein"));
+    let reading = match reading(&args) {
+        Ok(options) => options,
+        Err(message) => {
+            eprintln!("{message}");
+            return ExitCode::FAILURE;
+        }
+    };
     let done = match args.command.as_str() {
         "compile" => compile(&args, &dir),
         "context" => context(&args, &dir),
         "serve" => serve(&dir, |store, index, memory| match index {
-            Some(index) => Server::harness_indexed(store, index, memory, Options::default()),
-            None => Server::harness(store, memory, Options::default()),
+            Some(index) => Server::harness_indexed(store, index, memory, reading.clone()),
+            None => Server::harness(store, memory, reading.clone()),
         }),
         "mcp" => serve(&dir, |store, index, memory| match index {
             Some(index) => Server::mcp_indexed(store, index, memory),
@@ -110,6 +119,15 @@ fn serve(dir: &Path, start: impl FnOnce(Store, Option<Index>, Memory) -> Server)
         server = server.ask(ask);
     }
     server.serve(std::io::stdin().lock(), std::io::stdout().lock()).map_err(|error| error.to_string())
+}
+
+/// How much a task reads, from `--budget` and `--around`.
+fn reading(args: &Args) -> Result<Options, String> {
+    let number = |name: &str, default: usize| {
+        args.flag(name).map_or(Ok(default), |text| text.parse().map_err(|_| format!("--{name} takes a number")))
+    };
+    let base = Options::default();
+    Ok(Options { budget: number("budget", base.budget)?, around: number("around", base.around)?, ..base })
 }
 
 /// Without a key, compiling still works when nothing changed; it fails only when there is something to ask.

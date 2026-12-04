@@ -26,6 +26,9 @@ pub struct Options {
     pub whole: Option<usize>,
     /// At most this many pieces. `None`: the budget decides.
     pub pieces: Option<usize>,
+    /// Each piece the search finds comes with this many of its neighbours on each side, from the same file, while the
+    /// budget allows: search with small pieces, read with more around them (small-to-big). 0: the piece alone.
+    pub around: usize,
     pub extra_tools: Vec<Tool>,
     /// The files' paths in the prefix.
     pub list_paths: bool,
@@ -46,6 +49,7 @@ impl Default for Options {
             budget: 2000,
             whole: None,
             pieces: None,
+            around: 0,
             extra_tools: Vec::new(),
             list_paths: false,
             compact_tools: false,
@@ -222,19 +226,43 @@ impl Rein {
             }
         };
         let cap = self.options.pieces.filter(|&most| most > 0);
+        let around = if among.is_none() { self.options.around } else { 0 };
         let mut chosen = Vec::new();
+        let mut taken = HashSet::new();
         let mut used = 0usize;
         for at in ranked {
             if cap.is_some_and(|most| chosen.len() >= most) {
                 break;
             }
-            if used.saturating_add(self.cost[at]) > within {
+            if taken.contains(&at) || used.saturating_add(self.cost[at]) > within {
                 continue;
             }
             chosen.push(at);
+            taken.insert(at);
             used += self.cost[at];
+            for near in self.neighbours(at, around) {
+                if cap.is_some_and(|most| chosen.len() >= most) {
+                    break;
+                }
+                if !taken.contains(&near) && used.saturating_add(self.cost[near]) <= within {
+                    chosen.push(near);
+                    taken.insert(near);
+                    used += self.cost[near];
+                }
+            }
         }
         chosen
+    }
+
+    /// The pieces of the same file up to `distance` away from `at`, nearest first, the one after before the one before.
+    fn neighbours(&self, at: usize, distance: usize) -> Vec<usize> {
+        let path = &self.pieces[at].path;
+        let same = |near: usize| self.pieces.get(near).is_some_and(|piece| piece.path == *path);
+        (1..=distance)
+            .flat_map(|step| [at.checked_add(step), at.checked_sub(step)])
+            .flatten()
+            .filter(|&near| same(near))
+            .collect()
     }
 
     /// Pieces grouped by file, the file with the best piece first, and inside each file in the file's own order.
