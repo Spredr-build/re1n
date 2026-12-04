@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const HERE = new URL('.', import.meta.url).pathname;
 const BASE = process.env.BASE ?? 'rust';
-const CONDS = [['rag', 'RAG'], ['rust', 'Rein 0.2 (2.000)'], ['rust-b4000-a1', 'presupuesto 4.000, vecinos 1'], ['rust-b8000-a1', 'presupuesto 8.000, vecinos 1']];
+const CONDS = [['rag', 'RAG'], ['rust', 'Rein 0.2 (2.000)'], ['rust-b4000-a1', 'presupuesto 4.000, vecinos 1'], ['rust-b8000-a1', 'presupuesto 8.000, vecinos 1'], ['rust-nn', 'Rein 0.2 sin notas'], ['rust-b4000-a1-nn', '4.000 con vecinos, sin notas']];
 const SETS = process.env.SET === 'confirm'
   ? [['confirm', 'las de confirmación', (row) => row.set === 'confirm']]
   : [['all', 'las 135', (row) => row.set !== 'confirm'], ['fresh', 'las 45 nuevas', (row) => row.set === 'fresh'], ['dev', 'las 90', (row) => row.set === 'dev']];

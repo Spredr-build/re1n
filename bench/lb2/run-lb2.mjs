@@ -125,8 +125,9 @@ async function setup(cond, item) {
   // in 45 (PREREGISTRO-lb2-leer-mas.md)
   if (/@\d+$/.test(cond)) return setup(cond.replace(/@\d+$/, ''), item);
   // rust-b<budget>-a<around>: rein serve reading more, and with the neighbours of each piece found
-  const reading = cond.match(/^rust(?:-b(\d+))?(?:-a(\d+))?$/);
-  if (reading) return rustSetup(item, [...(reading[1] ? ['--budget', reading[1]] : []), ...(reading[2] ? ['--around', reading[2]] : [])]);
+  // …-nn: the same store with no notes and no questions, as an agent that compiles without a model would have
+  const reading = cond.match(/^rust(?:-b(\d+))?(?:-a(\d+))?(-nn)?$/);
+  if (reading) return rustSetup(item, [...(reading[1] ? ['--budget', reading[1]] : []), ...(reading[2] ? ['--around', reading[2]] : [])], { notes: !reading[3] });
   // rein2again: rein2 run a second time, to see how often the same model on the same input answers otherwise
   if (cond === 'rein2again') return setup('rein2', item);
   if (cond === 'rein') throw new Error('rein is Rein 0.1, measured at commit a48468f; this engine is 0.2 (rein2)');
@@ -142,16 +143,17 @@ async function setup(cond, item) {
 
 const REIN_BIN = new URL('../../target/release/rein', import.meta.url).pathname;
 const PURPOSE = 'You answer questions about a long text. Ask for more of it with the knowledge tool when the pieces you have are not enough.';
-async function rustSetup(item, flags = []) {
+async function rustSetup(item, flags = [], { notes = true } = {}) {
   const bill = { dollars: 0 };
-  const store = await compile({ docs: partsOf(item), rules: [], ask: (system, content, options) => cachedAsk(system, content, options, bill), lang: 'en' });
-  const dir = `${HERE}rust-stores/${item._id}`;
+  const compiled = await compile({ docs: partsOf(item), rules: [], ask: (system, content, options) => cachedAsk(system, content, options, bill), lang: 'en' });
+  const store = notes ? compiled : { ...compiled, docs: compiled.docs.map((doc) => ({ ...doc, note: '', questions: '' })) };
+  const dir = `${HERE}rust-stores/${item._id}${notes ? '' : '-nn'}`;
   mkdirSync(`${dir}/.rein`, { recursive: true });
   mkdirSync(`${dir}/docs/context`, { recursive: true });
   for (const doc of store.docs) writeFileSync(`${dir}/docs/${doc.path}.md`, doc.text);
   writeFileSync(`${dir}/.rein/store.json`, JSON.stringify({ ...store, docs: store.docs.map((doc) => ({ ...doc, path: `${doc.path}.md` })) }));
-  const compiled = spawnSync(REIN_BIN, ['compile', `${dir}/docs`, '--store', `${dir}/.rein`, '--lang', 'en'], { env: { ...process.env, ANTHROPIC_API_KEY: '', ANTHROPIC_AUTH_TOKEN: '' }, encoding: 'utf8' });
-  if (compiled.status !== 0 || !existsSync(`${dir}/.rein/index.json`)) throw new Error(`rein compile: ${compiled.stderr}`);
+  const built = spawnSync(REIN_BIN, ['compile', `${dir}/docs`, '--store', `${dir}/.rein`, '--lang', 'en'], { env: { ...process.env, ANTHROPIC_API_KEY: '', ANTHROPIC_AUTH_TOKEN: '' }, encoding: 'utf8' });
+  if (built.status !== 0 || !existsSync(`${dir}/.rein/index.json`)) throw new Error(`rein compile: ${built.stderr}`);
   const child = spawn(REIN_BIN, ['serve', '--store', `${dir}/.rein`, ...flags], { stdio: ['pipe', 'pipe', 'inherit'] });
   const waiting = new Map();
   let last = 0;
