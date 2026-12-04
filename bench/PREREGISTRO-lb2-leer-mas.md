@@ -51,3 +51,30 @@ por pregunta, con una prueba de permutación de signos (20.000 sorteos, semilla 
 ## Cambios después de escribir esto
 
 (ninguno)
+
+## Resultado (3 de diciembre, después de correr; nada de lo de arriba se cambió)
+
+Todas las corridas terminaron sin errores. Gasto: $3,47. A RAG le faltaron corridas en las 45 nuevas al llegar al tope
+de esa tanda; se completaron después con $0,09, dentro del tope total.
+
+**Las 135, 3 corridas por pregunta (la que cuenta)**
+
+| condición | aciertos (IC 95 %) | arranque (tok) | costo por pregunta | contra Rein 0.2 |
+|---|---|---|---|---|
+| RAG | 55,3 % (47,4–63,0) | 7.827 | $0,0012 | −1,7 puntos (p = 0,67) |
+| Rein 0.2 (2.000) | 57,0 % (49,4–64,9) | 4.234 | $0,0019 | |
+| presupuesto 4.000, vecinos 1 | **62,0 %** (54,6–69,1) | 7.420 | $0,0027 | **+4,9 puntos (p = 0,061)** |
+| presupuesto 8.000, vecinos 1 | 59,3 % (51,4–66,4) | 13.915 | $0,0038 | +2,2 puntos (p = 0,34) |
+
+- **H1: no se cumple por la letra.** La mejor condición, 4.000 con vecinos, gana 4,9 puntos con p = 0,061, por encima
+  del 0,05 fijado. Contra RAG: +6,7 puntos (p = 0,074).
+- **H2, las 45 nuevas:** 4.000 con vecinos 63,0 % contra 51,1 % de Rein 0.2 (+11,9, p = 0,046) y 52,6 % de RAG (+10,4,
+  p = 0,16). En las 90 la diferencia casi desaparece (+1,5, p = 0,67).
+- **H3, por clase (sin meta):** varios documentos, la clase más débil, sube de 39,1 % a 56,5 % y pasa a RAG (49,3 %).
+  Aprendizaje con ejemplos, de 50,7 % a 58,0 %. Diálogo, de 66,7 % a 71,0 %.
+- **Leer más no es siempre mejor:** 8.000 queda por debajo de 4.000 en casi todo y cuesta 40 % más.
+- Lo que de verdad lee 4.000: unos 7.400 tokens reales, casi lo mismo que RAG (7.800).
+
+**Decisión (la fijada):** H1 no se cumple, así que los valores por defecto se quedan y `around` queda como opción. La
+señal es la más fuerte que hemos visto a favor de una mejora de aciertos, pero no alcanza: confirmarla pide preguntas
+que nadie haya corrido, preregistradas solo para `rust-b4000-a1` contra `rust`.

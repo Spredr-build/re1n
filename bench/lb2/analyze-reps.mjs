@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 
 const HERE = new URL('.', import.meta.url).pathname;
-const BASE = 'rust';
+const BASE = process.env.BASE ?? 'rust';
 const CONDS = [['rag', 'RAG'], ['rust', 'Rein 0.2 (2.000)'], ['rust-b4000-a1', 'presupuesto 4.000, vecinos 1'], ['rust-b8000-a1', 'presupuesto 8.000, vecinos 1']];
 const SETS = [['all', 'las 135', () => true], ['fresh', 'las 45 nuevas', (row) => row.set === 'fresh'], ['dev', 'las 90', (row) => row.set === 'dev']];
 
