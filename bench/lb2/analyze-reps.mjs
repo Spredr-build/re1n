@@ -3,14 +3,16 @@
 // noise between runs does not pass for a difference.
 //   node lb2/analyze-reps.mjs
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const HERE = new URL('.', import.meta.url).pathname;
 const BASE = process.env.BASE ?? 'rust';
 const CONDS = [['rag', 'RAG'], ['rust', 'Rein 0.2 (2.000)'], ['rust-b4000-a1', 'presupuesto 4.000, vecinos 1'], ['rust-b8000-a1', 'presupuesto 8.000, vecinos 1']];
-const SETS = [['all', 'las 135', () => true], ['fresh', 'las 45 nuevas', (row) => row.set === 'fresh'], ['dev', 'las 90', (row) => row.set === 'dev']];
+const SETS = process.env.SET === 'confirm'
+  ? [['confirm', 'las de confirmación', (row) => row.set === 'confirm']]
+  : [['all', 'las 135', (row) => row.set !== 'confirm'], ['fresh', 'las 45 nuevas', (row) => row.set === 'fresh'], ['dev', 'las 90', (row) => row.set === 'dev']];
 
-const rows = [['runs', 'dev'], ['runs-fresh', 'fresh']].flatMap(([folder, set]) => readFileSync(`${HERE}${folder}/runs.jsonl`, 'utf8').trim().split('\n').map((line) => JSON.parse(line)).filter((row) => !row.error).map((row) => ({ ...row, set, base: row.cond.replace(/@\d+$/, '') })));
+const rows = [['runs', 'dev'], ['runs-fresh', 'fresh'], ...(existsSync(`${HERE}runs-confirm/runs.jsonl`) ? [['runs-confirm', 'confirm']] : [])].flatMap(([folder, set]) => readFileSync(`${HERE}${folder}/runs.jsonl`, 'utf8').trim().split('\n').map((line) => JSON.parse(line)).filter((row) => !row.error).map((row) => ({ ...row, set, base: row.cond.replace(/@\d+$/, '') })));
 
 /** Per question: the share of its runs that were right, the runs, and the tokens read before thinking. */
 function scores(cond, filter) {
@@ -74,9 +76,10 @@ for (const [, setName, filter] of SETS) {
   }
   lines.push('');
 }
-lines.push('## por clase, las 135 (aciertos medios)', '', `| clase | ${CONDS.map(([, name]) => name).join(' | ')} |`, `|---|${CONDS.map(() => '---').join('|')}|`);
-for (const domain of [...new Set(rows.map((row) => row.domain))].sort()) {
-  const cells = CONDS.map(([cond]) => { const mine = [...scores(cond, (row) => row.domain === domain).values()]; return mine.length ? pct(mine.reduce((sum, one) => sum + one.right / one.runs, 0) / mine.length) : '-'; });
+lines.push(`## por clase, ${SETS[0][1]} (aciertos medios)`, '', `| clase | ${CONDS.map(([, name]) => name).join(' | ')} |`, `|---|${CONDS.map(() => '---').join('|')}|`);
+const inSet = SETS[0][2];
+for (const domain of [...new Set(rows.filter(inSet).map((row) => row.domain))].sort()) {
+  const cells = CONDS.map(([cond]) => { const mine = [...scores(cond, (row) => row.domain === domain && inSet(row)).values()]; return mine.length ? pct(mine.reduce((sum, one) => sum + one.right / one.runs, 0) / mine.length) : '-'; });
   lines.push(`| ${domain} | ${cells.join(' | ')} |`);
 }
 console.log(lines.join('\n'));

@@ -17,11 +17,12 @@ const HERE = new URL('.', import.meta.url).pathname;
 const arg = (name, fallback) => process.argv.find((one) => one.startsWith(`--${name}=`))?.split('=')[1] ?? fallback;
 const pilot = process.argv.includes('--pilot');
 const fresh = arg('set', 'sample') === 'fresh';
+const confirm = arg('set', 'sample') === 'confirm';
 const conds = arg('conds', 'rein,rag,todo').split(',');
 const budget = Number(arg('budget', '1'));
 const parallel = Number(arg('parallel', '6'));
 const parallelTodo = Number(arg('parallel-todo', '3'));
-const out = `${HERE}${arg('out', pilot ? 'runs-pilot' : fresh ? 'runs-fresh' : 'runs')}`;
+const out = `${HERE}${arg('out', pilot ? 'runs-pilot' : fresh ? 'runs-fresh' : confirm ? 'runs-confirm' : 'runs')}`;
 const PER_DOMAIN = 15;
 const PER_DOMAIN_FRESH = 8;
 const PIECES = 8;
@@ -56,7 +57,11 @@ for (const [domain, items] of [...byDomain.entries()].sort()) {
   freshSet.push(...items.filter((item) => !taken.has(item._id)).map((item) => ({ item, key: random() })).sort((a, b) => a.key - b.key).slice(0, PER_DOMAIN_FRESH).map((one) => one.item));
 }
 writeFileSync(`${HERE}sample-fresh.json`, JSON.stringify({ perDomain: PER_DOMAIN_FRESH, ids: freshSet.map((item) => item._id) }, null, 2));
-const questions = pilot ? pilotSet : fresh ? freshSet : sample;
+// PREREGISTRO-lb2-confirmar.md: every short and medium question that the sample, the pilot and the fresh set left
+const freshTaken = new Set(freshSet.map((item) => item._id));
+const confirmSet = data.filter((item) => !taken.has(item._id) && !freshTaken.has(item._id));
+writeFileSync(`${HERE}sample-confirm.json`, JSON.stringify({ ids: confirmSet.map((item) => item._id) }, null, 2));
+const questions = pilot ? pilotSet : fresh ? freshSet : confirm ? confirmSet : sample;
 
 // ── the paper's own answer template (prompts/0shot.txt), word for word ──
 const TEMPLATE = readFileSync(`${HERE}0shot.txt`, 'utf8');
