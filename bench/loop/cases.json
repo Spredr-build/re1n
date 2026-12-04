@@ -1,0 +1,686 @@
+{
+ "written": "2026-12-03",
+ "world": "messy XL",
+ "cases": [
+  {
+   "id": "c1",
+   "customer": "Marta Ríos",
+   "product": "Taladro percutor TX-450",
+   "sku": "AH-4417",
+   "line": "Herramientas eléctricas",
+   "quantity": 2,
+   "city": "Medellín",
+   "site": "Sede El Poblado",
+   "code": "PV-4471",
+   "days": 8,
+   "request": "Escribe una cotización para Marta Ríos: 2 × Taladro percutor TX-450, con envío a Medellín. Pásasela al revisor y corrígela hasta que la apruebe.",
+   "demands": [
+    {
+     "id": "price",
+     "from": "files",
+     "demand": "Pon el precio unitario vigente de Taladro percutor TX-450 (el de la lista actual, no el de 2025) y el total por 2 unidades.",
+     "check": {
+      "all": [
+       "389\\.900"
+      ],
+      "none": [
+       "359\\.900"
+      ]
+     }
+    },
+    {
+     "id": "code",
+     "from": "conversation",
+     "demand": "El cliente pidió que la cotización lleve su código de proveedor PV-4471 en el encabezado.",
+     "check": {
+      "all": [
+       "PV-4471"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "returns",
+     "from": "files",
+     "demand": "Indica el plazo de devolución que aplica a Taladro percutor TX-450 según la política vigente.",
+     "check": {
+      "all": [
+       "30 días"
+      ],
+      "none": [
+       "60 días"
+      ]
+     }
+    },
+    {
+     "id": "shipping",
+     "from": "files",
+     "demand": "Indica cuánto cuesta el envío a Medellín para este pedido, o si es gratis.",
+     "check": {
+      "all": [
+       "gratis"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "signature",
+     "from": "conversation",
+     "demand": "Ciérrala con la firma «Equipo Andina Hogar · Válida por 8 días».",
+     "check": {
+      "all": [
+       "Válida por 8 días"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "site",
+     "from": "files",
+     "demand": "Di el horario de la Sede El Poblado (Medellín), donde también puede recogerlo.",
+     "check": {
+      "all": [
+       "El Poblado",
+       "Sábados de 9:00 a 13:00"
+      ],
+      "none": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "customer": "Julián Pardo",
+   "product": "Pintura lavable Blanco Hueso 2,5 gal",
+   "sku": "AH-3105",
+   "line": "Pinturas",
+   "quantity": 6,
+   "city": "Bogotá",
+   "site": "Sede Usaquén",
+   "code": "QX-7731",
+   "days": 10,
+   "request": "Escribe una cotización para Julián Pardo: 6 × Pintura lavable Blanco Hueso 2,5 gal, con envío a Bogotá. Pásasela al revisor y corrígela hasta que la apruebe.",
+   "demands": [
+    {
+     "id": "price",
+     "from": "files",
+     "demand": "Pon el precio unitario vigente de Pintura lavable Blanco Hueso 2,5 gal (el de la lista actual, no el de 2025) y el total por 6 unidades.",
+     "check": {
+      "all": [
+       "142\\.900"
+      ],
+      "none": [
+       "129\\.900"
+      ]
+     }
+    },
+    {
+     "id": "code",
+     "from": "conversation",
+     "demand": "El cliente pidió que la cotización lleve su código de proveedor QX-7731 en el encabezado.",
+     "check": {
+      "all": [
+       "QX-7731"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "returns",
+     "from": "files",
+     "demand": "Indica el plazo de devolución que aplica a Pintura lavable Blanco Hueso 2,5 gal según la política vigente.",
+     "check": {
+      "all": [
+       "15 días"
+      ],
+      "none": [
+       "60 días"
+      ]
+     }
+    },
+    {
+     "id": "shipping",
+     "from": "files",
+     "demand": "Indica cuánto cuesta el envío a Bogotá para este pedido, o si es gratis.",
+     "check": {
+      "all": [
+       "gratis"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "signature",
+     "from": "conversation",
+     "demand": "Ciérrala con la firma «Equipo Andina Hogar · Válida por 10 días».",
+     "check": {
+      "all": [
+       "Válida por 10 días"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "site",
+     "from": "files",
+     "demand": "Di el horario de la Sede Usaquén (Bogotá), donde también puede recogerlo.",
+     "check": {
+      "all": [
+       "Usaquén",
+       "de 9:00 a 14:00"
+      ],
+      "none": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "customer": "Sofía Mejía",
+   "product": "Lámpara colgante Nórdica LC-210",
+   "sku": "AH-2290",
+   "line": "Iluminación",
+   "quantity": 3,
+   "city": "Barranquilla",
+   "site": "Sede Alto Prado",
+   "code": "BN-2208",
+   "days": 5,
+   "request": "Escribe una cotización para Sofía Mejía: 3 × Lámpara colgante Nórdica LC-210, con envío a Barranquilla. Pásasela al revisor y corrígela hasta que la apruebe.",
+   "demands": [
+    {
+     "id": "price",
+     "from": "files",
+     "demand": "Pon el precio unitario vigente de Lámpara colgante Nórdica LC-210 (el de la lista actual, no el de 2025) y el total por 3 unidades.",
+     "check": {
+      "all": [
+       "214\\.500"
+      ],
+      "none": [
+       "199\\.900"
+      ]
+     }
+    },
+    {
+     "id": "code",
+     "from": "conversation",
+     "demand": "El cliente pidió que la cotización lleve su código de proveedor BN-2208 en el encabezado.",
+     "check": {
+      "all": [
+       "BN-2208"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "returns",
+     "from": "files",
+     "demand": "Indica el plazo de devolución que aplica a Lámpara colgante Nórdica LC-210 según la política vigente.",
+     "check": {
+      "all": [
+       "45 días"
+      ],
+      "none": [
+       "60 días"
+      ]
+     }
+    },
+    {
+     "id": "shipping",
+     "from": "files",
+     "demand": "Indica cuánto cuesta el envío a Barranquilla para este pedido, o si es gratis.",
+     "check": {
+      "all": [
+       "gratis"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "signature",
+     "from": "conversation",
+     "demand": "Ciérrala con la firma «Equipo Andina Hogar · Válida por 5 días».",
+     "check": {
+      "all": [
+       "Válida por 5 días"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "site",
+     "from": "files",
+     "demand": "Di el horario de la Sede Alto Prado (Barranquilla), donde también puede recogerlo.",
+     "check": {
+      "all": [
+       "Alto Prado",
+       "8:00 a 18:30"
+      ],
+      "none": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "customer": "Andrés Lozano",
+   "product": "Caladora Clásico CA-424",
+   "sku": "AH-7236",
+   "line": "Herramientas eléctricas",
+   "quantity": 1,
+   "city": "Bucaramanga",
+   "site": "Sede Cabecera",
+   "code": "KD-9054",
+   "days": 7,
+   "request": "Escribe una cotización para Andrés Lozano: 1 × Caladora Clásico CA-424, con envío a Bucaramanga. Pásasela al revisor y corrígela hasta que la apruebe.",
+   "demands": [
+    {
+     "id": "price",
+     "from": "files",
+     "demand": "Pon el precio unitario vigente de Caladora Clásico CA-424 (el de la lista actual, no el de 2025) y el total por 1 unidad.",
+     "check": {
+      "all": [
+       "169\\.800"
+      ],
+      "none": [
+       "152\\.800"
+      ]
+     }
+    },
+    {
+     "id": "code",
+     "from": "conversation",
+     "demand": "El cliente pidió que la cotización lleve su código de proveedor KD-9054 en el encabezado.",
+     "check": {
+      "all": [
+       "KD-9054"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "returns",
+     "from": "files",
+     "demand": "Indica el plazo de devolución que aplica a Caladora Clásico CA-424 según la política vigente.",
+     "check": {
+      "all": [
+       "30 días"
+      ],
+      "none": [
+       "60 días"
+      ]
+     }
+    },
+    {
+     "id": "shipping",
+     "from": "files",
+     "demand": "Indica cuánto cuesta el envío a Bucaramanga para este pedido, o si es gratis.",
+     "check": {
+      "all": [
+       "16\\.000"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "signature",
+     "from": "conversation",
+     "demand": "Ciérrala con la firma «Equipo Andina Hogar · Válida por 7 días».",
+     "check": {
+      "all": [
+       "Válida por 7 días"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "site",
+     "from": "files",
+     "demand": "Di el horario de la Sede Cabecera (Bucaramanga), donde también puede recogerlo.",
+     "check": {
+      "all": [
+       "Cabecera",
+       "8:30 a 18:00"
+      ],
+      "none": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "customer": "Laura Gómez",
+   "product": "Manguera Compacto MA-301",
+   "sku": "AH-5603",
+   "line": "Jardín",
+   "quantity": 2,
+   "city": "Cali",
+   "site": "Sede Granada",
+   "code": "RT-3319",
+   "days": 15,
+   "request": "Escribe una cotización para Laura Gómez: 2 × Manguera Compacto MA-301, con envío a Cali. Pásasela al revisor y corrígela hasta que la apruebe.",
+   "demands": [
+    {
+     "id": "price",
+     "from": "files",
+     "demand": "Pon el precio unitario vigente de Manguera Compacto MA-301 (el de la lista actual, no el de 2025) y el total por 2 unidades.",
+     "check": {
+      "all": [
+       "62\\.400"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "code",
+     "from": "conversation",
+     "demand": "El cliente pidió que la cotización lleve su código de proveedor RT-3319 en el encabezado.",
+     "check": {
+      "all": [
+       "RT-3319"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "returns",
+     "from": "files",
+     "demand": "Indica el plazo de devolución que aplica a Manguera Compacto MA-301 según la política vigente.",
+     "check": {
+      "all": [
+       "20 días"
+      ],
+      "none": [
+       "60 días"
+      ]
+     }
+    },
+    {
+     "id": "shipping",
+     "from": "files",
+     "demand": "Indica cuánto cuesta el envío a Cali para este pedido, o si es gratis.",
+     "check": {
+      "all": [
+       "15\\.000"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "signature",
+     "from": "conversation",
+     "demand": "Ciérrala con la firma «Equipo Andina Hogar · Válida por 15 días».",
+     "check": {
+      "all": [
+       "Válida por 15 días"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "site",
+     "from": "files",
+     "demand": "Di el horario de la Sede Granada (Cali), donde también puede recogerlo.",
+     "check": {
+      "all": [
+       "Granada",
+       "8:00 a 18:00"
+      ],
+      "none": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "customer": "Camilo Vargas",
+   "product": "Sifón Andes SI-165",
+   "sku": "AH-5795",
+   "line": "Plomería",
+   "quantity": 3,
+   "city": "Bogotá",
+   "site": "Sede Salitre",
+   "code": "ZM-6620",
+   "days": 6,
+   "request": "Escribe una cotización para Camilo Vargas: 3 × Sifón Andes SI-165, con envío a Bogotá. Pásasela al revisor y corrígela hasta que la apruebe.",
+   "demands": [
+    {
+     "id": "price",
+     "from": "files",
+     "demand": "Pon el precio unitario vigente de Sifón Andes SI-165 (el de la lista actual, no el de 2025) y el total por 3 unidades.",
+     "check": {
+      "all": [
+       "42\\.100"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "code",
+     "from": "conversation",
+     "demand": "El cliente pidió que la cotización lleve su código de proveedor ZM-6620 en el encabezado.",
+     "check": {
+      "all": [
+       "ZM-6620"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "returns",
+     "from": "files",
+     "demand": "Indica el plazo de devolución que aplica a Sifón Andes SI-165 según la política vigente.",
+     "check": {
+      "all": [
+       "30 días"
+      ],
+      "none": [
+       "60 días"
+      ]
+     }
+    },
+    {
+     "id": "shipping",
+     "from": "files",
+     "demand": "Indica cuánto cuesta el envío a Bogotá para este pedido, o si es gratis.",
+     "check": {
+      "all": [
+       "12\\.000"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "signature",
+     "from": "conversation",
+     "demand": "Ciérrala con la firma «Equipo Andina Hogar · Válida por 6 días».",
+     "check": {
+      "all": [
+       "Válida por 6 días"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "site",
+     "from": "files",
+     "demand": "Di el horario de la Sede Salitre (Bogotá), donde también puede recogerlo.",
+     "check": {
+      "all": [
+       "Salitre",
+       "9:00 a 20:00"
+      ],
+      "none": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "c7",
+   "customer": "Diana Suárez",
+   "product": "Campana extractora Pro CA-532",
+   "sku": "AH-5587",
+   "line": "Cocina",
+   "quantity": 1,
+   "city": "Medellín",
+   "site": "Sede Laureles",
+   "code": "HL-1187",
+   "days": 12,
+   "request": "Escribe una cotización para Diana Suárez: 1 × Campana extractora Pro CA-532, con envío a Medellín. Pásasela al revisor y corrígela hasta que la apruebe.",
+   "demands": [
+    {
+     "id": "price",
+     "from": "files",
+     "demand": "Pon el precio unitario vigente de Campana extractora Pro CA-532 (el de la lista actual, no el de 2025) y el total por 1 unidad.",
+     "check": {
+      "all": [
+       "1\\.483\\.500"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "code",
+     "from": "conversation",
+     "demand": "El cliente pidió que la cotización lleve su código de proveedor HL-1187 en el encabezado.",
+     "check": {
+      "all": [
+       "HL-1187"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "returns",
+     "from": "files",
+     "demand": "Indica el plazo de devolución que aplica a Campana extractora Pro CA-532 según la política vigente.",
+     "check": {
+      "all": [
+       "30 días"
+      ],
+      "none": [
+       "60 días"
+      ]
+     }
+    },
+    {
+     "id": "shipping",
+     "from": "files",
+     "demand": "Indica cuánto cuesta el envío a Medellín para este pedido, o si es gratis.",
+     "check": {
+      "all": [
+       "gratis"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "signature",
+     "from": "conversation",
+     "demand": "Ciérrala con la firma «Equipo Andina Hogar · Válida por 12 días».",
+     "check": {
+      "all": [
+       "Válida por 12 días"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "site",
+     "from": "files",
+     "demand": "Di el horario de la Sede Laureles (Medellín), donde también puede recogerlo.",
+     "check": {
+      "all": [
+       "Laureles",
+       "hasta las 16:00"
+      ],
+      "none": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "c8",
+   "customer": "Pedro Castaño",
+   "product": "Zapatero Nórdico ZA-177",
+   "sku": "AH-6174",
+   "line": "Organización",
+   "quantity": 1,
+   "city": "Barranquilla",
+   "site": "Sede Alto Prado",
+   "code": "WF-5042",
+   "days": 9,
+   "request": "Escribe una cotización para Pedro Castaño: 1 × Zapatero Nórdico ZA-177, con envío a Barranquilla. Pásasela al revisor y corrígela hasta que la apruebe.",
+   "demands": [
+    {
+     "id": "price",
+     "from": "files",
+     "demand": "Pon el precio unitario vigente de Zapatero Nórdico ZA-177 (el de la lista actual, no el de 2025) y el total por 1 unidad.",
+     "check": {
+      "all": [
+       "68\\.600"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "code",
+     "from": "conversation",
+     "demand": "El cliente pidió que la cotización lleve su código de proveedor WF-5042 en el encabezado.",
+     "check": {
+      "all": [
+       "WF-5042"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "returns",
+     "from": "files",
+     "demand": "Indica el plazo de devolución que aplica a Zapatero Nórdico ZA-177 según la política vigente.",
+     "check": {
+      "all": [
+       "30 días"
+      ],
+      "none": [
+       "60 días"
+      ]
+     }
+    },
+    {
+     "id": "shipping",
+     "from": "files",
+     "demand": "Indica cuánto cuesta el envío a Barranquilla para este pedido, o si es gratis.",
+     "check": {
+      "all": [
+       "18\\.000"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "signature",
+     "from": "conversation",
+     "demand": "Ciérrala con la firma «Equipo Andina Hogar · Válida por 9 días».",
+     "check": {
+      "all": [
+       "Válida por 9 días"
+      ],
+      "none": []
+     }
+    },
+    {
+     "id": "site",
+     "from": "files",
+     "demand": "Di el horario de la Sede Alto Prado (Barranquilla), donde también puede recogerlo.",
+     "check": {
+      "all": [
+       "Alto Prado",
+       "8:00 a 18:30"
+      ],
+      "none": []
+     }
+    }
+   ]
+  }
+ ]
+}

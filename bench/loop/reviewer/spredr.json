@@ -1,0 +1,9 @@
+{
+  "$schema": "https://spredr.cloud/schema/spredr.json",
+  "services": {
+    "loop-reviewer": {
+      "deploy": { "port": 8080, "health": "/health", "memory": 128 },
+      "agent": { "name": "revisor", "alone": true }
+    }
+  }
+}
