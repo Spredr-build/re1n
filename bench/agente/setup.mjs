@@ -8,7 +8,8 @@ import { AI, CONTROL, call, must } from './lab.mjs';
 import { makeMessyWorld } from '../src/messy.mjs';
 
 export const SIZE = 'XL';
-export const AGENTS = { 's06-whole': {}, 's06-rein': { SPREDR_KNOWLEDGE: 'rein' } };
+// s06-whole reads its files as the template ships (the first 80 KB); s06-full reads all 184 KB of them, the fair rival
+export const AGENTS = { 's06-whole': {}, 's06-rein': { SPREDR_KNOWLEDGE: 'rein' }, 's06-full': { SPREDR_TEXT_MOST: '400000' } };
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function create(name, extra) {
@@ -46,6 +47,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     const lessons = new Set(((await must(call(AI, 'GET', `/agents/${name}/lessons`), 'lessons')).lessons ?? []).map((one) => one.text));
     for (const rule of world.rules) if (!lessons.has(rule.text)) await must(call(AI, 'POST', `/agents/${name}/lessons`, { text: rule.text }), `${name} lesson`);
-    console.log(`${name}: ${world.docs.length} files, ${world.rules.length} lessons, Haiku 5.5`);
+    // accepted lessons reach no task until a version of them is published (lessonsVersion 0 = none): publish one
+    const got = await must(call(AI, 'GET', `/agents/${name}`), name);
+    if (!(got.agent ?? got).lessonsVersion) {
+      const { version } = await must(call(AI, 'POST', `/agents/${name}/versions`), `${name}'s lessons version`);
+      await must(call(AI, 'POST', `/agents/${name}/versions/${version.version}`, { action: 'publish' }), `${name}'s lessons published`);
+    }
+    console.log(`${name}: ${world.docs.length} files, ${world.rules.length} lessons live, Haiku 5.5`);
   }
 }

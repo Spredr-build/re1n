@@ -20,7 +20,7 @@ const FILE = `${HERE}runs.jsonl`;
 
 const world = makeMessyWorld(SIZE);
 const tasks = tasksFor(world, 'all55').filter((task) => KINDS.has(task.kind) && !task.customer && task.id !== 'cotizacion');
-const done = new Set(existsSync(FILE) ? readFileSync(FILE, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((row) => !row.error).map((row) => `${row.agent} ${row.task} ${row.rep}`) : []);
+const done = new Set(existsSync(FILE) ? readFileSync(FILE, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((row) => !row.error && row.status === 'done').map((row) => `${row.agent} ${row.task} ${row.rep}`) : []);
 let spent = 0;
 
 async function ask(agent, task, rep) {
@@ -31,7 +31,11 @@ async function ask(agent, task, rep) {
   for (let at = 0; at < 12 && !['done', 'failed', 'canceled'].includes(view.status); at += 1) view = (await must(call(AI, 'GET', `/tasks/${view.id}?wait=55`), 'the task')).task;
   const answer = typeof view.result === 'string' ? view.result : typeof view.result?.text === 'string' ? view.result.text : JSON.stringify(view.result ?? '');
   const graded = grade(task, answer);
-  return { agent, task: task.id, kind: task.kind, rep, id: view.id, status: view.status, pass: view.status === 'done' && graded.pass, checks: graded.checks, answer, tally: view.tally ?? null, cost: view.tally?.costUsd ?? view.costUsd ?? 0, ms: Date.now() - started };
+  // the tally is on the task itself; its steps say how often it read its files through Rein
+  const steps = (await call(AI, 'GET', `/tasks/${view.id}/steps`)).body?.steps ?? [];
+  const reads = steps.filter((step) => /^(Leyó sus archivos|Read its files)/.test(step.name)).length;
+  const tally = { tokens: view.tokens ?? 0, costUsd: view.costUsd ?? 0, modelCalls: view.modelCalls ?? 0, steps: view.steps ?? 0, reads, workMs: view.startedAt && view.finishedAt ? Date.parse(view.finishedAt) - Date.parse(view.startedAt) : null };
+  return { agent, task: task.id, kind: task.kind, rep, id: view.id, status: view.status, pass: view.status === 'done' && graded.pass, checks: graded.checks, answer, tally, cost: tally.costUsd, ms: Date.now() - started };
 }
 
 const jobs = [];

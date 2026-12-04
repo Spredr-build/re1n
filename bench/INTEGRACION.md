@@ -1,6 +1,6 @@
 # Rein en spredr: estado de la integración
 
-Escrito el 4 de diciembre de 2026 por la sesión stuff-06, con stuff-c4. Lo que está hecho, lo que se midió y lo que
+Escrito el 4 de diciembre de 2026 por la sesión stuff-06 (ahora stuff-b0), con stuff-c4. Lo que está hecho, lo que se midió y lo que
 falta.
 
 ## Hecho y probado
@@ -23,25 +23,31 @@ Todo está apagado por defecto: sin las variables, o sin el binario, el agente l
   puntos), y lee un 4–6 % menos. Por la letra no se cumple por 0,2 puntos en un límite; está anotado como desviación. Por
   eso el agente compila sin modelo: no gasta nada ni necesita la clave del proveedor.
 
-## Bloqueado: el lab no corre tareas de ningún agente
+## Medido en el lab: un agente (`agente/RESULTADO.md`)
 
-Ninguna tarea de agente termina en el lab dev; todas reciben 429 «Too many refused requests». La causa:
+Mismo agente `support`, mismos 46 archivos (184 KB), 40 reglas y Haiku 5.5; 40 preguntas × 3, 240 tareas, $0,81 en
+total.
 
-1. Hay 18 contenedores viejos que se reinician en bucle desde hace unas 8 horas (unos 427 reinicios cada uno), con su
-   clave revocada. Unos son duplicados v1 de agentes que ya corren en una versión nueva. Los otros son agentes que no
-   existen en la base dev: quedaron de cuando el lab corría en modo local.
-2. Cada arranque da 401, y `ai` admite 30 rechazos por minuto **por IP**. Todos los contenedores salen por la misma
-   IP, así que `ai` bloquea a todos.
-3. El SDK trata el 429 del «hello» como fatal: el agente se cae, Docker lo reinicia y la tormenta se sostiene sola.
+| | aciertos | tokens por respuesta | $ por respuesta |
+|---|---|---|---|
+| con Rein | **94,2 %** | **9 mil** | **$0,0011** |
+| sin Rein (hoy) | 62,5 % | 43 mil | $0,0056 |
 
-Detenerlos (`docker stop`, sin borrarlos) fue rechazado por el control de permisos de la sesión, y no lo hizo nadie.
-Para desbloquear:
+**+31,7 puntos** (IC 95 %: +24,2 a +39,2). En 38 pares acertó solo Rein y en ninguno acertó solo whole. Rein gasta
+unas 5 veces menos. Sin Rein, el agente solo lee 80 KB de 184; la comparación es contra el agente tal como se entrega
+hoy.
 
-```sh
-docker stop spreadr-avisos-sol-v3-918cf6 spreadr-sol-haea-v6-50258c spreadr-brk-qtq3b-v10-e95632 spreadr-lang-check-v6-9c787a spreadr-brk-q9oq1-v7-69cd6e spreadr-triaje-en-linear-v10-ebdbf5 spreadr-change-reviewer-v10-611ae1 spreadr-resumen-de-slack-v7-915c8f spreadr-tienda-sol-v4-fda305 spreadr-recepcion-sol-v4-226477 spreadr-tickets-v1-d29187 spreadr-billing-v1-435a42 spreadr-cameras-v1-93a881 spreadr-sales-reports-v1-09b125 spreadr-security-scan-v1-043c84 spreadr-researcher-v1-f8662e spreadr-receipts-v1-ed0b1a spreadr-store-support-v1-c3d78e 
-```
+El panel (app-dev.spredr.cloud, a 1.280 y 390 px de ancho) muestra la conversación con sus pasos («Leyó sus archivos
+(1)», «Thought with claude-haiku-5-5», «Kept what you talked about»), nada se sale del ancho y no hay errores en la
+consola.
 
-(Se vuelven a encender con `docker start` y los mismos nombres.)
+## El lab estuvo bloqueado (resuelto el 4 de diciembre)
+
+18 contenedores con claves revocadas se reiniciaban en bucle, y el límite de rechazos por IP de `ai` bloqueaba a todos
+los agentes. El usuario los detuvo con `docker stop` (se vuelven a encender con `docker start` y los mismos nombres).
+Además el lab estaba apagado del todo y la sesión guardada había caducado: el lab se levantó otra vez
+(`npm run lab -- up --dev --tunnel`), la sesión se renovó (`npm run lab -- session`) y los scripts ahora avisan cada
+20 minutos que siguen activos.
 
 ### Hallazgos para api y sdk (no arreglados)
 
@@ -50,11 +56,18 @@ docker stop spreadr-avisos-sol-v3-918cf6 spreadr-sol-haea-v6-50258c spreadr-brk-
 - **El SDK se cae con un 429** en `listen`/hello en vez de esperar y reintentar.
 - **Deploys que fallan con «all predefined address pools have been fully subnetted»:** Docker se quedó sin rangos.
   stuff-06 y stuff-c4 crearon las redes a mano (`10.251.1-7.0/28`).
+- **Las reglas aceptadas no están en uso hasta publicar una versión**, y ni la API ni la tarea lo dicen
+  (`lessonsVersion: 0`). Un dueño que agrega reglas por la API cree que ya se aplican.
+- **El paso «Leyó sus archivos» sale en el idioma del agente**, no en el del panel: en un panel en inglés se ve en
+  español al lado de «Thought with…». Lo arreglaría un tipo de paso que el panel traduzca.
+- **Lentitud del lab:** cada llamada autenticada a `ai` tarda entre 0,4 y 1,5 s contra Supabase dev. Con 6 tareas a la
+  vez, cada una pasa unos 100 s antes de pensar.
 
-## Falta, en cuanto el lab corra
+## Falta
 
-1. **Un agente** (stuff-06, `bench/agente/`): `s06-whole` contra `s06-rein` (plantilla support, Haiku 5.5, 46 archivos
-   de Andina Hogar XL, 188 KB, y 40 reglas como lecciones), listos y en vivo. 40 preguntas × 3 corridas:
-   `node run.mjs` (tope $4), calificadas con los chequeos del banco.
-2. **Bucle** (stuff-c4, `bench/loop/`): preregistrado y congelado, espera el OK de gasto del usuario.
-3. **Panel:** recorrer las dos cosas por `app-dev.spredr.cloud` y ver los pasos «Leyó sus archivos» en la línea.
+1. **Bucle con varios agentes** (stuff-c4, `bench/loop/`): preregistrado y congelado; espera el OK de gasto del
+   usuario en esa sesión. La sesión stuff-c4 ya no aparece; sus agentes `loop-*` siguen corriendo con el paquete
+   anterior de plantillas (sin la descarga en paralelo). Para que usen el nuevo:
+   `POST control /services/<nombre>/templates/<plantilla>/deploy`.
+2. **Commits:** la rama `rein` de las plantillas tiene sin commit la descarga en paralelo. Nada está empujado: ni esa
+   rama ni los commits de `rein` posteriores a 522c249.
