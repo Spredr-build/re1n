@@ -32,3 +32,25 @@ Se comparan con `rust` y `rust-b4000-a1`, que ya tienen 3 corridas en las mismas
 ## Cambios después de escribir esto
 
 (ninguno)
+
+## Resultado (3 de diciembre, después de correr; nada de lo de arriba se cambió)
+
+Todas las corridas terminaron sin errores. Gasto: $1,96 (compilar: $0, ninguna llamada).
+
+**Las 135, 3 corridas por pregunta**
+
+| condición | aciertos | arranque (tok) | contra la misma con notas (puntos) | IC 95 % de la diferencia |
+|---|---|---|---|---|
+| Rein 0.2 (2.000), con notas | 57,0 % | 4.234 | | |
+| Rein 0.2 (2.000), **sin notas** | 58,8 % | 3.981 | **+1,7** (p = 0,61) | −4,2 a +7,2 |
+| 4.000 con vecinos, con notas | 62,0 % | 7.420 | | |
+| 4.000 con vecinos, **sin notas** | 62,2 % | 7.149 | **+0,2** (p = 1,00) | −5,2 a +5,7 |
+
+- **H1, por la letra: no se cumple.** El par de los valores por defecto la cumple (media +1,7 > −3; límite −4,2 > −5).
+  El de 4.000 con vecinos queda por 0,2 puntos fuera del límite fijado (−5,2 contra −5), aunque su media es +0,2.
+- En ninguno de los dos pares sin notas acierta menos en promedio, y lee un 4–6 % menos.
+
+**Decisión.** La fijada para cuando H1 no se cumple era compilar las notas con el modelo del dueño. **No se aplicó
+todavía, y eso es una desviación que se anota aquí:** la integración con spredr quedó compilando sin modelo, porque el
+agente usa los valores por defecto (el par que sí cumple) y porque los datos no muestran que las notas aporten. Compilar
+notas por `ctx.model` queda como pendiente, para que el usuario decida.
