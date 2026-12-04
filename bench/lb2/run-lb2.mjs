@@ -6,7 +6,9 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { createHash } from 'node:crypto';
+import { spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
 import { bm25, chunk as chunk2, compile, createRein } from '../engine-js/src/index.mjs';
 import { tokensOf } from '../engine-js/src/text.mjs';
 import { chunk } from './chunk-v1.mjs';
@@ -112,6 +114,11 @@ async function setup(cond, item) {
     }
     return { system: undefined, first: promptOf(item, chosen.map((piece) => `[${piece.path}]\n${piece.text}`).join('\n\n')), tools: [], run: () => null };
   }
+  // rust: Rein 0.2 served by the Rust binary (`rein serve`) from the index `rein compile` wrote, over the same stores
+  // rein2 compiled (the cache answers, so compiling costs nothing). Rein 0.2's purpose goes before its prefix, as in rein2.
+  if (cond === 'rust') return rustSetup(item);
+  // rein2again: rein2 run a second time, to see how often the same model on the same input answers otherwise
+  if (cond === 'rein2again') return setup('rein2', item);
   if (cond === 'rein') throw new Error('rein is Rein 0.1, measured at commit a48468f; this engine is 0.2 (rein2)');
   const bill = { dollars: 0 };
   const store = await compile({ docs: partsOf(item), rules: [], ask: (system, content, options) => cachedAsk(system, content, options, bill), lang: 'en' });
@@ -121,6 +128,30 @@ async function setup(cond, item) {
   // Rein's first message is its pieces (with its notes and the rules it recalls); the paper's template wraps them
   const pieces = built.first.slice(0, built.first.lastIndexOf('\n\nx')).trim();
   return { system: [{ type: 'text', text: built.prefix, cache_control: { type: 'ephemeral' } }], first: promptOf(item, pieces), tools: built.tools, run: built.run, compileCost: bill.dollars };
+}
+
+const REIN_BIN = new URL('../../target/release/rein', import.meta.url).pathname;
+const PURPOSE = 'You answer questions about a long text. Ask for more of it with the knowledge tool when the pieces you have are not enough.';
+async function rustSetup(item) {
+  const bill = { dollars: 0 };
+  const store = await compile({ docs: partsOf(item), rules: [], ask: (system, content, options) => cachedAsk(system, content, options, bill), lang: 'en' });
+  const dir = `${HERE}rust-stores/${item._id}`;
+  mkdirSync(`${dir}/.rein`, { recursive: true });
+  mkdirSync(`${dir}/docs/context`, { recursive: true });
+  for (const doc of store.docs) writeFileSync(`${dir}/docs/${doc.path}.md`, doc.text);
+  writeFileSync(`${dir}/.rein/store.json`, JSON.stringify({ ...store, docs: store.docs.map((doc) => ({ ...doc, path: `${doc.path}.md` })) }));
+  const compiled = spawnSync(REIN_BIN, ['compile', `${dir}/docs`, '--store', `${dir}/.rein`, '--lang', 'en'], { env: { ...process.env, ANTHROPIC_API_KEY: '', ANTHROPIC_AUTH_TOKEN: '' }, encoding: 'utf8' });
+  if (compiled.status !== 0 || !existsSync(`${dir}/.rein/index.json`)) throw new Error(`rein compile: ${compiled.stderr}`);
+  const child = spawn(REIN_BIN, ['serve', '--store', `${dir}/.rein`], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const waiting = new Map();
+  let last = 0;
+  createInterface({ input: child.stdout }).on('line', (line) => { const reply = JSON.parse(line); waiting.get(reply.id)(reply); waiting.delete(reply.id); });
+  const call = (method, params) => new Promise((resolve, reject) => { last += 1; waiting.set(last, (reply) => (reply.error ? reject(new Error(reply.error.message)) : resolve(reply.result))); child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: last, method, params })}\n`); });
+  const context = await call('rein/context', { request: 'x', query: queryOf(item) });
+  let recalled = context.recalled;
+  const pieces = context.first.slice(0, context.first.lastIndexOf('\n\nx')).trim();
+  const run = async (name, input) => { const answer = await call('rein/run', { name, input, recalled }); recalled = answer.recalled; return answer.text; };
+  return { system: [{ type: 'text', text: `${PURPOSE}\n\n${context.system}`, cache_control: { type: 'ephemeral' } }], first: promptOf(item, pieces), tools: context.tools, run, stop: () => child.stdin.end(), compileCost: bill.dollars };
 }
 
 const costOf = (used) => { const price = used.input + used.read + used.write > 100_000 ? PRICE.long : PRICE.short; return (used.input * price.input + used.output * price.output + used.read * price.read + used.write * price.write) / 1e6; };
@@ -141,8 +172,11 @@ async function answer(cond, item) {
     messages.push({ role: 'assistant', content: response.content });
     const uses = response.content.filter((block) => block.type === 'tool_use');
     if (response.stop_reason !== 'tool_use' || !uses.length) { text = response.content.filter((block) => block.type === 'text').map((block) => block.text).join('\n'); break; }
-    messages.push({ role: 'user', content: uses.map((use) => { calls.push({ name: use.name, input: use.input }); return { type: 'tool_result', tool_use_id: use.id, content: built.run(use.name, use.input ?? {}) ?? `No tool ${use.name}.` }; }) });
+    const results = [];
+    for (const use of uses) { calls.push({ name: use.name, input: use.input }); results.push({ type: 'tool_result', tool_use_id: use.id, content: (await built.run(use.name, use.input ?? {})) ?? `No tool ${use.name}.` }); }
+    messages.push({ role: 'user', content: results });
   }
+  built.stop?.();
   spent += cost;
   return { text, usage, start, cost, turns: turns + 1, calls, compileCost: built.compileCost };
 }
@@ -156,7 +190,7 @@ async function pool(jobs, width) {
 mkdirSync(out, { recursive: true });
 const file = `${out}/runs.jsonl`;
 const done = new Set(existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((row) => !row.error).map((row) => `${row.cond} ${row.id}`) : []);
-for (const cond of ['rein', 'rein2', 'rag', 'rag2', 'rag2b', 'todo'].filter((one) => conds.includes(one))) {
+for (const cond of ['rein', 'rein2', 'rein2again', 'rust', 'rag', 'rag2', 'rag2b', 'todo'].filter((one) => conds.includes(one))) {
   const jobs = questions.filter((item) => !done.has(`${cond} ${item._id}`)).map((item) => async () => {
     if (spent >= budget) { console.log(`· budget reached ($${spent.toFixed(2)}): ${cond} ${item._id} not run`); return; }
     try {

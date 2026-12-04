@@ -13,8 +13,8 @@ const entries = readdirSync(`${HERE}cache`).map((name) => JSON.parse(readFileSyn
 const compiledBy = { rein: entries.filter((one) => !one.engine).reduce((sum, one) => sum + (one.dollars ?? 0), 0), rein2: entries.filter((one) => one.engine === '0.2').reduce((sum, one) => sum + (one.dollars ?? 0), 0) };
 const compiled = compiledBy.rein + compiledBy.rein2;
 // Rein 0.1 rows carry no compile price: its compile is the cache's 0.1 entries spread over its runs; 0.2 rows carry theirs
-const compileOf = (cond, group) => (cond === 'rein' ? compiledBy.rein / Math.max(1, group.length) : cond === 'rein2' ? mean(group.map((row) => row.compileCost ?? 0)) : 0);
-const CONDS = [['todo', 'the whole context'], ['rag', 'RAG'], ['rag2', 'RAG, divisor 0.2'], ['rag2b', 'RAG, divisor 0.2, presupuesto de Rein'], ['rein', 'Rein 0.1'], ['rein2', 'Rein 0.2']].filter(([cond]) => rows.some((row) => row.cond === cond));
+const compileOf = (cond, group) => (cond === 'rein' ? compiledBy.rein / Math.max(1, group.length) : cond === 'rein2' || cond === 'rein2again' || cond === 'rust' ? mean(group.map((row) => row.compileCost ?? 0)) : 0);
+const CONDS = [['todo', 'the whole context'], ['rag', 'RAG'], ['rag2', 'RAG, divisor 0.2'], ['rag2b', 'RAG, divisor 0.2, presupuesto de Rein'], ['rein', 'Rein 0.1'], ['rein2', 'Rein 0.2'], ['rein2again', 'Rein 0.2, otra vez'], ['rust', 'Rein 0.2 en Rust (rein serve)']].filter(([cond]) => rows.some((row) => row.cond === cond));
 const mean = (values) => values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
 const pct = (value) => `${(100 * value).toFixed(1)} %`;
 function wilson(successes, total) { if (!total) return [0, 0]; const z = 1.96, p = successes / total, c = (p + z * z / (2 * total)) / (1 + z * z / total), h = (z * Math.sqrt(p * (1 - p) / total + z * z / (4 * total * total))) / (1 + z * z / total); return [Math.max(0, c - h), Math.min(1, c + h)]; }
@@ -53,7 +53,7 @@ for (const domain of [...new Set(rows.map((row) => row.domain))].sort()) {
 }
 lines.push('');
 const has = (cond) => CONDS.some(([one]) => one === cond);
-for (const [a, b] of [['rein', 'todo'], ['rein', 'rag'], ['rag', 'todo'], ['rein2', 'rein'], ['rein2', 'todo'], ['rein2', 'rag'], ['rein2', 'rag2'], ['rein2', 'rag2b'], ['rag2', 'rag']].filter(([x, y]) => has(x) && has(y))) {
+for (const [a, b] of [['rein', 'todo'], ['rein', 'rag'], ['rag', 'todo'], ['rein2', 'rein'], ['rein2', 'todo'], ['rein2', 'rag'], ['rein2', 'rag2'], ['rein2', 'rag2b'], ['rag2', 'rag'], ['rust', 'rein2'], ['rein2again', 'rein2'], ['rust', 'rein2again']].filter(([x, y]) => has(x) && has(y))) {
   const result = pair(a, b);
   figures.pairs[`${a}-${b}`] = result;
   lines.push(`- ${a} contra ${b}: gana ${result.wins}, pierde ${result.losses}, empatan ${result.ties} · p = ${result.p.toFixed(4)}`);
