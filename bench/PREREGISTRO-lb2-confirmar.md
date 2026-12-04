@@ -33,3 +33,22 @@ Se reporta también, sin meta: la diferencia por clase, los tokens leídos y el 
 ## Cambios después de escribir esto
 
 (ninguno)
+
+## Resultado (3 de diciembre, después de correr; nada de lo de arriba se cambió)
+
+Las 1.524 corridas terminaron sin errores y sin tocar el tope. Gasto: $8,44 ($6,13 de compilar las 254).
+
+| condición | aciertos (IC 95 %) | arranque (tok) | costo por pregunta |
+|---|---|---|---|
+| Rein 0.2 (2.000) | 49,5 % (43,4–55,1) | 4.036 | $0,0013 |
+| presupuesto 4.000, vecinos 1 | 52,9 % (47,6–58,4) | 7.033 | $0,0018 |
+
+- **H1: no se cumple.** +3,4 puntos con p = 0,082, por encima del 0,05 fijado.
+- Por clase (sin meta): varios documentos 52,1 % → 58,1 % (78 preguntas), aprendizaje con ejemplos 48,4 % → 55,9 %
+  (31), un documento 47,5 % → 48,8 % (127), diálogo 48,9 % → 51,1 % (15), datos estructurados 77,8 % → 66,7 % (3).
+- **Exploratorio, no preregistrado:** juntando estas 254 con las 135 de antes, 389 preguntas, +3,9 puntos con
+  p = 0,010. Se informa porque las dos pruebas apuntan al mismo lado, pero no sustituye a la regla: cada prueba por
+  separado quedó por encima de 0,05, y juntarlas se decidió después de ver los resultados.
+
+**Decisión (la fijada):** H1 no se cumple, así que los valores por defecto se quedan, `around` queda como opción, y el
+README dice que la mejora no se confirmó.
