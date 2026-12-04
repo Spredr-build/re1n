@@ -156,3 +156,45 @@ fn the_harness_is_told_when_it_asks_wrong() {
     let reply = server.handle(&json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" })).unwrap();
     assert_eq!(reply["error"]["code"], -32601, "a harness process is not an MCP server");
 }
+
+#[test]
+fn the_harness_opens_a_store_from_what_it_holds_with_no_model() {
+    let mut server =
+        Server::harness(Store::uncompiled(Vec::new(), Vec::new(), "es"), Memory::default(), Options::default());
+    let docs = json!([
+        { "path": "precios.md", "text": "# Precios\nEl corte cuesta 20 dólares." },
+        { "path": "horario.md", "text": "# Horario\nAbrimos de lunes a sábado." }
+    ]);
+    let opened = request(
+        &mut server,
+        1,
+        "rein/open",
+        &json!({ "docs": docs, "purpose": "Eres una barbería.", "rules": ["Nunca prometas descuentos."] }),
+    );
+    let handle = opened["handle"].as_str().unwrap().to_owned();
+    let context =
+        request(&mut server, 2, "rein/context", &json!({ "handle": handle, "request": "¿cuánto cuesta el corte?" }));
+    assert!(context["system"].as_str().unwrap().starts_with("Eres una barbería."));
+    assert!(context["system"].as_str().unwrap().contains("Nunca prometas descuentos."));
+    assert!(context["first"].as_str().unwrap().contains("20 dólares"));
+
+    // an answer from another agent comes in while the task goes on, and the same path replaces what it held
+    let part = json!([{ "path": "parts/1.md", "text": "El revisor pide el precio de la barba: 10 dólares." }]);
+    request(&mut server, 3, "rein/add", &json!({ "handle": handle, "docs": part, "rules": ["Incluye la barba."] }));
+    let found = request(
+        &mut server,
+        4,
+        "rein/run",
+        &json!({ "handle": handle, "name": "knowledge", "input": { "path": "parts/1.md" }, "recalled": [] }),
+    );
+    assert!(found["text"].as_str().unwrap().contains("10 dólares"));
+    let again = request(&mut server, 5, "rein/context", &json!({ "handle": handle, "request": "x" }));
+    assert!(again["system"].as_str().unwrap().contains("2. Incluye la barba."));
+
+    // the store the process started with is untouched, and a closed handle is gone
+    let own = request(&mut server, 6, "rein/context", &json!({ "request": "corte" }));
+    assert!(!own["first"].as_str().unwrap().contains("dólares"));
+    request(&mut server, 7, "rein/close", &json!({ "handle": handle }));
+    let reply = server.handle(&json!({ "jsonrpc": "2.0", "id": 8, "method": "rein/context", "params": { "handle": handle, "request": "x" } })).unwrap();
+    assert!(reply["error"]["message"].as_str().unwrap().contains("No store opened"));
+}

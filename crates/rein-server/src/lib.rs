@@ -9,10 +9,12 @@
 
 mod harness;
 mod mcp;
+mod opened;
 mod rpc;
 
 use rein::{Ask, Index, Lang, Memory, Options, Rein, Store, clock};
 use serde_json::Value;
+use std::collections::HashMap;
 use std::io::{self, BufRead, Write};
 
 fn mcp_options() -> Options {
@@ -32,6 +34,9 @@ pub struct Server {
     ask: Option<Box<dyn Ask>>,
     on_memory_change: Box<dyn FnMut(&Memory)>,
     unsettled: Vec<String>,
+    /// Stores the harness opened from what it holds (`rein/open`), by handle: built without a model, gone on close.
+    opened: HashMap<String, Rein>,
+    last_handle: u64,
 }
 
 impl Server {
@@ -56,7 +61,16 @@ impl Server {
     }
 
     fn new(mode: Mode, rein: Rein, memory: Memory) -> Self {
-        Self { mode, rein, memory, ask: None, on_memory_change: Box::new(|_| {}), unsettled: Vec::new() }
+        Self {
+            mode,
+            rein,
+            memory,
+            ask: None,
+            on_memory_change: Box::new(|_| {}),
+            unsettled: Vec::new(),
+            opened: HashMap::new(),
+            last_handle: 0,
+        }
     }
 
     /// The model that consolidates memory. Without one, notes are read with their days.

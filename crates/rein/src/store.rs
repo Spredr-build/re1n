@@ -83,6 +83,41 @@ pub struct Store {
     pub rules: Vec<Rule>,
 }
 
+impl Store {
+    /// A store made without a model: each file as it is, with no note and no questions, and every rule always loaded
+    /// (rules with no subjects are never recalled, so they go in the prefix). What an agent builds from its files when
+    /// it holds no key, in the time it takes to index them.
+    pub fn uncompiled(files: Vec<File>, rules: Vec<RuleSource>, lang: &str) -> Self {
+        Self {
+            version: STORE_VERSION,
+            lang: lang.to_owned(),
+            note_words: 0,
+            compiled_at: String::new(),
+            asked: 0,
+            docs: files
+                .into_iter()
+                .map(|file| Doc {
+                    hash: digest(&file.text),
+                    path: file.path,
+                    text: file.text,
+                    note: String::new(),
+                    questions: String::new(),
+                })
+                .collect(),
+            rules: rules
+                .into_iter()
+                .map(|rule| Rule {
+                    hash: digest(&rule.text),
+                    id: rule.id,
+                    text: rule.text,
+                    always: true,
+                    topics: Vec::new(),
+                })
+                .collect(),
+        }
+    }
+}
+
 impl Source for File {
     fn path(&self) -> &str {
         &self.path

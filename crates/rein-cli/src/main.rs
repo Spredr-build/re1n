@@ -3,7 +3,7 @@
 //! ```text
 //! rein compile <folder> [--store .rein] [--rules rules.md] [--lang es] [--model claude-haiku-5-5]
 //! rein context "<request>" [--subject name] [--store .rein]
-//! rein serve [--store .rein]       for the harness that calls the model
+//! rein serve [--store .rein]       for the harness that calls the model (--store -: no store, only what it opens)
 //! rein mcp [--store .rein]         for an MCP client
 //!   serve takes --budget <tokens> (2000) and --around <pieces> (0): how much a task reads, and how many
 //!   neighbours come with each piece found
@@ -108,6 +108,11 @@ fn context(args: &Args, dir: &Path) -> Result<(), String> {
 
 /// A resident Rein over stdio: the store and its index loaded once, memory kept on disk as it changes.
 fn serve(dir: &Path, start: impl FnOnce(Store, Option<Index>, Memory) -> Server) -> Result<(), String> {
+    if dir == Path::new("-") {
+        // nothing on disk: the harness opens what it holds (rein/open), and memory is the harness's own
+        let mut server = start(Store::uncompiled(Vec::new(), Vec::new(), "es"), None, Memory::default());
+        return server.serve(std::io::stdin().lock(), std::io::stdout().lock()).map_err(|error| error.to_string());
+    }
     let memory = files::load_memory(dir).map_err(|error| error.to_string())?;
     let saved_in = dir.to_owned();
     let mut server = start(stored(dir)?, files::load_index(dir), memory).on_memory_change(move |memory| {

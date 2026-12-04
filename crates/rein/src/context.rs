@@ -157,6 +157,9 @@ impl Rein {
     pub fn store(&self) -> &Store {
         &self.store
     }
+    pub fn options(&self) -> &Options {
+        &self.options
+    }
     pub fn prefix(&self) -> &str {
         &self.prefix
     }
