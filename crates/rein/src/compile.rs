@@ -12,6 +12,8 @@ use std::collections::HashMap;
 use unicode_normalization::UnicodeNormalization;
 
 const CONTENT_MOST: usize = 60_000;
+/// How many words a note is asked to have.
+pub const NOTE_WORDS: usize = 12;
 /// A note goes in every context that shows its file, and the model writes past the words it is asked for (up to 71
 /// for 12 in the bench). Eight times what is asked never cut a measured note, and bounds one that runs away or that a
 /// document talked into saying more.
@@ -27,7 +29,7 @@ pub struct Compile<'a> {
 
 impl<'a> Compile<'a> {
     pub fn new(docs: &'a [File]) -> Self {
-        Self { docs, rules: &[], lang: Lang::Es, note_words: 12, previous: None }
+        Self { docs, rules: &[], lang: Lang::Es, note_words: NOTE_WORDS, previous: None }
     }
 
     #[must_use]
@@ -63,10 +65,9 @@ impl<'a> Compile<'a> {
                 docs.push(Doc { text: file.text.clone(), ..(*before).clone() });
                 continue;
             }
-            let head: String = file.text.chars().take(CONTENT_MOST).collect();
-            let content = format!("{}: {}\n\n{head}", say.file, file.path);
-            let note = capped(&one_line(&ask.ask(&say.note(self.note_words), &content)?), self.note_words * NOTE_SLACK);
-            let questions = trim(&ask.ask(say.questions, &content)?).to_owned();
+            let asks = FileAsks::of(file, self.lang, self.note_words);
+            let note = kept_note(&ask.ask(&asks.note, &asks.content)?, self.note_words);
+            let questions = kept_questions(&ask.ask(&asks.questions, &asks.content)?);
             asked += 2;
             docs.push(Doc { path: file.path.clone(), hash, text: file.text.clone(), note, questions });
         }
@@ -123,6 +124,38 @@ impl<'a> Compile<'a> {
             rules,
         })
     }
+}
+
+/// What the compiler asks a model about one file: the instructions for its note and for its questions, and the content
+/// both read. A harness that holds its own model asks these, and hands the answers back with the file (`rein/open`), so
+/// the store it opens reads like a compiled one.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FileAsks {
+    pub note: String,
+    pub questions: String,
+    pub content: String,
+}
+
+impl FileAsks {
+    pub fn of(file: &File, lang: Lang, note_words: usize) -> Self {
+        let say = lang.texts();
+        let head: String = file.text.chars().take(CONTENT_MOST).collect();
+        Self {
+            note: say.note(note_words),
+            questions: say.questions.to_owned(),
+            content: format!("{}: {}\n\n{head}", say.file, file.path),
+        }
+    }
+}
+
+/// A note as a store keeps it: one line, cut where one that runs away would grow.
+pub fn kept_note(answer: &str, note_words: usize) -> String {
+    capped(&one_line(answer), note_words * NOTE_SLACK)
+}
+
+/// The questions as a store keeps them.
+pub fn kept_questions(answer: &str) -> String {
+    trim(answer).to_owned()
 }
 
 fn capped(line: &str, most: usize) -> String {

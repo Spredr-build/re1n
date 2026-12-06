@@ -114,6 +114,7 @@ fn options(name: &str) -> Options {
         "eight" => Options { pieces: Some(8), ..base },
         "tight" => Options { budget: 300, ..base },
         "wide" => Options { budget: 100_000, ..base },
+        "spread7" => Options { spread: 0.7, ..base },
         "twoTools" => {
             Options { one_tool: false, rules_by_number: false, list_paths: true, compact_tools: true, ..base }
         }

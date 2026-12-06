@@ -2,7 +2,9 @@
 // the panel's «Nueva conversación» asks them: kind «reply», the customer's message as its input, each in a thread of
 // its own (no memory of another question leaks in). The answer is graded by the bench's own checks; what each task
 // read and spent comes from its tally (GET /tasks/:id). One line per task in runs.jsonl.
-//   node run.mjs [--reps=3] [--budget=4] [--only=s06-rein] [--parallel=3]
+//   node run.mjs [--reps=3] [--budget=4] [--only=s06-rein] [--parallel=3] [--via=s06-whole]
+// --via: ask the condition named by --only through another agent's endpoint (the lab had no machine for s06-full,
+// so s06-whole ran it with SPREDR_TEXT_MOST=400000); the rows keep the condition's name.
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { AI, call, must } from './lab.mjs';
 import { AGENTS, SIZE } from './setup.mjs';
@@ -15,6 +17,7 @@ const reps = Number(arg('reps', '3'));
 const budget = Number(arg('budget', '4'));
 const parallel = Number(arg('parallel', '3'));
 const only = arg('only', '');
+const via = arg('via', '');
 const KINDS = new Set(['gemelo', 'salto', 'regla', 'dato']);
 const FILE = `${HERE}runs.jsonl`;
 
@@ -26,7 +29,7 @@ let spent = 0;
 async function ask(agent, task, rep) {
   const started = Date.now();
   const thread = `s06-${agent}-${task.id}-${rep}-${started.toString(36)}`;
-  const made = await must(call(AI, 'POST', `/agents/${agent}/tasks`, { kind: 'reply', input: { message: task.text }, thread, title: `${task.id} · ${rep}`, wait: 55 }), `${agent} ${task.id}`);
+  const made = await must(call(AI, 'POST', `/agents/${via && agent === only ? via : agent}/tasks`, { kind: 'reply', input: { message: task.text }, thread, title: `${task.id} · ${rep}`, wait: 55 }), `${agent} ${task.id}`);
   let view = made.task;
   for (let at = 0; at < 12 && !['done', 'failed', 'canceled'].includes(view.status); at += 1) view = (await must(call(AI, 'GET', `/tasks/${view.id}?wait=55`), 'the task')).task;
   const answer = typeof view.result === 'string' ? view.result : typeof view.result?.text === 'string' ? view.result.text : JSON.stringify(view.result ?? '');

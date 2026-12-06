@@ -65,8 +65,34 @@ the model's bill, reported with each benchmark). Times in milliseconds.
   the search keeps each word once, by number (Lucene's and Tantivy's term dictionary). As ported, `words` alone took
   21.5 ms of the XXL store's 27.5 ms of indexing.
 - **Building a context is 3.3 to 3.7 times faster than JavaScript,** under 0.35 ms at the median in every group (1.3 to
-  1.8 times as ported). The tool, 1.8 to 3.4 times.
+  1.8 times as ported). With the spread order, under 0.4 ms (the last section). The tool, 1.8 to 3.4 times.
 - The answers are the same as the measured JavaScript engine's in every case: the parity test checks the 654 contexts.
 - Against a model that takes seconds, none of this is visible to a person. It matters when an agent runs many tasks,
   when Rein starts often (a VM per task), and in a small VM, where Rein in Rust holds 12 MB against Node's 82 MB with the
   XXL store (measured separately: `rein serve` alone, not this benchmark, whose memory is mostly the 57 MB parity file).
+
+## The spread order and searches that do not repeat (December 4, 2026)
+
+Measured with `spread` 0.5, which spreads the pieces over the files; a task's searches also leave out what it was
+already shown. `spread` went back to 1 by default the same day (it brings the answer less often, `bench/DIAGNOSTICO.md`),
+and with 1 the order step is skipped, so the default costs what 0.2 did; the table is what `spread` 0.5 costs as an
+option. Measured as an A/B, not against the tables above: 0.2 (built from HEAD 8dbe93b)
+and the new code, one after the other, twice, on the same big parity file (662 contexts now), with the machine under the
+same load (4 to 5.6). Raw results in `spread/`. Rust, p50 · p95 in milliseconds, the two rounds side by side:
+
+| store | context, 0.2 | context, spread | tool, 0.2 | tool, spread |
+|---|---|---|---|---|
+| store S | 0.09 · 0.20 / 0.09 · 0.18 | 0.08 · 0.17 / 0.08 · 0.15 | 0.02 · 0.13 / 0.02 · 0.13 | 0.02 · 0.03 / 0.02 · 0.02 |
+| store L | 0.15 · 0.21 / 0.15 · 0.23 | 0.16 · 0.24 / 0.15 · 0.18 | 0.11 · 0.19 / 0.11 · 0.19 | 0.10 · 0.16 / 0.10 · 0.14 |
+| store XXL | 0.17 · 0.28 / 0.17 · 0.23 | 0.18 · 0.29 / 0.18 · 0.25 | 0.14 · 0.48 / 0.14 · 0.47 | 0.13 · 0.47 / 0.13 · 0.46 |
+| LongBench v2, under 150 KB | 0.19 · 0.63 / 0.19 · 0.59 | 0.20 · 0.64 / 0.19 · 0.54 | 0.10 · 0.29 / 0.10 · 0.30 | 0.05 · 0.31 / 0.05 · 0.29 |
+| LongBench v2, 150 to 400 KB | 0.27 · 0.81 / 0.26 · 0.82 | 0.29 · 0.88 / 0.30 · 0.82 | 0.11 · 0.45 / 0.11 · 0.46 | 0.09 · 0.48 / 0.09 · 0.47 |
+| LongBench v2, over 400 KB | 0.34 · 1.12 / 0.32 · 1.34 | 0.39 · 1.22 / 0.35 · 1.17 | 0.11 · 0.53 / 0.11 · 0.53 | 0.09 · 0.59 / 0.09 · 0.56 |
+
+- Building a context costs **0.03 to 0.05 ms more at the median on the largest contexts** (0.35 to 0.39 ms), and nothing
+  that shows above the noise elsewhere. The order takes n · log(files) with a heap; a first version that compared every
+  file at every step measured 0.46 ms there (one run, not an A/B).
+- The tool is as fast or faster at the median: when every match was already shown it answers so instead of grouping
+  pieces again (store S, which fits whole, from 0.13 to 0.03 ms at p95).
+- JavaScript was not measured again: its order compares every file at every step, which is clearer and fine for a
+  reference engine whose time is spent waiting for the model.

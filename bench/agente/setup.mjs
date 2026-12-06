@@ -9,7 +9,10 @@ import { makeMessyWorld } from '../src/messy.mjs';
 
 export const SIZE = 'XL';
 // s06-whole reads its files as the template ships (the first 80 KB); s06-full reads all 184 KB of them, the fair rival
-export const AGENTS = { 's06-whole': {}, 's06-rein': { SPREDR_KNOWLEDGE: 'rein' }, 's06-full': { SPREDR_TEXT_MOST: '400000' } };
+// s06-notes is s06-rein with its own model writing Rein's notes on each file (SPREDR_REIN_NOTES=model): asked through
+// s06-rein with that variable set (run.mjs --only=s06-notes --via=s06-rein), never made as an agent of its own
+export const AGENTS = { 's06-whole': {}, 's06-rein': { SPREDR_KNOWLEDGE: 'rein' }, 's06-full': { SPREDR_TEXT_MOST: '400000' }, 's06-notes': { SPREDR_KNOWLEDGE: 'rein', SPREDR_REIN_NOTES: 'model' } };
+export const THROUGH = { 's06-notes': 's06-rein' };
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function create(name, extra) {
@@ -36,6 +39,7 @@ async function create(name, extra) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const world = makeMessyWorld(SIZE);
   for (const [name, extra] of Object.entries(AGENTS)) {
+    if (THROUGH[name]) continue;
     await create(name, extra);
     await must(call(AI, 'PUT', `/agents/${name}/model`, { provider: 'anthropic', model: 'claude-haiku-5-5' }), `${name}'s model`);
     const have = new Set(((await must(call(AI, 'GET', `/agents/${name}/files?thread=knowledge`), 'files')).files ?? []).map((one) => one.name));

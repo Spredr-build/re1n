@@ -1,10 +1,13 @@
-//! Stores the harness opens from what it holds: an agent's files, a conversation's answers. Built with no model (no
-//! notes, no questions, every rule always loaded), so opening one costs only the time to index it. Each lives until
-//! the harness closes it; nothing is written to disk.
+//! Stores the harness opens from what it holds: an agent's files, a conversation's answers. Built with no model (every
+//! rule always loaded), so opening one costs only the time to index it. A file comes with no note and no questions,
+//! unless the harness asked its own model what the compiler would (`rein/asks`) and sends the answers with it. Each
+//! store lives until the harness closes it; nothing is written to disk.
 
 use crate::Server;
 use crate::rpc::{self, Answer, BAD_PARAMS};
-use rein::{File, Options, Rein, RuleSource, Store, tokens_of};
+use rein::{
+    File, FileAsks, Lang, NOTE_WORDS, Options, Rein, RuleSource, Store, digest, kept_note, kept_questions, tokens_of,
+};
 use serde_json::{Value, json};
 
 impl Server {
@@ -27,7 +30,7 @@ impl Server {
             ..base.clone()
         };
         let lang = params["lang"].as_str().unwrap_or("es");
-        let store = Store::uncompiled(files(&params["docs"])?, rules(&params["rules"], 0), lang);
+        let store = stored(files(&params["docs"])?, rules(&params["rules"], 0), lang);
         let rein = Rein::new(store, options);
         let tokens = held(&rein);
         self.last_handle += 1;
@@ -51,11 +54,11 @@ impl Server {
                 return Err(error);
             }
         };
-        let mut kept: Vec<File> = before
+        let mut kept: Vec<Given> = before
             .docs
             .into_iter()
-            .filter(|doc| !added.iter().any(|file| file.path == doc.path))
-            .map(|doc| File::new(doc.path, doc.text))
+            .filter(|doc| !added.iter().any(|one| one.file.path == doc.path))
+            .map(|doc| Given { file: File::new(doc.path, doc.text), note: doc.note, questions: doc.questions })
             .collect();
         kept.extend(added);
         let mut all_rules: Vec<RuleSource> =
@@ -66,7 +69,7 @@ impl Server {
                 all_rules.push(rule);
             }
         }
-        let rein = Rein::new(Store::uncompiled(kept, all_rules, &before.lang), options);
+        let rein = Rein::new(stored(kept, all_rules, &before.lang), options);
         let tokens = held(&rein);
         self.opened.insert(handle.to_owned(), rein);
         Ok(json!({ "handle": handle, "tokens": tokens }))
@@ -78,14 +81,50 @@ impl Server {
     }
 }
 
-fn files(docs: &Value) -> Result<Vec<File>, (i64, String)> {
+/// What the compiler would ask a model about each file, for a harness that compiles with its own: the hash says when
+/// an answer it kept still holds.
+pub(crate) fn asks(params: &Value) -> Answer {
+    let lang = Lang::from_code(params["lang"].as_str().unwrap_or("es"));
+    let asks: Vec<Value> = files(&params["docs"])?
+        .iter()
+        .map(|one| {
+            let FileAsks { note, questions, content } = FileAsks::of(&one.file, lang, NOTE_WORDS);
+            json!({ "path": one.file.path, "hash": digest(&one.file.text), "note": note, "questions": questions, "content": content })
+        })
+        .collect();
+    Ok(json!({ "asks": asks }))
+}
+
+/// A file as the harness hands it over, with what its model wrote about it, if anything.
+struct Given {
+    file: File,
+    note: String,
+    questions: String,
+}
+
+fn files(docs: &Value) -> Result<Vec<Given>, (i64, String)> {
     let Some(list) = docs.as_array() else { return Ok(Vec::new()) };
     list.iter()
         .map(|doc| match (doc["path"].as_str(), doc["text"].as_str()) {
-            (Some(path), Some(text)) if !path.is_empty() => Ok(File::new(path, text)),
+            (Some(path), Some(text)) if !path.is_empty() => Ok(Given {
+                file: File::new(path, text),
+                note: doc["note"].as_str().map(|note| kept_note(note, NOTE_WORDS)).unwrap_or_default(),
+                questions: doc["questions"].as_str().map(kept_questions).unwrap_or_default(),
+            }),
             _ => Err((BAD_PARAMS, "each doc needs a path and a text".to_owned())),
         })
         .collect()
+}
+
+/// The store of what was given: each file with its note and questions, every rule always loaded.
+fn stored(given: Vec<Given>, rules: Vec<RuleSource>, lang: &str) -> Store {
+    let written: Vec<(String, String)> = given.iter().map(|one| (one.note.clone(), one.questions.clone())).collect();
+    let mut store = Store::uncompiled(given.into_iter().map(|one| one.file).collect(), rules, lang);
+    for (doc, (note, questions)) in store.docs.iter_mut().zip(written) {
+        doc.note = note;
+        doc.questions = questions;
+    }
+    store
 }
 
 /// Rules given as texts, numbered on from `after`.

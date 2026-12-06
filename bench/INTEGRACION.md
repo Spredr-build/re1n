@@ -33,9 +33,20 @@ total.
 | con Rein | **94,2 %** | **9 mil** | **$0,0011** |
 | sin Rein (hoy) | 62,5 % | 43 mil | $0,0056 |
 
-**+31,7 puntos** (IC 95 %: +24,2 a +39,2). En 38 pares acertó solo Rein y en ninguno acertó solo whole. Rein gasta
-unas 5 veces menos. Sin Rein, el agente solo lee 80 KB de 184; la comparación es contra el agente tal como se entrega
-hoy.
+**+31,7 puntos** (IC 95 % por pregunta: +18,3 a +46,7). Por pregunta, Rein acertó más en 15 de 40 y el agente sin
+Rein en ninguna (p = 0,00006). Rein gasta unas 5 veces menos. Sin Rein, el agente solo lee 80 KB de 184; esa
+comparación es contra el agente tal como se entrega hoy.
+
+Contra el rival justo, el mismo agente leyendo los 184 KB (`agente/RESULTADO.md`, 73 respuestas por el tope de
+US$ 5): leer todo acertó 73 de 73 y Rein 69 en esas mismas; por pregunta, 3 a 0 para leer todo (p = 0,25). Rein cuesta
+unas 64 veces menos por respuesta ($0,0011 contra $0,0724). 5 de los 7 fallos de Rein eran el precio viejo, que la
+nota compilada resuelve.
+
+Con notas escritas por el modelo del agente (`SPREDR_REIN_NOTES=model`, `rein/asks`): 118 de 120 (98,3 %); los 5
+fallos de precio viejo y los 2 de la regla R5 desaparecieron. En las 73 respuestas de leer todo, 71 contra 73 (por
+pregunta 0 a 2, p = 0,50). Las notas cuestan US$ 0,034 una vez por versión de los archivos; cada respuesta, $0,0012.
+Contra Rein sin notas, por pregunta 3 a 2 (p = 1,0): arregla lo que se esperaba, pero 40 preguntas no alcanzan para
+afirmarlo.
 
 El panel (app-dev.spredr.cloud, a 1.280 y 390 px de ancho) muestra la conversación con sus pasos («Leyó sus archivos
 (1)», «Thought with claude-haiku-5-5», «Kept what you talked about»), nada se sale del ancho y no hay errores en la

@@ -37,7 +37,8 @@ function startRein(store) {
 /** One task. `ownTools` are the agent's other tools, and `runOwnTool(name, input)` runs them. */
 export async function runTask(rein, client, request, { subject, ownTools = [], runOwnTool } = {}) {
   const context = await rein.call('rein/context', { request, subject, now: `Today is ${new Date().toISOString().slice(0, 10)}.` });
-  let recalled = context.recalled;
+  // what the task already recalled and was shown travel with it: a rule is recalled once, a search brings what is new
+  let { recalled, shown } = context;
   // the harness's instructions and Rein's prefix (purpose and rules) are the same in every task: cached once
   const system = [{ type: 'text', text: INSTRUCTIONS }, { type: 'text', text: context.system, cache_control: { type: 'ephemeral' } }];
   const tools = [...context.tools, ...ownTools];
@@ -60,13 +61,13 @@ export async function runTask(rein, client, request, { subject, ownTools = [], r
     const results = [];
     for (const call of calls) {
       usage.toolCalls.push(`${call.name} ${JSON.stringify(call.input)}`);
-      let answer = await rein.call('rein/run', { name: call.name, input: call.input, recalled });
+      let answer = await rein.call('rein/run', { name: call.name, input: call.input, recalled, shown });
       if (answer.text === null) {
         // not one of Rein's: the agent's own tool, and then the rules its data touches
         const own = runOwnTool ? await runOwnTool(call.name, call.input) : `Unknown tool ${call.name}`;
-        answer = await rein.call('rein/with_rules', { text: String(own), recalled });
+        answer = await rein.call('rein/with_rules', { text: String(own), recalled, shown });
       }
-      recalled = answer.recalled;
+      ({ recalled, shown } = answer);
       results.push({ type: 'tool_result', tool_use_id: call.id, content: answer.text });
     }
     messages.push({ role: 'user', content: results });

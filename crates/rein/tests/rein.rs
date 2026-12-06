@@ -165,7 +165,11 @@ fn the_defaults_are_one_tool_and_rules_by_number() {
     assert!(built.prefix().contains("1. Nunca digas cuántas unidades"));
     assert!(built.first.contains("Recuerda tu regla 1 para estos datos."));
     assert!(!built.first.contains("Recuerda, para estos datos: Nunca"));
-    assert!(built.run("knowledge", &json!({ "query": "devoluciones reembolso" })).unwrap().contains("devoluciones"));
+    assert!(built.whole, "this store fits whole, so searching again finds only what the task already has");
+    assert!(
+        built.run("knowledge", &json!({ "query": "devoluciones reembolso" })).unwrap().contains("ya está más arriba")
+    );
+    assert!(built.run("knowledge", &json!({ "query": "zzz qqq" })).unwrap().contains("Nada parecido"));
     assert!(built.run("knowledge", &json!({ "path": "politicas/devoluciones.md" })).unwrap().contains("45 días"));
     assert_eq!(built.run("not_rein", &json!({})), None);
 }
@@ -289,4 +293,54 @@ fn around_brings_the_neighbours_of_each_piece_found_from_the_same_file() {
     assert!(alone.first.contains("item 17") && around.first.contains("item 17"));
     let sixteen = "Paragraph 16 talks";
     assert!(around.first.contains(sixteen) || around.first.contains("Paragraph 18 talks"), "{}", around.first);
+}
+
+#[test]
+fn one_file_does_not_fill_the_budget_alone() {
+    let long = (0..8)
+        .map(|at| {
+            format!(
+                "Hose note {at}. {}",
+                "The garden hose leaks at the tap and the garden hose needs a new washer. ".repeat(11)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    let files = [
+        File::new("a/hoses.md", long),
+        File::new("b/order.md", "Order 1182 was a garden hose, sent on Monday."),
+        File::new("c/hours.md", "We open at nine and close at six, every day but Sunday."),
+    ];
+    let store = Store::uncompiled(files.to_vec(), Vec::new(), "en");
+    let files_in = |spread: f64| {
+        let rein = Rein::new(store.clone(), Options { whole: Some(0), pieces: Some(3), spread, ..Options::default() });
+        let first = rein.context(Request::new("garden hose")).first;
+        ["a/hoses.md", "b/order.md"].map(|path| first.contains(&format!("[{path}]")))
+    };
+    assert_eq!(files_in(1.0), [true, false], "in the order of the search, the long file takes every place");
+    assert_eq!(files_in(0.5), [true, true], "each piece taken lowers the next ones of its file");
+}
+
+#[test]
+fn searching_again_brings_what_the_task_does_not_have_yet() {
+    let text = (0..40)
+        .map(|at| format!("Paragraph {at} talks about item {at} and nothing else at all, for a while longer."))
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    let store = Compile::new(&[File::new("notes.md", text)]).lang(Lang::En).run(&mut Fake::default()).unwrap();
+    let rein = Rein::new(store, Options { budget: 400, ..Options::default() });
+    let mut built = rein.context(Request::new("item 17"));
+    assert!(built.first.contains("Paragraph 17 talks"));
+    let shown = built.shown();
+    assert!(shown.iter().all(|id| id.starts_with("notes.md#")), "{shown:?}");
+
+    let mut resumed = rein.resume(built.recalled()).with_shown(shown);
+    let again = built.run("knowledge", &json!({ "query": "item 17" })).unwrap();
+    assert!(!again.contains("Paragraph 17 talks"), "what the task has is not brought again: {again}");
+    assert!(again.contains("talks about item"), "something new is: {again}");
+    assert_eq!(resumed.run("knowledge", &json!({ "query": "item 17" })).unwrap(), again, "the same in another call");
+    assert_eq!(resumed.shown(), built.shown());
+
+    let read = built.run("knowledge", &json!({ "path": "notes.md", "page": 1 })).unwrap();
+    assert!(read.contains("Paragraph 0 talks"), "reading a file brings it whole, shown or not");
 }

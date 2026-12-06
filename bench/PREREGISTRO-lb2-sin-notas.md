@@ -54,3 +54,9 @@ Todas las corridas terminaron sin errores. Gasto: $1,96 (compilar: $0, ninguna l
 todavía, y eso es una desviación que se anota aquí:** la integración con spredr quedó compilando sin modelo, porque el
 agente usa los valores por defecto (el par que sí cumple) y porque los datos no muestran que las notas aporten. Compilar
 notas por `ctx.model` queda como pendiente, para que el usuario decida.
+
+**Decisión aplicada (4 de diciembre).** En el lab de spredr, con los archivos de un negocio, las notas escritas por el
+modelo del agente subieron a Rein de 113 a 118 aciertos de 120 y quitaron los 5 fallos del precio viejo
+(`agente/RESULTADO.md`), por US$ 0,034 una sola vez. El usuario eligió la forma que más acierta: en las plantillas,
+un agente que lee con Rein compila las notas con su propio modelo por defecto (`SPREDR_REIN_NOTES=none` las apaga). La
+desviación anotada arriba queda cerrada.

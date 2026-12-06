@@ -122,6 +122,10 @@ fn what_a_task_recalled_travels_with_it() {
     let again =
         request(&mut server, 2, "rein/run", &json!({ "name": "knowledge", "input": search, "recalled": ["R1"] }));
     assert!(!again["text"].as_str().unwrap().contains("Recuerda"), "a rule is recalled once per task");
+    assert!(fresh["shown"].as_array().is_some_and(|ids| !ids.is_empty()), "what it was shown travels too");
+    let shown = json!({ "name": "knowledge", "input": search, "recalled": ["R1"], "shown": fresh["shown"] });
+    let skipped = request(&mut server, 5, "rein/run", &shown);
+    assert_ne!(skipped["text"], again["text"], "what the task was shown is not brought again");
     let own = request(
         &mut server,
         3,
@@ -197,4 +201,49 @@ fn the_harness_opens_a_store_from_what_it_holds_with_no_model() {
     request(&mut server, 7, "rein/close", &json!({ "handle": handle }));
     let reply = server.handle(&json!({ "jsonrpc": "2.0", "id": 8, "method": "rein/context", "params": { "handle": handle, "request": "x" } })).unwrap();
     assert!(reply["error"]["message"].as_str().unwrap().contains("No store opened"));
+}
+
+#[test]
+fn a_harness_compiles_with_its_own_model_and_the_store_reads_its_notes() {
+    let mut server =
+        Server::harness(Store::uncompiled(Vec::new(), Vec::new(), "es"), Memory::default(), Options::default());
+    let docs = json!([
+        { "path": "precios-2025.md", "text": "# Lista de precios\nEl sofá Lino cuesta 900 dólares." },
+        { "path": "precios-2026.md", "text": "# Lista de precios\nEl sofá Lino cuesta 1.100 dólares." }
+    ]);
+    let asked = request(&mut server, 1, "rein/asks", &json!({ "docs": docs }));
+    let asks = asked["asks"].as_array().unwrap();
+    assert_eq!(asks.len(), 2);
+    assert!(asks[0]["note"].as_str().unwrap().contains("12 palabras"), "the compiler's own instructions");
+    assert!(asks[0]["content"].as_str().unwrap().starts_with("Archivo: precios-2025.md"));
+    assert_eq!(asks[0]["hash"], rein::digest("# Lista de precios\nEl sofá Lino cuesta 900 dólares."));
+
+    // the harness's model answered; a note that runs away is cut as the compiler cuts it
+    let long = "palabra ".repeat(200);
+    let mut given = docs.clone();
+    given[0]["note"] = json!(format!("Lista de 2025, ya no vale. {long}"));
+    given[0]["questions"] = json!("¿Cuánto costaba antes el sofá?\n");
+    given[1]["note"] = json!("Lista vigente desde 2026.");
+    let opened = request(&mut server, 2, "rein/open", &json!({ "docs": given }));
+    let handle = opened["handle"].as_str().unwrap().to_owned();
+    let context = request(
+        &mut server,
+        3,
+        "rein/context",
+        &json!({ "handle": handle, "request": "¿cuánto cuesta el sofá Lino?" }),
+    );
+    let first = context["first"].as_str().unwrap();
+    assert!(first.contains("[precios-2025.md] Lista de 2025, ya no vale."), "{first}");
+    assert!(first.contains("[precios-2026.md] Lista vigente desde 2026."), "{first}");
+    assert!(first.split_whitespace().filter(|word| *word == "palabra").count() < 100, "cut at 8 times its words");
+
+    // adding a file keeps what the others had
+    request(
+        &mut server,
+        4,
+        "rein/add",
+        &json!({ "handle": handle, "docs": [{ "path": "nuevo.md", "text": "Otra cosa." }] }),
+    );
+    let again = request(&mut server, 5, "rein/context", &json!({ "handle": handle, "request": "sofá Lino precio" }));
+    assert!(again["first"].as_str().unwrap().contains("Lista vigente desde 2026."));
 }

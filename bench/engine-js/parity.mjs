@@ -52,6 +52,7 @@ const RULES = [
 const OPTIONS = {
   defaults: {}, horse6: { pieces: 5, budget: null, whole: 0, trimTables: true }, eight: { pieces: 8 },
   tight: { budget: 300 }, wide: { budget: 100000 }, twoTools: { oneTool: false, rulesByNumber: false, listPaths: true, compactTools: true },
+  spread7: { spread: 0.7 },
 };
 const toJs = (options) => ({ ...options, ...(options.budget === null ? { budget: Infinity } : {}) });
 

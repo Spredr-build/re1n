@@ -20,7 +20,7 @@ mod tools;
 
 pub use ask::{Ask, AskError};
 pub use chunk::{PIECE_MOST, Piece, chunk};
-pub use compile::Compile;
+pub use compile::{Compile, FileAsks, NOTE_WORDS, kept_note, kept_questions};
 pub use context::{Context, Found, Options, Rein, Request};
 pub use index::Index;
 pub use lang::{Lang, Texts};

@@ -7,13 +7,14 @@ use crate::chunk::Piece;
 use crate::index::Index;
 use crate::lang::{Lang, Texts};
 use crate::memory::Memory;
-use crate::search::Bm25;
+use crate::search::{Bm25, Hit};
 use crate::store::{Doc, Store};
 use crate::tables::trim_rows;
 use crate::text::{tokens_of, words};
 use crate::tools::{self, Tool};
 use serde_json::Value;
-use std::collections::{HashMap, HashSet};
+use std::cmp::Ordering;
+use std::collections::{BinaryHeap, HashMap, HashSet};
 
 /// How Rein reads. The defaults are Rein 0.2's, measured in `bench/PREREGISTRO-lb2-rein2.md`.
 #[derive(Clone, Debug)]
@@ -40,6 +41,10 @@ pub struct Options {
     pub one_tool: bool,
     /// Rules numbered in the prefix and recalled by number, not repeated.
     pub rules_by_number: bool,
+    /// Each piece the search already took from a file multiplies that file's next pieces by this. 1 (the default) is
+    /// the order of the search. 0.5 shows more files but brings the turn with the answer less often on `LongMemEval`
+    /// (`bench/DIAGNOSTICO.md`, «Lo que se probó»), so it is an option, not the default.
+    pub spread: f64,
 }
 
 impl Default for Options {
@@ -56,6 +61,7 @@ impl Default for Options {
             trim_tables: false,
             one_tool: true,
             rules_by_number: true,
+            spread: 1.0,
         }
     }
 }
@@ -125,6 +131,9 @@ pub struct Rein {
     cost: Vec<usize>,
     index: Bm25,
     by_path: HashMap<String, usize>,
+    by_id: HashMap<String, usize>,
+    /// Each piece's file, by its place in the store.
+    file_of: Vec<usize>,
     numbers: HashMap<String, usize>,
     everything: usize,
     prefix: String,
@@ -146,12 +155,28 @@ impl Rein {
         let say = lang.texts();
         let by_path: HashMap<String, usize> =
             store.docs.iter().enumerate().map(|(at, doc)| (doc.path.clone(), at)).collect();
+        let by_id = pieces.iter().enumerate().map(|(at, piece)| (piece.id.clone(), at)).collect();
+        let file_of = pieces.iter().map(|piece| by_path[&piece.path]).collect();
         let numbers = store.rules.iter().enumerate().map(|(at, rule)| (rule.id.clone(), at + 1)).collect();
         let prefix = prefix(&store, &options, say);
         let mut tools =
             if options.one_tool { tools::knowledge(say) } else { tools::search_and_read(say, options.compact_tools) };
         tools.extend(options.extra_tools.iter().cloned());
-        Self { store, options, lang, pieces, cost, index: search, by_path, numbers, everything, prefix, tools }
+        Self {
+            store,
+            options,
+            lang,
+            pieces,
+            cost,
+            index: search,
+            by_path,
+            by_id,
+            file_of,
+            numbers,
+            everything,
+            prefix,
+            tools,
+        }
     }
 
     pub fn store(&self) -> &Store {
@@ -183,21 +208,29 @@ impl Rein {
     }
 
     /// A task picked up where it was left, in another call or another process: `recalled` are the rules it already
-    /// recalled, as [`Context::recalled`] gave them.
+    /// recalled, as [`Context::recalled`] gave them. [`Context::with_shown`] adds the pieces it was already shown.
     pub fn resume(&self, recalled: impl IntoIterator<Item = String>) -> Context<'_> {
-        Context { rein: self, recalled: recalled.into_iter().collect(), first: String::new(), whole: false }
+        Context {
+            rein: self,
+            recalled: recalled.into_iter().collect(),
+            shown: HashSet::new(),
+            first: String::new(),
+            whole: false,
+        }
     }
 
     pub fn context(&self, request: Request<'_>) -> Context<'_> {
-        let mut context = Context { rein: self, recalled: HashSet::new(), first: String::new(), whole: false };
+        let mut context = self.resume([]);
         let say = self.lang.texts();
         let query = request.query.unwrap_or(request.request);
         context.whole = self.everything <= self.options.whole.unwrap_or(self.options.budget);
-        let found = if context.whole {
-            self.whole_store()
+        let first: Vec<usize> = if context.whole {
+            (0..self.pieces.len()).collect()
         } else {
-            self.grouped(&self.pick(query, self.options.budget, None), query)
+            self.pick(query, self.options.budget, None, &context.shown)
         };
+        context.shown.extend(first.iter().copied());
+        let found = if context.whole { self.whole_store() } else { self.grouped(&first, query) };
         let mut parts = Vec::new();
         if !found.is_empty() {
             let title = if context.whole { say.everything } else { say.pieces };
@@ -217,17 +250,18 @@ impl Rein {
         &self.store.docs[self.by_path[path]]
     }
 
-    /// The best pieces for a query that fit in `within` tokens, best first; a piece too big for what is left is
-    /// skipped. `among` limits the search to some pieces.
-    fn pick(&self, query: &str, within: usize, among: Option<&[usize]>) -> Vec<usize> {
-        let ranked: Vec<usize> = match among {
-            None => self.index.rank(query, usize::MAX).into_iter().map(|hit| hit.index).collect(),
+    /// The best pieces for a query that fit in `within` tokens, spread over the files; a piece too big for what is
+    /// left is skipped, and so is one in `skip`. `among` limits the search to some pieces.
+    fn pick(&self, query: &str, within: usize, among: Option<&[usize]>, skip: &HashSet<usize>) -> Vec<usize> {
+        let ranked: Vec<Hit> = match among {
+            None => self.index.rank(query, usize::MAX),
             Some(subset) => {
                 let local =
                     Bm25::new(subset.iter().map(|&at| format!("{} {}", self.pieces[at].heading, self.pieces[at].text)));
-                local.rank(query, usize::MAX).into_iter().map(|hit| subset[hit.index]).collect()
+                local.rank(query, usize::MAX).into_iter().map(|hit| Hit { index: subset[hit.index], ..hit }).collect()
             }
         };
+        let ranked = self.spread_out(ranked.into_iter().filter(|hit| !skip.contains(&hit.index)).collect());
         let cap = self.options.pieces.filter(|&most| most > 0);
         let around = if among.is_none() { self.options.around } else { 0 };
         let mut chosen = Vec::new();
@@ -247,7 +281,7 @@ impl Rein {
                 if cap.is_some_and(|most| chosen.len() >= most) {
                     break;
                 }
-                if !taken.contains(&near) && used.saturating_add(self.cost[near]) <= within {
+                if !taken.contains(&near) && !skip.contains(&near) && used.saturating_add(self.cost[near]) <= within {
                     chosen.push(near);
                     taken.insert(near);
                     used += self.cost[near];
@@ -255,6 +289,42 @@ impl Rein {
             }
         }
         chosen
+    }
+
+    /// A ranking in the order its pieces are taken: each piece taken from a file multiplies that file's next ones by
+    /// `spread`. A file's own pieces keep their order; between two equal values, the one ranked first.
+    fn spread_out(&self, ranked: Vec<Hit>) -> Vec<usize> {
+        let spread = self.options.spread;
+        if spread >= 1.0 {
+            return ranked.into_iter().map(|hit| hit.index).collect();
+        }
+        let mut lanes: Vec<Lane> = Vec::new();
+        let mut lane_of = vec![usize::MAX; self.store.docs.len()];
+        for (at, hit) in ranked.iter().enumerate() {
+            let file = self.file_of[hit.index];
+            if lane_of[file] == usize::MAX {
+                lane_of[file] = lanes.len();
+                lanes.push(Lane { hits: Vec::new(), next: 0, factor: 1.0 });
+            }
+            lanes[lane_of[file]].hits.push((at, *hit));
+        }
+        // each file's next piece, the best on top: the whole ranking costs n · log(files), not n · files
+        let mut heads: BinaryHeap<Head> = lanes
+            .iter()
+            .enumerate()
+            .filter_map(|(lane, own)| own.hits.first().map(|&(at, hit)| Head { value: hit.score, at, lane }))
+            .collect();
+        let mut order = Vec::with_capacity(ranked.len());
+        while let Some(Head { lane, .. }) = heads.pop() {
+            let own = &mut lanes[lane];
+            order.push(own.hits[own.next].1.index);
+            own.next += 1;
+            own.factor *= spread;
+            if let Some(&(at, hit)) = own.hits.get(own.next) {
+                heads.push(Head { value: hit.score * own.factor, at, lane });
+            }
+        }
+        order
     }
 
     /// The pieces of the same file up to `distance` away from `at`, nearest first, the one after before the one before.
@@ -330,6 +400,41 @@ impl Rein {
     }
 }
 
+/// One file's hits while a ranking is spread out: each with its place in the ranking, the next to take, and what its
+/// score is multiplied by now.
+struct Lane {
+    hits: Vec<(usize, Hit)>,
+    next: usize,
+    factor: f64,
+}
+
+/// A file's next piece: its value now, and its place in the ranking, which settles a tie (the one ranked first).
+struct Head {
+    value: f64,
+    at: usize,
+    lane: usize,
+}
+
+impl Ord for Head {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.value.total_cmp(&other.value).then_with(|| other.at.cmp(&self.at))
+    }
+}
+
+impl PartialOrd for Head {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl PartialEq for Head {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Head {}
+
 fn prefix(store: &Store, options: &Options, say: &Texts) -> String {
     let rules = if store.rules.is_empty() {
         String::new()
@@ -349,10 +454,12 @@ fn prefix(store: &Store, options: &Options, say: &Texts) -> String {
     [options.purpose.clone(), rules, more].into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join("\n\n")
 }
 
-/// The context of one task. It remembers which rules it already recalled, so each is recalled once.
+/// The context of one task. It remembers which rules it already recalled, so each is recalled once, and which pieces
+/// it was shown, so that searching again brings what it does not have yet.
 pub struct Context<'r> {
     rein: &'r Rein,
     recalled: HashSet<String>,
+    shown: HashSet<usize>,
     pub first: String,
     /// Whether the whole store was read.
     pub whole: bool,
@@ -371,6 +478,21 @@ impl Context<'_> {
         let mut recalled: Vec<String> = self.recalled.iter().cloned().collect();
         recalled.sort();
         recalled
+    }
+
+    /// The pieces this task was shown, by id, to [`Context::with_shown`] it later.
+    pub fn shown(&self) -> Vec<String> {
+        let mut shown: Vec<String> = self.shown.iter().map(|&at| self.rein.pieces[at].id.clone()).collect();
+        shown.sort();
+        shown
+    }
+
+    /// The task as it was: these pieces, by id as [`Context::shown`] gave them, were already shown. An id the store no
+    /// longer has is left out.
+    #[must_use]
+    pub fn with_shown(mut self, shown: impl IntoIterator<Item = String>) -> Self {
+        self.shown.extend(shown.into_iter().filter_map(|id| self.rein.by_id.get(&id).copied()));
+        self
     }
 
     /// Answers a call to one of Rein's tools; `None` for a tool that is not Rein's.
@@ -394,8 +516,16 @@ impl Context<'_> {
 
     fn search(&mut self, query: &str) -> String {
         let rein = self.rein;
-        let found = rein.grouped(&rein.pick(query, rein.options.budget, None), query);
-        let text = if found.is_empty() { rein.lang.texts().nothing.to_owned() } else { found };
+        let say = rein.lang.texts();
+        let hits = rein.pick(query, rein.options.budget, None, &self.shown);
+        self.shown.extend(hits.iter().copied());
+        let text = if !hits.is_empty() {
+            rein.grouped(&hits, query)
+        } else if rein.index.rank(query, usize::MAX).iter().any(|hit| self.shown.contains(&hit.index)) {
+            say.already.to_owned()
+        } else {
+            say.nothing.to_owned()
+        };
         self.with_rules(&text)
     }
 
@@ -411,14 +541,19 @@ impl Context<'_> {
         let Some(doc) = doc else { return say.no_file(&wanted) };
         let own: Vec<usize> =
             rein.pieces.iter().enumerate().filter(|(_, piece)| piece.path == doc.path).map(|(at, _)| at).collect();
+        let nothing = HashSet::new();
         let text = if truthy(input.get("contains")) {
-            let hits = rein.pick(&text_of(input.get("contains")).unwrap_or_default(), rein.options.budget, Some(&own));
+            let wanted = text_of(input.get("contains")).unwrap_or_default();
+            let hits = rein.pick(&wanted, rein.options.budget, Some(&own), &nothing);
+            self.shown.extend(hits.iter().copied());
             if hits.is_empty() { say.no_part(&doc.path) } else { rein.grouped(&hits, "") }
         } else if tokens_of(&doc.text) <= rein.options.budget {
+            self.shown.extend(own.iter().copied());
             format!("[{}] {}\n{}", doc.path, doc.note, doc.text)
         } else {
             let pages = rein.pages(&own);
             let at = page_of(input.get("page")).clamp(1, pages.len().max(1));
+            self.shown.extend(pages[at - 1].iter().copied());
             format!("{}\n{}", say.page(&doc.path, at, pages.len()), rein.grouped(&pages[at - 1], ""))
         };
         self.with_rules(&text)
