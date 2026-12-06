@@ -3,7 +3,7 @@
 //! the file's note and in the file's own order; the rules those pieces touch; what is true today of the subject; and
 //! a tool to search or read more, page by page.
 
-use crate::chunk::Piece;
+use crate::chunk::{Piece, Pieces};
 use crate::index::Index;
 use crate::lang::{Lang, Texts};
 use crate::memory::Memory;
@@ -15,6 +15,10 @@ use crate::tools::{self, Tool};
 use serde_json::Value;
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap, HashSet};
+
+/// How many of the best pieces a pick puts in order first. A budget of 2,000 tokens is spent in a few dozen; the rest
+/// is read only for pieces small enough for what is left.
+const FIRST: usize = 256;
 
 /// How Rein reads. The defaults are Rein 0.2's, measured in `bench/PREREGISTRO-lb2-rein2.md`.
 #[derive(Clone, Debug)]
@@ -114,10 +118,11 @@ impl<'a> Request<'a> {
     }
 }
 
-/// A piece found by [`Rein::search`].
+/// A piece found by [`Rein::search`]. Rein keeps where each piece is in its file, not a copy of it: the piece is made
+/// when it is found.
 #[derive(Clone, Debug)]
 pub struct Found<'r> {
-    pub piece: &'r Piece,
+    pub piece: Piece,
     pub note: &'r str,
     pub score: f64,
 }
@@ -127,11 +132,13 @@ pub struct Rein {
     store: Store,
     options: Options,
     lang: Lang,
-    pieces: Vec<Piece>,
+    pieces: Pieces,
     cost: Vec<usize>,
+    by_cost: Vec<u32>,
     index: Bm25,
     by_path: HashMap<String, usize>,
-    by_id: HashMap<String, usize>,
+    /// Each file's first piece: a file's pieces come one after another, so `path#n` is its first plus n - 1.
+    first_of: Vec<usize>,
     /// Each piece's file, by its place in the store.
     file_of: Vec<usize>,
     numbers: HashMap<String, usize>,
@@ -150,13 +157,19 @@ impl Rein {
     /// store, or written by another version of Rein) is built again, so the answers are the same either way.
     pub fn with_index(store: Store, index: Index, options: Options) -> Self {
         let index = if index.fits(&store) { index } else { Index::build(&store) };
-        let Index { pieces, cost, search, everything, .. } = index;
+        let Index { pieces, cost, by_cost, search, everything, .. } = index;
         let lang = Lang::from_code(&store.lang);
         let say = lang.texts();
         let by_path: HashMap<String, usize> =
             store.docs.iter().enumerate().map(|(at, doc)| (doc.path.clone(), at)).collect();
-        let by_id = pieces.iter().enumerate().map(|(at, piece)| (piece.id.clone(), at)).collect();
-        let file_of = pieces.iter().map(|piece| by_path[&piece.path]).collect();
+        let file_of: Vec<usize> = (0..pieces.len()).map(|at| by_path[pieces.path(&store.docs, at)]).collect();
+        // a file's pieces are numbered from 1; with two files of one path, the last one's, as `by_path` has it
+        let mut first_of = vec![usize::MAX; store.docs.len()];
+        for at in 0..pieces.len() {
+            if pieces.index(at) == 1 {
+                first_of[file_of[at]] = at;
+            }
+        }
         let numbers = store.rules.iter().enumerate().map(|(at, rule)| (rule.id.clone(), at + 1)).collect();
         let prefix = prefix(&store, &options, say);
         let mut tools =
@@ -168,9 +181,10 @@ impl Rein {
             lang,
             pieces,
             cost,
+            by_cost,
             index: search,
             by_path,
-            by_id,
+            first_of,
             file_of,
             numbers,
             everything,
@@ -201,8 +215,8 @@ impl Rein {
             .rank(query, limit)
             .into_iter()
             .map(|hit| {
-                let piece = &self.pieces[hit.index];
-                Found { piece, note: &self.doc(&piece.path).note, score: hit.score }
+                let note = &self.doc(self.pieces.path(&self.store.docs, hit.index)).note;
+                Found { piece: self.pieces.piece(&self.store.docs, hit.index), note, score: hit.score }
             })
             .collect()
     }
@@ -250,45 +264,63 @@ impl Rein {
         &self.store.docs[self.by_path[path]]
     }
 
+    /// The piece with this id: `path#n` is the n-th piece of that file. Only one whose id is this one.
+    fn piece_by_id(&self, id: &str) -> Option<usize> {
+        let (path, place) = id.rsplit_once('#')?;
+        let place: usize = place.parse().ok()?;
+        let at = self.first_of.get(*self.by_path.get(path)?)?.checked_add(place.checked_sub(1)?)?;
+        (at < self.pieces.len() && self.pieces.id(&self.store.docs, at) == id).then_some(at)
+    }
+
     /// The best pieces for a query that fit in `within` tokens, spread over the files; a piece too big for what is
     /// left is skipped, and so is one in `skip`. `among` limits the search to some pieces.
     fn pick(&self, query: &str, within: usize, among: Option<&[usize]>, skip: &HashSet<usize>) -> Vec<usize> {
+        let cap = self.options.pieces.filter(|&most| most > 0);
+        let around = if among.is_none() { self.options.around } else { 0 };
+        let mut taking =
+            Taking { rein: self, within, cap, around, skip, chosen: Vec::new(), taken: HashSet::new(), used: 0 };
+        if among.is_none() && self.options.spread >= 1.0 {
+            // the ranking is put in order only as far as it is read: the best first; then, of the rest, only the pieces
+            // that fit in what is left of the budget, since what is used only grows and a piece that does not fit now
+            // never will. The pieces taken are the ones reading the whole ranking in order takes.
+            let mut matches = self.index.matches(query);
+            matches.without(skip);
+            if matches.best(FIRST).iter().all(|hit| taking.offer(hit.index)) && matches.len() > FIRST {
+                let room = within - taking.used;
+                // what fits in what is left is a run of the pieces by cost: read from there when it is shorter
+                let fit = self.by_cost.partition_point(|&at| self.cost[at as usize] <= room);
+                let rest = if fit < matches.len() {
+                    matches.among(self.by_cost[..fit].iter().map(|&at| at as usize))
+                } else {
+                    matches.retain(|at| self.cost[at] <= room);
+                    matches.best(usize::MAX)
+                };
+                for hit in rest {
+                    if !taking.offer(hit.index) {
+                        break;
+                    }
+                }
+            }
+            return taking.chosen;
+        }
         let ranked: Vec<Hit> = match among {
             None => self.index.rank(query, usize::MAX),
             Some(subset) => {
-                let local =
-                    Bm25::new(subset.iter().map(|&at| format!("{} {}", self.pieces[at].heading, self.pieces[at].text)));
+                let docs = &self.store.docs;
+                let local = Bm25::new(
+                    subset
+                        .iter()
+                        .map(|&at| format!("{} {}", self.pieces.heading(docs, at), self.pieces.text(docs, at))),
+                );
                 local.rank(query, usize::MAX).into_iter().map(|hit| Hit { index: subset[hit.index], ..hit }).collect()
             }
         };
-        let ranked = self.spread_out(ranked.into_iter().filter(|hit| !skip.contains(&hit.index)).collect());
-        let cap = self.options.pieces.filter(|&most| most > 0);
-        let around = if among.is_none() { self.options.around } else { 0 };
-        let mut chosen = Vec::new();
-        let mut taken = HashSet::new();
-        let mut used = 0usize;
-        for at in ranked {
-            if cap.is_some_and(|most| chosen.len() >= most) {
+        for at in self.spread_out(ranked.into_iter().filter(|hit| !skip.contains(&hit.index)).collect()) {
+            if !taking.offer(at) {
                 break;
             }
-            if taken.contains(&at) || used.saturating_add(self.cost[at]) > within {
-                continue;
-            }
-            chosen.push(at);
-            taken.insert(at);
-            used += self.cost[at];
-            for near in self.neighbours(at, around) {
-                if cap.is_some_and(|most| chosen.len() >= most) {
-                    break;
-                }
-                if !taken.contains(&near) && !skip.contains(&near) && used.saturating_add(self.cost[near]) <= within {
-                    chosen.push(near);
-                    taken.insert(near);
-                    used += self.cost[near];
-                }
-            }
         }
-        chosen
+        taking.chosen
     }
 
     /// A ranking in the order its pieces are taken: each piece taken from a file multiplies that file's next ones by
@@ -329,8 +361,8 @@ impl Rein {
 
     /// The pieces of the same file up to `distance` away from `at`, nearest first, the one after before the one before.
     fn neighbours(&self, at: usize, distance: usize) -> Vec<usize> {
-        let path = &self.pieces[at].path;
-        let same = |near: usize| self.pieces.get(near).is_some_and(|piece| piece.path == *path);
+        // the same path is the same file, as `by_path` has it
+        let same = |near: usize| near < self.pieces.len() && self.file_of[near] == self.file_of[at];
         (1..=distance)
             .flat_map(|step| [at.checked_add(step), at.checked_sub(step)])
             .flatten()
@@ -340,26 +372,28 @@ impl Rein {
 
     /// Pieces grouped by file, the file with the best piece first, and inside each file in the file's own order.
     fn grouped(&self, found: &[usize], query: &str) -> String {
-        let mut files: Vec<(&str, Vec<&Piece>)> = Vec::new();
+        let docs = &self.store.docs;
+        let mut files: Vec<(&str, Vec<usize>)> = Vec::new();
         for &at in found {
-            let piece = &self.pieces[at];
-            match files.iter_mut().find(|(path, _)| *path == piece.path) {
-                Some((_, list)) => list.push(piece),
-                None => files.push((&piece.path, vec![piece])),
+            let path = self.pieces.path(docs, at);
+            match files.iter_mut().find(|(seen, _)| *seen == path) {
+                Some((_, list)) => list.push(at),
+                None => files.push((path, vec![at])),
             }
         }
         let say = self.lang.texts();
         files
             .into_iter()
             .map(|(path, mut list)| {
-                list.sort_by_key(|piece| piece.index);
+                list.sort_by_key(|&at| self.pieces.index(at));
                 let shown = list
                     .iter()
-                    .map(|piece| {
+                    .map(|&at| {
+                        let text = self.pieces.text(docs, at);
                         let text = if self.options.trim_tables && !query.is_empty() {
-                            trim_rows(&piece.text, query, path, say)
+                            trim_rows(&text, query, path, say)
                         } else {
-                            piece.text.clone()
+                            text.into_owned()
                         };
                         format!("› {text}")
                     })
@@ -397,6 +431,53 @@ impl Rein {
             pages.push(page);
         }
         pages
+    }
+}
+
+/// What a pick has taken so far, within its budget and its most pieces.
+struct Taking<'a> {
+    rein: &'a Rein,
+    within: usize,
+    cap: Option<usize>,
+    around: usize,
+    skip: &'a HashSet<usize>,
+    chosen: Vec<usize>,
+    taken: HashSet<usize>,
+    used: usize,
+}
+
+impl Taking<'_> {
+    fn full(&self) -> bool {
+        self.cap.is_some_and(|most| self.chosen.len() >= most)
+    }
+
+    /// The next piece of the ranking: taken if it is new and fits, with its neighbours while they fit. False once the
+    /// most pieces are taken, when nothing else will be.
+    fn offer(&mut self, at: usize) -> bool {
+        if self.full() {
+            return false;
+        }
+        let cost = &self.rein.cost;
+        if self.taken.contains(&at) || self.used.saturating_add(cost[at]) > self.within {
+            return true;
+        }
+        self.chosen.push(at);
+        self.taken.insert(at);
+        self.used += cost[at];
+        for near in self.rein.neighbours(at, self.around) {
+            if self.full() {
+                break;
+            }
+            if !self.taken.contains(&near)
+                && !self.skip.contains(&near)
+                && self.used.saturating_add(cost[near]) <= self.within
+            {
+                self.chosen.push(near);
+                self.taken.insert(near);
+                self.used += cost[near];
+            }
+        }
+        true
     }
 }
 
@@ -482,7 +563,8 @@ impl Context<'_> {
 
     /// The pieces this task was shown, by id, to [`Context::with_shown`] it later.
     pub fn shown(&self) -> Vec<String> {
-        let mut shown: Vec<String> = self.shown.iter().map(|&at| self.rein.pieces[at].id.clone()).collect();
+        let docs = &self.rein.store.docs;
+        let mut shown: Vec<String> = self.shown.iter().map(|&at| self.rein.pieces.id(docs, at)).collect();
         shown.sort();
         shown
     }
@@ -491,7 +573,7 @@ impl Context<'_> {
     /// longer has is left out.
     #[must_use]
     pub fn with_shown(mut self, shown: impl IntoIterator<Item = String>) -> Self {
-        self.shown.extend(shown.into_iter().filter_map(|id| self.rein.by_id.get(&id).copied()));
+        self.shown.extend(shown.into_iter().filter_map(|id| self.rein.piece_by_id(&id)));
         self
     }
 
@@ -521,7 +603,7 @@ impl Context<'_> {
         self.shown.extend(hits.iter().copied());
         let text = if !hits.is_empty() {
             rein.grouped(&hits, query)
-        } else if rein.index.rank(query, usize::MAX).iter().any(|hit| self.shown.contains(&hit.index)) {
+        } else if rein.index.matches(query).any(|at| self.shown.contains(&at)) {
             say.already.to_owned()
         } else {
             say.nothing.to_owned()
@@ -540,7 +622,7 @@ impl Context<'_> {
             .or_else(|| rein.store.docs.iter().find(|doc| doc.path.contains(&wanted)));
         let Some(doc) = doc else { return say.no_file(&wanted) };
         let own: Vec<usize> =
-            rein.pieces.iter().enumerate().filter(|(_, piece)| piece.path == doc.path).map(|(at, _)| at).collect();
+            (0..rein.pieces.len()).filter(|&at| rein.pieces.path(&rein.store.docs, at) == doc.path).collect();
         let nothing = HashSet::new();
         let text = if truthy(input.get("contains")) {
             let wanted = text_of(input.get("contains")).unwrap_or_default();

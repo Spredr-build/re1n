@@ -9,6 +9,7 @@ use crate::store::Source;
 use crate::text::{SPACE_CLASS, is_space, length, trim};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 use std::sync::LazyLock;
 
 pub const PIECE_MOST: usize = 900;
@@ -42,34 +43,186 @@ struct Section {
     text: String,
 }
 
+/// How far past where the words before ended a piece's words are looked for in its file.
+const NEAR: usize = 4096;
+
 /// Pieces of every file, in order.
 pub fn chunk<S: Source>(docs: &[S]) -> Vec<Piece> {
-    let mut pieces = Vec::new();
-    for doc in docs {
-        let (path, text) = (doc.path(), doc.text());
-        let title = TITLE.captures(text).map_or_else(|| path.to_owned(), |found| found[1].to_owned());
-        let body = TITLE_LINE.replace(text, "");
-        let mut index = 0;
-        for section in sections(&body, &title) {
-            if trim(&section.text).is_empty() && section.mark.is_empty() {
-                continue;
-            }
-            let parts =
-                if length(&section.text) <= PIECE_MOST { vec![section.text.clone()] } else { by_blocks(&section.text) };
-            for part in parts {
-                index += 1;
-                pieces.push(Piece {
-                    id: format!("{path}#{index}"),
-                    path: path.to_owned(),
-                    title: title.clone(),
-                    heading: section.heading.clone(),
-                    text: format!("{}{part}", section.mark),
-                    index,
-                });
-            }
+    let pieces = Pieces::of(docs);
+    (0..pieces.len()).map(|at| pieces.piece(docs, at)).collect()
+}
+
+/// Words of a file: where they are written in it, or a copy of them when they are not written there as they are
+/// (rows under a repeated header, lines joined, a file past 4 GiB).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+enum Text {
+    Span(u32, u32),
+    Own(Box<str>),
+}
+
+impl Text {
+    fn of<'a>(&'a self, file: &'a str) -> &'a str {
+        match self {
+            Self::Span(from, to) => &file[*from as usize..*to as usize],
+            Self::Own(text) => text,
         }
     }
-    pieces
+
+    fn span(from: usize, to: usize, text: &str) -> Self {
+        match (u32::try_from(from), u32::try_from(to)) {
+            (Ok(from), Ok(to)) => Self::Span(from, to),
+            _ => Self::Own(text.into()),
+        }
+    }
+}
+
+/// One piece as Rein keeps it: where its words are in its file instead of a copy of them.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+struct Part {
+    /// Its file, by its place among the files.
+    file: u32,
+    /// Its place in the file, from 1.
+    index: u32,
+    /// Its section's heading; `None`: the file's title.
+    heading: Option<Text>,
+    /// Whether its text starts with its heading, as the line «## heading».
+    marked: bool,
+    body: Text,
+}
+
+/// Every file's pieces, in order, kept as spans of the files: each [`Piece`] when it is asked for, from the same files
+/// they were cut from.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct Pieces {
+    parts: Vec<Part>,
+    /// Each file's title; `None`: it has none, and its path stands for it.
+    titles: Vec<Option<Text>>,
+}
+
+impl Pieces {
+    /// The pieces of these files. Asking for them later takes the same files, in the same order.
+    pub(crate) fn of<S: Source>(docs: &[S]) -> Self {
+        let mut parts = Vec::new();
+        let mut titles = Vec::with_capacity(docs.len());
+        for (file, doc) in docs.iter().enumerate() {
+            let (path, text) = (doc.path(), doc.text());
+            let found = TITLE.captures(text).and_then(|found| found.get(1));
+            titles.push(found.map(|title| Text::span(title.start(), title.end(), title.as_str())));
+            let title = found.map_or_else(|| path.to_owned(), |title| title.as_str().to_owned());
+            let body = TITLE_LINE.replace(text, "");
+            let mut cursor = 0;
+            let mut index = 0u32;
+            for section in sections(&body, &title) {
+                if trim(&section.text).is_empty() && section.mark.is_empty() {
+                    continue;
+                }
+                let marked = !section.mark.is_empty();
+                let heading = marked.then(|| locate(text, &mut cursor, &section.heading));
+                let bodies = if length(&section.text) <= PIECE_MOST {
+                    vec![section.text.clone()]
+                } else {
+                    by_blocks(&section.text)
+                };
+                for part in bodies {
+                    index += 1;
+                    let body = locate(text, &mut cursor, &part);
+                    let file = u32::try_from(file).expect("fewer than 4 billion files");
+                    parts.push(Part { file, index, heading: heading.clone(), marked, body });
+                }
+            }
+        }
+        Self { parts, titles }
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.parts.len()
+    }
+
+    /// The file of a piece, by its place among the files.
+    pub(crate) fn file(&self, at: usize) -> usize {
+        self.parts[at].file as usize
+    }
+
+    /// A piece's place in its file, from 1.
+    pub(crate) fn index(&self, at: usize) -> usize {
+        self.parts[at].index as usize
+    }
+
+    pub(crate) fn path<'a, S: Source>(&self, docs: &'a [S], at: usize) -> &'a str {
+        docs[self.file(at)].path()
+    }
+
+    pub(crate) fn id<S: Source>(&self, docs: &[S], at: usize) -> String {
+        format!("{}#{}", self.path(docs, at), self.index(at))
+    }
+
+    pub(crate) fn title<'a, S: Source>(&'a self, docs: &'a [S], at: usize) -> &'a str {
+        let doc = &docs[self.file(at)];
+        self.titles[self.file(at)].as_ref().map_or(doc.path(), |title| title.of(doc.text()))
+    }
+
+    pub(crate) fn heading<'a, S: Source>(&'a self, docs: &'a [S], at: usize) -> &'a str {
+        let part = &self.parts[at];
+        part.heading.as_ref().map_or_else(|| self.title(docs, at), |heading| heading.of(docs[self.file(at)].text()))
+    }
+
+    pub(crate) fn text<'a, S: Source>(&'a self, docs: &'a [S], at: usize) -> Cow<'a, str> {
+        let part = &self.parts[at];
+        let file = docs[self.file(at)].text();
+        let body = part.body.of(file);
+        match (&part.heading, part.marked) {
+            (Some(heading), true) => Cow::Owned(format!("## {}\n{body}", heading.of(file))),
+            _ => Cow::Borrowed(body),
+        }
+    }
+
+    pub(crate) fn piece<S: Source>(&self, docs: &[S], at: usize) -> Piece {
+        Piece {
+            id: self.id(docs, at),
+            path: self.path(docs, at).to_owned(),
+            title: self.title(docs, at).to_owned(),
+            heading: self.heading(docs, at).to_owned(),
+            text: self.text(docs, at).into_owned(),
+            index: self.index(at),
+        }
+    }
+}
+
+/// Where these words are written in the file, from the cursor on and near it, and the cursor past them. When they are
+/// not written there as they are, a copy of them, and the cursor past where their end is written, if it is.
+fn locate(file: &str, cursor: &mut usize, wanted: &str) -> Text {
+    let mut end = (*cursor + wanted.len() + NEAR).min(file.len());
+    while !file.is_char_boundary(end) {
+        end -= 1;
+    }
+    let window = &file[*cursor..end];
+    // most often they start where the spaces after the cursor end: if they do not start with a space themselves,
+    // nowhere before is possible, so comparing there is enough to know it is the first place
+    let spaces = window.len() - window.trim_start().len();
+    let found = if wanted.starts_with(|first: char| !first.is_whitespace()) && window[spaces..].starts_with(wanted) {
+        Some(spaces)
+    } else {
+        window.find(wanted)
+    };
+    if let Some(at) = found {
+        let from = *cursor + at;
+        let text = Text::span(from, from + wanted.len(), wanted);
+        if matches!(text, Text::Span(..)) {
+            *cursor = from + wanted.len();
+        }
+        return text;
+    }
+    let mut tail = wanted.len().saturating_sub(64);
+    while !wanted.is_char_boundary(tail) {
+        tail += 1;
+    }
+    let tail = &wanted[tail..];
+    if !tail.is_empty()
+        && let Some(at) = window.find(tail)
+    {
+        *cursor += at + tail.len();
+    }
+    Text::Own(wanted.into())
 }
 
 fn sections(body: &str, title: &str) -> Vec<Section> {
