@@ -12,10 +12,12 @@
 
 mod meaning;
 mod mend;
+mod prune;
 
 use meaning::{Meaning, Open};
 
 pub use mend::Mended;
+pub use prune::{Effort, Search, effort};
 
 use crate::log::ln;
 use crate::text::words;
@@ -27,8 +29,10 @@ const K1: f64 = 1.2;
 const B: f64 = 0.75;
 /// From how many matches equal scores are grouped instead of sorting every match.
 const GROUPED_FROM: usize = 4096;
-/// A long word gets a waypoint every this many postings, so a thread can start reading its postings at its own texts.
-const WAYPOINT_EVERY: usize = 4096;
+/// A long word gets a waypoint every this many postings, so a thread can start reading its postings at its own texts,
+/// and a search that finds only some matches can skip to the texts it asks about, reading at most this many postings to
+/// reach one.
+const WAYPOINT_EVERY: usize = 128;
 /// From how many bytes of postings a query is scored by several threads, each over its own part of the texts. Below
 /// it a query takes about a millisecond on one thread, which starting threads would not save.
 const THREADS_FROM: usize = 1 << 20;
@@ -97,6 +101,8 @@ struct Term {
     word: usize,
     rarity: f64,
     told: Option<u8>,
+    /// The place of the query word it is read for.
+    place: usize,
 }
 
 /// A query as it is searched: its terms in its order; how many words it says, each once (0 when no text can say them
@@ -120,7 +126,9 @@ struct Waypoints {
     words: Vec<(u32, u32)>,
     /// Every `WAYPOINT_EVERY` postings of such a word: where the next posting starts in the word's postings, and the
     /// text before it, from which that posting's jump counts.
-    points: Vec<(u64, u32)>,
+    points: Vec<(u32, u32)>,
+    /// The highest part any text has for each of those words, before its rarity: what it can add to a text at most.
+    peaks: Vec<f64>,
 }
 
 /// The texts that match a query, in the order they were indexed, with their scores; what [`Matches::best`] puts in
@@ -138,6 +146,9 @@ pub(crate) struct Matches<'a> {
     /// The words of the index read for each of those.
     read_as: Vec<Vec<usize>>,
     pub(crate) mended: Vec<Mended>,
+    /// When only some of the matches were found (`search/prune.rs`): the words told apart that were read whole, a
+    /// bit each. A word not among them may be said by matches not found.
+    read: Option<u32>,
 }
 
 /// A position in the indexed list and how well it matched.
@@ -186,29 +197,48 @@ fn part(frequency: f64, length: u32, average: f64) -> f64 {
     (frequency * (K1 + 1.0)) / (frequency + K1 * (1.0 - B + length))
 }
 
-/// The waypoints of the words said by at least twice `WAYPOINT_EVERY` texts.
-fn waypoints(known: &[u32], starts: &[u64], postings: &[u8]) -> Waypoints {
-    let (mut long, mut waypoints) = (Vec::new(), Vec::new());
+/// The waypoints of the words said by at least twice `WAYPOINT_EVERY` texts, and the highest part each has.
+fn waypoints(known: &[u32], starts: &[u64], postings: &[u8], lengths: &[u32], average: f64) -> Waypoints {
+    let (mut long, mut waypoints, mut peaks) = (Vec::new(), Vec::new(), Vec::new());
     for (word, &texts) in known.iter().enumerate() {
         if (texts as usize) < 2 * WAYPOINT_EVERY {
             continue;
         }
         long.push((small(word), small(waypoints.len())));
         let list = &postings[place(starts[word])..place(starts[word + 1])];
-        let (mut at, mut text, mut read) = (0, 0u32, 0usize);
+        let (mut at, mut text, mut read, mut peak) = (0, 0u32, 0usize, 0.0f64);
         while at < list.len() {
             if read > 0 && read % WAYPOINT_EVERY == 0 {
-                waypoints.push((at as u64, text));
+                waypoints.push((small(at), text));
             }
             let head = take(list, &mut at);
             text += u32::try_from(head >> 1).expect("a jump between two texts");
-            if head & 1 == 1 {
-                take(list, &mut at);
-            }
+            let times = if head & 1 == 1 { take(list, &mut at) } else { 1 };
+            peak = peak.max(part(times as f64, lengths[text as usize], average));
             read += 1;
         }
+        peaks.push(peak);
     }
-    Waypoints { words: long, points: waypoints }
+    Waypoints { words: long, points: waypoints, peaks }
+}
+
+/// A word's postings in order, each as its text and how many times the text says the word.
+struct Postings<'a> {
+    list: &'a [u8],
+    at: usize,
+    text: usize,
+}
+
+impl Iterator for Postings<'_> {
+    type Item = (usize, u64);
+
+    fn next(&mut self) -> Option<(usize, u64)> {
+        (self.at < self.list.len()).then(|| {
+            let head = take(self.list, &mut self.at);
+            self.text += place(head >> 1);
+            (self.text, if head & 1 == 1 { take(self.list, &mut self.at) } else { 1 })
+        })
+    }
 }
 
 /// How many bytes a number takes, 7 bits a byte.
@@ -356,7 +386,7 @@ impl Bm25 {
             }
             last[word] = text;
         });
-        let waypoints = waypoints(&known, &starts, &postings);
+        let waypoints = waypoints(&known, &starts, &postings, &lengths, average);
         Self {
             vocabulary,
             bounds,
@@ -388,13 +418,33 @@ impl Bm25 {
     /// Where to start reading a word's postings to score the texts from `from` on: its last waypoint before them, or
     /// the start.
     fn start(&self, word: usize, from: usize) -> (usize, u32) {
-        let Waypoints { words, points } = &self.waypoints;
-        let Ok(long) = words.binary_search_by_key(&small(word), |&(long, _)| long) else { return (0, 0) };
-        let first = words[long].1 as usize;
-        let end = words.get(long + 1).map_or(points.len(), |&(_, start)| start as usize);
-        let own = &points[first..end];
+        let own = self.points_of(word);
         let passed = own.partition_point(|&(_, before)| (before as usize) < from);
-        passed.checked_sub(1).map_or((0, 0), |at| (place(own[at].0), own[at].1))
+        passed.checked_sub(1).map_or((0, 0), |at| (place(u64::from(own[at].0)), own[at].1))
+    }
+
+    /// A long word's place among the words with waypoints.
+    fn long(&self, word: usize) -> Option<usize> {
+        self.waypoints.words.binary_search_by_key(&small(word), |&(long, _)| long).ok()
+    }
+
+    /// A word's waypoints: none when few texts say it.
+    fn points_of(&self, word: usize) -> &[(u32, u32)] {
+        let Waypoints { words, points, .. } = &self.waypoints;
+        self.long(word).map_or(&[], |long| {
+            let end = words.get(long + 1).map_or(points.len(), |&(_, start)| start as usize);
+            &points[words[long].1 as usize..end]
+        })
+    }
+
+    /// The most a word adds to a text, before its rarity: its highest part when many texts say it, otherwise the most
+    /// any part can be.
+    fn peak(&self, word: usize) -> f64 {
+        self.long(word).map_or(K1 + 1.0, |long| self.waypoints.peaks[long])
+    }
+
+    fn postings(&self, word: usize) -> Postings<'_> {
+        Postings { list: self.postings_of(word), at: 0, text: 0 }
     }
 
     /// The number of a word, found by halving the words in order.
@@ -431,12 +481,14 @@ impl Bm25 {
         let mut terms = self.terms(query);
         let (open, unread) = (std::mem::take(&mut terms.open), terms.unread);
         let bytes: usize = terms.terms.iter().map(|term| self.postings_of(term.word).len()).sum();
+        let postings: usize = terms.terms.iter().map(|term| self.known[term.word] as usize).sum();
         let threads = if bytes < THREADS_FROM {
             1
         } else {
             std::thread::available_parallelism().map_or(1, |cores| cores.get() / 2).clamp(1, MOST_THREADS)
         };
         let mut matches = self.matches_on(terms, threads);
+        prune::count(matches.texts.len(), postings);
         if !open.is_empty() {
             matches.read_by_meaning(open, unread);
         }
@@ -504,8 +556,10 @@ impl Bm25 {
         for (bit, &place) in rarest.iter().enumerate() {
             bit_of[place] = u8::try_from(bit).ok();
         }
-        let terms =
-            placed.into_iter().map(|(word, place)| Term { word, rarity: rarity(word), told: bit_of[place] }).collect();
+        let terms = placed
+            .into_iter()
+            .map(|(word, place)| Term { word, rarity: rarity(word), told: bit_of[place], place })
+            .collect();
         let words = if whole && rarities.len() <= WORDS_TOLD { u8::try_from(rarities.len()).unwrap_or(0) } else { 0 };
         // a word is out of place only beside all the others: with more than can be told apart, none is asked
         let open = if rarities.len() <= WORDS_TOLD {
@@ -520,17 +574,22 @@ impl Bm25 {
         Query { terms, words, rarities, read_as, mended, open, unread }
     }
 
-    /// The matches, with the texts cut in `threads` parts of whole runs of 64 scored side by side. Each text is scored
-    /// by one thread, adding its words in the order of the query, so its score is the same however many there are.
-    fn matches_on(&self, query: Query, threads: usize) -> Matches<'_> {
+    /// The table of scores and the rows of words said, all 0: the ones the last query gave back, or new ones.
+    fn tables(&self) -> Tables {
         let count = self.lengths.len();
-        let (mut scores, mut said) = self
-            .spare
+        self.spare
             .try_lock()
             .ok()
             .and_then(|mut spare| spare.take())
             .filter(|(scores, _)| scores.len() == count)
-            .unwrap_or_else(|| (vec![0.0f64; count], vec![0u64; WORDS_TOLD * runs_of(count)]));
+            .unwrap_or_else(|| (vec![0.0f64; count], vec![0u64; WORDS_TOLD * runs_of(count)]))
+    }
+
+    /// The matches, with the texts cut in `threads` parts of whole runs of 64 scored side by side. Each text is scored
+    /// by one thread, adding its words in the order of the query, so its score is the same however many there are.
+    fn matches_on(&self, query: Query, threads: usize) -> Matches<'_> {
+        let count = self.lengths.len();
+        let (mut scores, mut said) = self.tables();
         let step = count.div_ceil(threads.max(1)).next_multiple_of(64).max(64);
         let (terms, words) = (&query.terms[..], query.words);
         let mut rows: Vec<&mut [u64]> = said.chunks_mut(runs_of(count)).collect();
@@ -562,7 +621,7 @@ impl Bm25 {
             })
         };
         let Query { rarities, read_as, mended, .. } = query;
-        Matches { search: self, texts, scores, said, words, rarities, read_as, mended }
+        Matches { search: self, texts, scores, said, words, rarities, read_as, mended, read: None }
     }
 
     /// Scores the texts from `from` on, as many as `scores` has, marks in each word's row of `said` the texts that say
@@ -571,7 +630,7 @@ impl Bm25 {
     fn score(&self, terms: &[Term], from: usize, scores: &mut [f64], said: &mut [&mut [u64]]) -> Vec<u32> {
         let to = from + scores.len();
         let mut marks = vec![0u64; scores.len().div_ceil(64)];
-        for &Term { word, rarity, told } in terms {
+        for &Term { word, rarity, told, .. } in terms {
             let mut row = told.and_then(|place| said.get_mut(usize::from(place)));
             let list = self.postings_of(word);
             let (mut at, mut text) = self.start(word, from);
@@ -637,7 +696,11 @@ impl Matches<'_> {
 
     /// The best match that says one of the query's words (by its place among them), read from the postings of the
     /// words read for it: it costs as many texts as say the word, not every match. Equal scores, the first indexed.
+    /// When only some matches were found and the word was not read whole, the best of the ones found.
     pub(crate) fn best_saying(&self, told: usize) -> Option<Hit> {
+        if self.found_only(told) {
+            return self.best_found_saying(told);
+        }
         let mut best: Option<Hit> = None;
         for &word in self.read_as.get(told)? {
             let list = self.search.postings_of(word);

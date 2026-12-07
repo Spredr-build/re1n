@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::fmt::Write;
 
 /// Raised when the way an index is built changes, so an index written before is built again instead of trusted.
-const INDEX_VERSION: u32 = 7;
+const INDEX_VERSION: u32 = 8;
 
 #[derive(Serialize, Deserialize)]
 pub struct Index {

@@ -7,7 +7,7 @@ use crate::chunk::{FileTexts, Piece, Pieces};
 use crate::index::Index;
 use crate::lang::{Lang, Texts};
 use crate::memory::Memory;
-use crate::search::{Bm25, Hit, Matches, Mended};
+use crate::search::{Bm25, Hit, Matches, Mended, Search};
 use crate::shelf::{OnShelf, Shelf};
 use crate::store::{Doc, Store};
 use crate::tables::trim_rows;
@@ -66,6 +66,8 @@ pub struct Options {
     /// A piece whose very text was already taken is named under it, not shown again. Off: every piece is shown, as
     /// Rein 0.2 did.
     pub twins: bool,
+    /// How a pick finds its matches: every text that says a word of the request, or only some (`search/prune.rs`).
+    pub search: Search,
 }
 
 impl Default for Options {
@@ -86,6 +88,7 @@ impl Default for Options {
             alike: 3,
             cover: 0.15,
             twins: true,
+            search: Search::Every,
         }
     }
 }
@@ -248,6 +251,11 @@ impl Rein {
     pub fn held(&self) -> usize {
         (0..self.store.docs.len()).map(|file| tokens_of(&self.whole(file))).sum()
     }
+    /// How picks find their matches from now on (`Options::search`); the index stays as it is.
+    pub fn searching(&mut self, search: Search) {
+        self.options.search = search;
+    }
+
     pub fn options(&self) -> &Options {
         &self.options
     }
@@ -346,7 +354,7 @@ impl Rein {
             // the ranking is put in order only as far as it is read: the best first; then, of the rest, only the pieces
             // that fit in what is left of the budget, since what is used only grows and a piece that does not fit now
             // never will. The pieces taken are the ones reading the whole ranking in order takes.
-            let mut matches = self.index.matches(query);
+            let mut matches = self.index.matches_by(query, self.options.search, skip, self.options.cover);
             let alike = self.saying_all(matches.every());
             let mended = std::mem::take(&mut matches.mended);
             matches.without(skip);

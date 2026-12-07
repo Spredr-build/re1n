@@ -7,3 +7,6 @@ bench/lme/cache/
 bench/lb2/data/
 bench/lb2/cache/
 target/
+bench/lme/cache-memory/
+bench/ambiguity/cache/
+bench/ambiguity/ambrosia.mjs

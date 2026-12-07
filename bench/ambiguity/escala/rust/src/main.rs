@@ -1,10 +1,10 @@
 //! Rein (the Rust crate) over the first N MiB of the tickets, the same files and requests as escala/rein-text.mjs:
 //! indexing, the memory it holds, a task's context, and whether the context holds the ticket the request is about.
-//! Two kinds of request: the 60 «detail» ones of rein-text.mjs (a serial, a tracking number, an error code: words a
-//! few tickets have) and 20 «broad» ones written here (words most tickets have: reboots, calibration, DHL), which are
-//! the hard case for a search. Run the JavaScript side first at the same size: it writes the detail requests.
+//! The requests are a JSON list, each {text, kind?, id? | ids?}: one with an id asks for that ticket or article, one
+//! with ids for each of them, and one with neither is broad (words most texts say), the hard case for a search. No
+//! request, purpose or word of a language is written here: they all come from the files given.
 //!
-//!   escala-rein <tickets.jsonl> <mib> <requests.json> [--dump=contexts.jsonl] [--rank] [--repeat=N]
+//!   escala-rein <tickets.jsonl> <mib> <requests.json> [--dump=contexts.jsonl] [--rank] [--repeat=N] [--purpose=text]
 //!               [--around=N] [--budget=N] [--pieces=N] [--twins=0] [--meaning=near.tsv] [--shelf=texts.bin] [--docs]
 //!
 //! --dump writes each request's whole context, and what the search tool brings next, to compare two builds of Rein
@@ -14,41 +14,25 @@
 //! --meaning gives the store a table of meaning, a line a word: «word<TAB>near:score …» (as bench/punish reads it).
 //! --shelf writes the texts to that file as the tickets are read (rein::Shelving), and Rein holds only its index.
 //! --depth=N adds to each dumped context where its pieces stand among the first N of the ranking.
-//! --docs reads articles instead of tickets, one JSON object a line ({id, title, text}), each one file; its requests
-//! bring their own broad ones (a request without an id), and a request's id is the path its article must show up at.
+//! --docs reads articles instead of tickets, one JSON object a line ({id, title, text}), each one file; a request's id
+//! is the path its article must show up at.
+//! --purpose is the task's purpose, as Options::purpose (none by default).
+//! --ticket=template.json says how tickets become files: {file, title, ticket}, each a text whose {name} is filled with
+//! a field of the ticket (for ticket) or with the first and the last ticket's ids (for file and title).
+//! --search=every|adaptive is how a pick finds its matches (Options::search).
+//! --each=requests.jsonl writes a line a request: its kind, the task's time, the tokens of its context, whether it
+//! found its id (or how many of its "ids"), and what the search cost (pieces scored, postings read, fallbacks).
 //!
 //! The tickets are read a line at a time, so the harness never holds them raw (at 16 GiB they would not fit beside
 //! Rein), and the high-water mark is reset once the store is made: peakMib is Rein's own, while it builds its index.
 
-use rein::{File, Options, Rein, Request, Shelving, Store};
+use rein::{File, Options, Rein, Request, Search, Shelving, Store, tokens_of};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Write};
 use std::time::Instant;
 
 const PER_FILE: usize = 500;
-const BROAD: [&str; 20] = [
-    "¿Qué equipos se reinician muchas veces?",
-    "Tickets donde se revisó el cableado y la alimentación",
-    "¿Qué repuestos se enviaron por DHL?",
-    "Casos resueltos con un ajuste de calibración",
-    "¿Qué clientes preguntan por el firmware?",
-    "Problemas que empeoran con temperaturas altas",
-    "¿Qué envíos quedaron pendientes en la bodega de Bogotá?",
-    "Sensores con lecturas lejos del valor esperado",
-    "¿Qué tickets se escalaron al equipo de Engineering?",
-    "Llamadas de seguimiento acordadas con el cliente",
-    "Clientes sin respuesta después de dos intentos",
-    "Notas para el turno de la noche",
-    "Equipos que el técnico dejó en observación en la planta B",
-    "Se pidió una foto de la placa",
-    "Voltaje medido en el cableado",
-    "El cliente confirma que el equipo funciona otra vez",
-    "Repuestos enviados por Coordinadora con guía",
-    "Tickets con prioridad urgent",
-    "Fallas en el Compresor",
-    "¿Qué pasa con las bombas en Monterrey?",
-];
 
 fn status_mib(key: &str) -> f64 {
     let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
@@ -72,32 +56,37 @@ fn field<'a>(ticket: &'a Value, name: &str) -> &'a str {
     ticket.get(name).and_then(Value::as_str).unwrap_or("")
 }
 
-fn section(ticket: &Value) -> String {
-    format!(
-        "## {} · {} · planta {} · {} · {} · {}\n{}. Cliente: {}. Agente: {}.\n{}",
-        field(ticket, "id"),
-        field(ticket, "created"),
-        field(ticket, "plant"),
-        field(ticket, "product"),
-        field(ticket, "city"),
-        field(ticket, "status"),
-        field(ticket, "subject"),
-        field(ticket, "customer"),
-        field(ticket, "agent"),
-        field(ticket, "body")
-    )
+/// A template with each `{name}` filled with the field of that name.
+fn filled(template: &str, row: &Value) -> String {
+    let (mut out, mut rest) = (String::new(), template);
+    while let Some(open) = rest.find('{') {
+        out.push_str(&rest[..open]);
+        let after = &rest[open + 1..];
+        let Some(close) = after.find('}') else {
+            out.push_str(&rest[open..]);
+            return out;
+        };
+        out.push_str(field(row, &after[..close]));
+        rest = &after[close + 1..];
+    }
+    out.push_str(rest);
+    out
 }
 
-/// One of Rein's files from a run of tickets, named by the first and the last.
-fn file_of(group: &[Value]) -> File {
-    let (first, last) = (field(&group[0], "id"), field(&group[group.len() - 1], "id"));
-    let body: Vec<String> = group.iter().map(section).collect();
-    File::new(format!("tickets/{first}-{last}.md"), format!("# Tickets {first} a {last}\n\n{}", body.join("\n\n")))
+/// One of Rein's files from a run of tickets, as the template says: its path and title from the first ticket's id and
+/// the last's, and each ticket from its fields.
+fn file_of(group: &[Value], template: &Value) -> File {
+    let ends = json!({ "first": field(&group[0], "id"), "last": field(&group[group.len() - 1], "id") });
+    let body: Vec<String> = group.iter().map(|ticket| filled(field(template, "ticket"), ticket)).collect();
+    File::new(
+        filled(field(template, "file"), &ends),
+        format!("{}\n\n{}", filled(field(template, "title"), &ends), body.join("\n\n")),
+    )
 }
 
 /// The tickets in the first `want` bytes, every line that ends within them, as files of PER_FILE tickets each, handed
 /// to `each` one at a time.
-fn files(path: &str, want: usize, mut each: impl FnMut(File)) {
+fn files(path: &str, want: usize, template: &Value, mut each: impl FnMut(File)) {
     let reader = BufReader::with_capacity(1 << 20, std::fs::File::open(path).expect("tickets"));
     let (mut taken, mut group) = (0, Vec::with_capacity(PER_FILE));
     for line in reader.lines() {
@@ -108,12 +97,12 @@ fn files(path: &str, want: usize, mut each: impl FnMut(File)) {
         }
         group.push(serde_json::from_str::<Value>(&line).expect("json"));
         if group.len() == PER_FILE {
-            each(file_of(&group));
+            each(file_of(&group, template));
             group.clear();
         }
     }
     if !group.is_empty() {
-        each(file_of(&group));
+        each(file_of(&group, template));
     }
 }
 
@@ -153,7 +142,28 @@ fn percentile(list: &[f64], share: f64) -> f64 {
 }
 
 fn summary(times: &[f64]) -> Value {
-    json!({ "p50": (percentile(times, 0.5) * 10.0).round() / 10.0, "p95": (percentile(times, 0.95) * 10.0).round() / 10.0 })
+    let at = |share: f64| (percentile(times, share) * 10.0).round() / 10.0;
+    json!({ "p50": at(0.5), "p95": at(0.95), "p99": at(0.99) })
+}
+
+/// What one search gave over the requests: the task's time with and without an id, the search tool's and a resumed
+/// task's, and how many ids it found.
+#[derive(Default)]
+struct Tally {
+    detail: Vec<f64>,
+    broad: Vec<f64>,
+    search: Vec<f64>,
+    resume: Vec<f64>,
+    found: usize,
+}
+
+/// What a request's context showed, kept to be written once every search has been timed.
+struct Seen {
+    prefix: String,
+    first: String,
+    shown: Vec<String>,
+    searched: Option<String>,
+    resumed: Option<String>,
 }
 
 fn main() {
@@ -170,7 +180,14 @@ fn main() {
     let want = (mib * 1_048_576.0) as usize;
     let meaning = args.iter().find_map(|arg| arg.strip_prefix("--meaning=")).map(table).unwrap_or_default();
     let as_docs = args.iter().any(|arg| arg == "--docs");
-    let read = |each: &mut dyn FnMut(File)| if as_docs { docs(path, want, each) } else { files(path, want, each) };
+    let template: Value = args
+        .iter()
+        .find_map(|arg| arg.strip_prefix("--ticket="))
+        .map(|path| serde_json::from_str(&std::fs::read_to_string(path).expect("template")).expect("json"))
+        .unwrap_or_default();
+    let read = |each: &mut dyn FnMut(File)| {
+        if as_docs { docs(path, want, each) } else { files(path, want, &template, each) }
+    };
     let (store, shelf) = match args.iter().find_map(|arg| arg.strip_prefix("--shelf=")) {
         Some(shelf) => {
             let mut shelving = Shelving::create(shelf).expect("shelf");
@@ -197,7 +214,8 @@ fn main() {
     let number = |name: &str| {
         args.iter().find_map(|arg| arg.strip_prefix(name)).map(|value| value.parse::<usize>().expect("a number"))
     };
-    let mut options = Options::default().purpose("Eres el agente de soporte de la empresa.");
+    let mut options =
+        Options::default().purpose(args.iter().find_map(|arg| arg.strip_prefix("--purpose=")).unwrap_or_default());
     if let Some(around) = number("--around=") {
         options.around = around;
     }
@@ -210,7 +228,15 @@ fn main() {
     if let Some(twins) = number("--twins=") {
         options.twins = twins != 0;
     }
-    let rein = match shelf {
+    // one search or several, a comma between them: each request is asked with each, on the same index
+    let searches: Vec<(String, Search)> = args
+        .iter()
+        .find_map(|arg| arg.strip_prefix("--search="))
+        .unwrap_or("every")
+        .split(',')
+        .map(|name| (name.to_owned(), name.parse::<Search>().expect("a search")))
+        .collect();
+    let mut rein = match shelf {
         Some(shelf) => Rein::shelved(store, shelf, options),
         None => Rein::new(store, options),
     };
@@ -224,73 +250,111 @@ fn main() {
 
     let detail: Vec<Value> =
         serde_json::from_str(&std::fs::read_to_string(requests_path).expect("requests")).expect("json");
-    // a request with an id asks for that one ticket or article; one without is broad
-    let mut requests: Vec<(String, String, Option<String>)> = detail
+    // a request with an id asks for that one ticket or article, one with ids for each of them; one without is broad
+    let requests: Vec<(String, String, Vec<String>)> = detail
         .iter()
         .map(|request| {
-            let id = request.get("id").and_then(Value::as_str).map(str::to_owned);
-            let kind = if id.is_some() { "detail" } else { "broad" };
-            (kind.to_owned(), field(request, "text").to_owned(), id)
+            let ids: Vec<String> = match (request.get("id"), request.get("ids")) {
+                (Some(Value::String(id)), _) => vec![id.clone()],
+                (_, Some(Value::Array(ids))) => ids.iter().filter_map(Value::as_str).map(str::to_owned).collect(),
+                _ => Vec::new(),
+            };
+            let kind = request.get("kind").and_then(Value::as_str).map(str::to_owned);
+            let kind = kind.unwrap_or_else(|| if ids.is_empty() { "broad" } else { "detail" }.to_owned());
+            (kind, field(request, "text").to_owned(), ids)
         })
         .collect();
-    let asked = requests.iter().filter(|(_, _, id)| id.is_some()).count();
-    if !as_docs {
-        requests.extend(BROAD.iter().map(|text| ("broad".to_owned(), (*text).to_owned(), None)));
-    }
+    let asked = requests.iter().filter(|(_, _, ids)| ids.len() == 1).count();
+    let mut each = args
+        .iter()
+        .find_map(|arg| arg.strip_prefix("--each="))
+        .map(|path| std::io::BufWriter::new(std::fs::File::create(path).expect("each")));
 
     let mut out = dump.as_ref().map(|path| std::io::BufWriter::new(std::fs::File::create(path).expect("dump")));
-    let (mut detail_times, mut broad_times, mut search_times, mut resume_times) =
-        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    let mut found = 0;
-    for (kind, text, id) in &requests {
-        let mut times = Vec::new();
-        let mut context = None;
-        for _ in 0..repeat {
-            let started = Instant::now();
-            let made = rein.context(Request::new(text));
-            times.push(started.elapsed().as_secs_f64() * 1000.0);
-            context.get_or_insert(made);
-        }
-        let mut context = context.expect("one at least");
-        let took = percentile(&times, 0.5);
-        if kind == "detail" {
-            detail_times.push(took)
-        } else {
-            broad_times.push(took)
-        }
-        if let Some(id) = id
-            && (context.prefix().contains(id.as_str()) || context.first.contains(id.as_str()))
-        {
-            found += 1;
-        }
-        // the search tool afterwards: the next pieces, without the ones already shown
-        let started = Instant::now();
-        let searched = context.run("knowledge", &json!({ "query": text }));
-        search_times.push(started.elapsed().as_secs_f64() * 1000.0);
-        // the same task picked up later, by the ids it was shown: what a third search brings
-        let started = Instant::now();
-        let resumed =
-            rein.resume(context.recalled()).with_shown(context.shown()).run("knowledge", &json!({ "query": text }));
-        resume_times.push(started.elapsed().as_secs_f64() * 1000.0);
-        if let Some(out) = out.as_mut() {
-            let mut line = json!({ "kind": kind, "text": text, "prefix": context.prefix(), "first": context.first, "searched": searched, "resumed": resumed, "shown": context.shown() });
-            // where each piece shown stands in the whole ranking, and its score as a share of the best: null when it is
-            // past the depth asked, or was shown only beside another (it says none of the request's words)
-            if let Some(deep) = number("--depth=") {
-                let ranked = rein.search(text, deep);
-                let best = ranked.first().map_or(1.0, |found| found.score);
-                let place: BTreeMap<&str, (usize, f64)> = ranked
-                    .iter()
-                    .enumerate()
-                    .map(|(at, found)| (found.piece.id.as_str(), (at + 1, found.score / best)))
-                    .collect();
-                line["depth"] = context
-                    .shown()
-                    .iter()
-                    .map(|id| place.get(id.as_str()).map_or(Value::Null, |&(at, share)| json!([at, share])))
-                    .collect();
+    // every search asked is timed on each request in turn, a round at a time, starting from another each round, so a
+    // machine that gets busier slows them alike
+    let mut tallies: Vec<Tally> = searches.iter().map(|_| Tally::default()).collect();
+    for (kind, text, ids) in &requests {
+        let mut times = vec![Vec::new(); searches.len()];
+        let mut efforts = vec![[0u64; 3]; searches.len()];
+        let mut seen: Vec<Option<Seen>> = searches.iter().map(|_| None).collect();
+        for round in 0..repeat {
+            for step in 0..searches.len() {
+                let at = (step + round) % searches.len();
+                rein.searching(searches[at].1);
+                let _ = rein::effort();
+                let started = Instant::now();
+                let mut context = rein.context(Request::new(text));
+                times[at].push(started.elapsed().as_secs_f64() * 1000.0);
+                let effort = rein::effort();
+                for (total, count) in efforts[at].iter_mut().zip([effort.scored, effort.postings, effort.fallbacks]) {
+                    *total += count;
+                }
+                if round > 0 {
+                    continue;
+                }
+                // the search tool afterwards: the next pieces, without the ones already shown
+                let started = Instant::now();
+                let searched = context.run("knowledge", &json!({ "query": text }));
+                tallies[at].search.push(started.elapsed().as_secs_f64() * 1000.0);
+                // the same task picked up later, by the ids it was shown: what a third search brings
+                let started = Instant::now();
+                let resumed = rein
+                    .resume(context.recalled())
+                    .with_shown(context.shown())
+                    .run("knowledge", &json!({ "query": text }));
+                tallies[at].resume.push(started.elapsed().as_secs_f64() * 1000.0);
+                seen[at] = Some(Seen {
+                    prefix: context.prefix().to_owned(),
+                    first: context.first.clone(),
+                    shown: context.shown(),
+                    searched,
+                    resumed,
+                });
             }
-            writeln!(out, "{line}").expect("dump");
+        }
+        for (at, (name, _)) in searches.iter().enumerate() {
+            let context = seen[at].take().expect("round 0 ran");
+            let took = percentile(&times[at], 0.5);
+            let tally = &mut tallies[at];
+            if ids.is_empty() {
+                tally.broad.push(took)
+            } else {
+                tally.detail.push(took)
+            }
+            let shown = ids
+                .iter()
+                .filter(|id| context.prefix.contains(id.as_str()) || context.first.contains(id.as_str()))
+                .count();
+            if ids.len() == 1 && shown == 1 {
+                tally.found += 1;
+            }
+            if let Some(each) = each.as_mut() {
+                let per = |count: u64| count as f64 / repeat as f64;
+                let line = json!({ "search": name, "kind": kind, "ms": took, "tokens": tokens_of(&context.first), "ids": ids.len(), "shown": shown,
+                    "scored": per(efforts[at][0]), "postings": per(efforts[at][1]), "fallbacks": per(efforts[at][2]) });
+                writeln!(each, "{line}").expect("each");
+            }
+            if let Some(out) = out.as_mut() {
+                let mut line = json!({ "search": name, "kind": kind, "text": text, "prefix": context.prefix, "first": context.first, "searched": context.searched, "resumed": context.resumed, "shown": context.shown });
+                // where each piece shown stands in the whole ranking, and its score as a share of the best: null when it
+                // is past the depth asked, or was shown only beside another (it says none of the request's words)
+                if let Some(deep) = number("--depth=") {
+                    let ranked = rein.search(text, deep);
+                    let best = ranked.first().map_or(1.0, |found| found.score);
+                    let place: BTreeMap<&str, (usize, f64)> = ranked
+                        .iter()
+                        .enumerate()
+                        .map(|(at, found)| (found.piece.id.as_str(), (at + 1, found.score / best)))
+                        .collect();
+                    line["depth"] = context
+                        .shown
+                        .iter()
+                        .map(|id| place.get(id.as_str()).map_or(Value::Null, |&(at, share)| json!([at, share])))
+                        .collect();
+                }
+                writeln!(out, "{line}").expect("dump");
+            }
         }
     }
 
@@ -302,7 +366,7 @@ fn main() {
         let (mut detail_rank, mut broad_rank, mut hits, mut distinct) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
         // the scoring alone: a ranking of none scores every match and puts none in order
         let (mut detail_score, mut broad_score) = (Vec::new(), Vec::new());
-        for (kind, text, _) in &requests {
+        for (_, text, ids) in &requests {
             let (mut times, mut scoring) = (Vec::new(), Vec::new());
             let mut ranked = Vec::new();
             for _ in 0..repeat {
@@ -314,7 +378,7 @@ fn main() {
                 scoring.push(started.elapsed().as_secs_f64() * 1000.0);
             }
             let (took, scored) = (percentile(&times, 0.5), percentile(&scoring, 0.5));
-            if kind == "detail" {
+            if !ids.is_empty() {
                 detail_rank.push(took);
                 detail_score.push(scored);
             } else {
@@ -330,9 +394,11 @@ fn main() {
     let result = json!({
         "engine": "rust", "mib": mib, "files": file_count, "readMs": read_ms.round(), "indexSeconds": (index_seconds * 100.0).round() / 100.0,
         "heldMib": held.round(), "storeMib": store_mib.round(), "liveMib": live.round(), "trimmedMib": trimmed.round(), "peakMib": peak.round(),
-        "liveAfterMib": live_after.round(), "contextMs": summary(&detail_times), "broadMs": summary(&broad_times),
-        "searchMs": summary(&search_times), "resumeMs": summary(&resume_times),
-        "found": format!("{found} de {asked}"), "rank": rank,
+        "liveAfterMib": live_after.round(), "rank": rank,
+        "searches": searches.iter().zip(&tallies).map(|((name, _), tally)| json!({
+            "search": name, "contextMs": summary(&tally.detail), "broadMs": summary(&tally.broad),
+            "searchMs": summary(&tally.search), "resumeMs": summary(&tally.resume), "found": format!("{} de {asked}", tally.found),
+        })).collect::<Vec<_>>(),
     });
     println!("{result}");
 }
