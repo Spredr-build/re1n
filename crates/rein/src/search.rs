@@ -498,7 +498,7 @@ impl Bm25 {
     /// The query's words that were indexed, in its order, each once and with its rarity. A word that was not is read as
     /// the ones one letter away, if there are any. Once: a log or a code pasted in a request repeats its numbers and
     /// names, and each time added again to the pieces that say them, so the rest of the request fell under the share
-    /// of the best piece that coverage asks for (`bench/POSTMORTEM-castigo.md`).
+    /// of the best piece that coverage asks for.
     fn terms(&self, query: &str) -> Query {
         let total = self.lengths.len() as f64;
         let rarity = |word: usize| {

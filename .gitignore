@@ -10,3 +10,5 @@ target/
 bench/lme/cache-memory/
 bench/ambiguity/cache/
 bench/ambiguity/ambrosia.mjs
+# post-mortems are kept on this machine, not in the repository
+POSTMORTEM*.md

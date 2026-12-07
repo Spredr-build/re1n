@@ -6,7 +6,7 @@
 //! since no text says «added» with the rest, and «climate» in a request a text says whole is read as itself.
 //!
 //! The rule is the strict one: a looser one (the near word beside only as many of the request's rarest words as chance
-//! needs) read «added» as «añadí» and «today» as «dan», and lost more than it found (`bench/POSTMORTEM-castigo.md`).
+//! needs) read «added» as «añadí» and «today» as «dan», and lost more than it found in the punish bench.
 //!
 //! It is asked after the scoring, of the rows of bits it leaves: which texts say every word but one is an AND of the
 //! rows, a word for 64 texts, and a near word is read, and scored, only at those texts. Asked before, by walking the

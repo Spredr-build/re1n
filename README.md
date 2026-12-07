@@ -297,10 +297,23 @@ SDK: `node harness.mjs <store> "<request>"`. `tools` come in the shape of Anthro
 
 Beside an agent in a VM, the process is a 5 MB binary with nothing to install. Serving the largest store of the
 bench (489 KB of files), it holds 12 MB of memory; the JavaScript engine held 82 MB, 43 of them Node itself.
-`rein compile` writes the index beside the store (`index.json`), so starting opens it in 0.1 to 2 ms instead of
-indexing again, and a task's context takes under 0.4 ms at the median, 3.3 to 3.7 times faster than JavaScript. The
-numbers, percentiles and machine are in [`bench/latency`](bench/latency/README.md). Either way Rein's time is nothing
-next to the model's.
+`rein compile` writes the index beside the store (`index.json`), so starting opens it in 0.04 to 0.9 ms at the median
+instead of indexing again, and a task's context takes 0.11 to 0.30 ms at the median, 2.1 to 4.6 times faster than
+JavaScript on the same inputs (measured on December 7, 2026, with the big parity set; the method, the machine and the
+first measurement are in [`bench/latency`](bench/latency/README.md)). Either way Rein's time is nothing next to the
+model's.
+
+### Large stores
+
+The texts can stay on disk: `Rein::shelved` holds the index and reads only the pieces it shows, with the same answers
+as the texts in memory. 16 GiB of generated support tickets run in a 7.8 GiB peak. On 5.6 GiB of the Spanish Wikipedia
+(1.84 million articles, 670 requests), a task takes 17.2 ms at the median and holds 4.3 GiB at its peak; on 5.6 GiB of
+tickets, 48.0 ms. Every text that says a word of the request is scored, and those texts grow with the store.
+`search: Search::Adaptive` scores only the texts the request's rare words find (said by 1 % of the texts or fewer),
+plus the words none of those say, and scores them exactly as reading every word does: the same requests found their
+answer (Wikipedia: 96 % by a phrase of the article, 82.5 % by its topic), at 6.6 ms on Wikipedia and 2.0 ms on tickets.
+A request with no rare word is read whole, so the slowest requests barely change (p95 on Wikipedia 39 → 29 ms). It is
+an option, not the default. Measured without a model, on one machine (AMD Ryzen 7 7700X, 29 GB).
 
 ### As a Rust library
 
@@ -330,8 +343,12 @@ what changed.
 `Options`: `budget` (tokens read before thinking and per tool answer, 2,000), `whole` (read everything when it costs
 this or less; the budget by default), `pieces` (a cap on pieces, none by default), `spread` (how much each piece taken
 from a file lowers that file's next ones; 1, the plain order of the search, by default), `around` (neighbours of each piece,
-0), `trim_tables` (off), and the v6 choices `list_paths`, `one_tool` and `rules_by_number`. `Options::horse_6()` is the
-form measured on the store. To continue a task in another call: `rein.resume(recalled).with_shown(shown)`.
+0), `trim_tables` (off), `cover` (a piece that says a part of the request the ones before it do not is brought ahead
+when it scores this share of the best, 0.15), `twins` (a piece whose very text was already taken is named, not shown
+again; on), `alike` (from how many files that say every word of a request the task is told they answer alike, 3),
+`search` (`Search::Every`, or `Search::Adaptive` for large stores), and the v6 choices `list_paths`, `one_tool` and
+`rules_by_number`. `Options::horse_6()` is the form measured on the store. To continue a task in another call:
+`rein.resume(recalled).with_shown(shown)`.
 
 ### Over MCP, for clients you cannot change
 
@@ -347,12 +364,19 @@ by the model; without one, notes are read with their days.
 ### The same engine that was measured
 
 Every number above was measured with Rein's first engine, in JavaScript, kept in `bench/engine-js`. The Rust engine
-gives its contexts byte for byte: `bench/engine-js/parity.mjs` writes down what the measured engine produces (words,
+gave its contexts byte for byte: `bench/engine-js/parity.mjs` writes down what the measured engine produces (words,
 pieces, search scores to the last bit, compiled stores, and 48 contexts with every tool answer) and the Rust tests
 hold the Rust engine to it. On the full set, the 135 LongBench v2 contexts and the 55 store tasks at three sizes,
-654 contexts in all, they were the same too. It took two things: lengths counted in UTF-16 units, as JavaScript
+662 contexts in all, they were the same too. It took two things: lengths counted in UTF-16 units, as JavaScript
 counts them, and V8's logarithm instead of the system's, which differs in the last bit often enough to swap two
 pieces with the same score.
+
+The Rust engine has since gone further than the measured one: a mistyped word is read as the word one letter away
+when a text says it with the rest of the request, a store can carry a table of words near in meaning, a piece that
+answers another part of the request is brought ahead (`cover`), copies are named instead of shown (`twins`) and the
+task is told when several files answer alike (`alike`). The 48 contexts still match; on the full set, 245 of the 662 are the same and 417 differ,
+365 of them already in the first message (79 of the 176 in `Options::horse_6()`, the form measured on the store). The
+answers above have not been measured again with these changes.
 
 ## Repository
 
@@ -365,7 +389,7 @@ examples/harness/       an agent's harness with Rein, in JavaScript with Anthrop
 bench/                  the experiments: the generated world, the conditions, the runners, the analyses, the
                         preregistrations (PREREGISTRO-v2 … v6, -lme, -lb2, -lb2-rein2), the results (RESULTS.md), the
                         state of the art (ESTADO-DEL-ARTE.md), and every answer.
-bench/engine-js/        the JavaScript engine the numbers were measured with, frozen, and parity.mjs.
+bench/engine-js/        the JavaScript engine the numbers were measured with, and parity.mjs.
 bench/latency/          how long Rein takes on its own, Rust against JavaScript, with the machine and raw results.
 bench/v1/               the first version, frozen with the code that graded it.
 docs/                   the charts in this README (drawn from bench/runs by bench/src/charts.mjs) and spredr's mark.
@@ -373,7 +397,7 @@ docs/                   the charts in this README (drawn from bench/runs by benc
 
 The branch `js` keeps the repository as it was before Rust, with the JavaScript engine as the package.
 
-`cargo test` runs 30 tests that spend nothing: the parity with the measured engine, Rein's behaviour, the resident
+`cargo test` runs 57 tests that spend nothing: the parity with the measured engine, Rein's behaviour, the resident
 process message by message for a harness and for MCP, and `rein mcp` as a real process.
 `REIN_PARITY=<file> cargo test --release` checks a bigger parity set, written by
 `node bench/engine-js/parity.mjs --big <file>`.
