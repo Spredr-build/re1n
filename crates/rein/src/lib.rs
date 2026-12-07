@@ -1,7 +1,8 @@
 //! Rein: context for agents as an index, not a deposit.
 //!
 //! Compile what an agent knows once, when it is written ([`Compile`]); read it in pieces, when a task needs it
-//! ([`Rein::context`]). Rein holds no keys and does no I/O: the model that compiles comes in through [`Ask`].
+//! ([`Rein::context`]). Rein holds no keys and opens no connection: the model that compiles comes in through [`Ask`].
+//! The only files it reads are the texts a store keeps on disk ([`Shelving`]).
 
 mod ask;
 mod chunk;

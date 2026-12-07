@@ -93,7 +93,9 @@ Rein against RAG, the same question, size and round, in pairs: Haiku **51 wins, 
 ```
 
 **The search** is BM25 over each piece. It also reads, alongside the piece, its file's compiled note and the questions
-the file answers. That is how «when do I get my money back?» finds «refund» without embeddings.
+the file answers. That is how «when do I get my money back?» finds «refund» without embeddings. A mistyped word is
+read as the word one letter away when a text says it with the rest of the request, and a store can carry a table of
+words near in meaning.
 
 **The pieces** are at most about 900 characters whatever the text's shape: rows (markdown, CSV, TSV, aligned
 columns) in runs that repeat the header, code and dialogue in whole lines, prose in sentences, and anything still too
@@ -227,7 +229,8 @@ yet; `bench/PREREGISTRO-spread.md` was withdrawn before running, for the reason 
 - **Long conversational memory is a weak spot, measured on 0.1, not yet on 0.2.** On LongMemEval, the public memory benchmark, Rein scored 72.5 % against 85.8 % for the whole history (thesis 7). Questions that gather many sessions need to see them all, and 8 pieces are not enough. Rein is built and measured for what a business knows, not for walking a long chat history.
 
 - **One business, one language.** One invented store, in Spanish, with single-turn questions. Rein ships English texts, but they are not measured.
-- **Not compared with market products or public benchmarks yet.** The rivals are techniques built inside the bench (stuffing, RAG, RAG with search), not products such as Mem0, Zep, Letta or a hosted RAG, and not public benchmarks such as LongMemEval or LoCoMo. Published studies point the same way (`bench/ESTADO-DEL-ARTE.md`), but their numbers are not comparable with these.
+- **The answers were measured with the engine as it was then.** Every accuracy, token and cost figure above, and every chart, comes from runs of the engine that the parity set describes. The current engine gives other contexts in 417 of those 662 cases (79 of 176 in `Options::horse_6()`, see [The same engine that was measured](#the-same-engine-that-was-measured)), and has not been run with a model again. The large-store figures were measured without a model.
+- **Not compared with market products yet.** The rivals are techniques built inside the bench (stuffing, RAG, RAG with search), not products such as Mem0, Zep, Letta or a hosted RAG. Of the public benchmarks, LongBench v2 and LongMemEval were run (theses 7 to 9), LoCoMo was not. Published studies point the same way (`bench/ESTADO-DEL-ARTE.md`), but their numbers are not comparable with these.
 - **One author.** The same person wrote the store, the questions, the checks and Rein. Preregistration and unseen questions reduce this bias; they do not remove it.
 - **No embeddings rival.** RAG here searches by words (BM25), not by meaning. A RAG with embeddings would find some answers ours missed.
 - **The table trim and listing questions.** Off by default since 0.2. With Haiku, the trim lost 3 times on «what kinds of paint do you sell?» (0–3 against horse-4 on unseen questions, p = 0.25, not significant). Questions that ask to list want the whole table: if your agent asks many, keep `trim_tables` off.
@@ -235,7 +238,7 @@ yet; `bench/PREREGISTRO-spread.md` was withdrawn before running, for the reason 
 
 ## Using it
 
-Rein is written in Rust, in four crates: the engine (`rein`, no I/O and no keys), the compiler on Anthropic's API
+Rein is written in Rust, in four crates: the engine (`rein`, no network and no keys), the compiler on Anthropic's API
 (`rein-anthropic`), the resident process (`rein-server`) and the command line (`rein`).
 
 ```sh
@@ -295,13 +298,13 @@ that). Your own instructions should say the same of everything Rein brings, as t
 SDK: `node harness.mjs <store> "<request>"`. `tools` come in the shape of Anthropic's API; for another provider, map
 `input_schema` to its own.
 
-Beside an agent in a VM, the process is a 5 MB binary with nothing to install. Serving the largest store of the
-bench (489 KB of files), it holds 12 MB of memory; the JavaScript engine held 82 MB, 43 of them Node itself.
+Beside an agent in a VM, the process is a 6 MB binary with nothing to install. Serving the largest store of the
+bench (489 KB of files, compiled as the parity set compiles it), it holds 8 MB of memory; the JavaScript engine held
+82 MB, 43 of them Node itself.
 `rein compile` writes the index beside the store (`index.json`), so starting opens it in 0.04 to 0.9 ms at the median
 instead of indexing again, and a task's context takes 0.11 to 0.30 ms at the median, 2.1 to 4.6 times faster than
-JavaScript on the same inputs (measured on December 7, 2026, with the big parity set; the method, the machine and the
-first measurement are in [`bench/latency`](bench/latency/README.md)). Either way Rein's time is nothing next to the
-model's.
+JavaScript on the same inputs (December 7, 2026; the tables, the method and the machine are in
+[`bench/latency`](bench/latency/README.md)). Either way Rein's time is nothing next to the model's.
 
 ### Large stores
 
@@ -347,7 +350,8 @@ from a file lowers that file's next ones; 1, the plain order of the search, by d
 when it scores this share of the best, 0.15), `twins` (a piece whose very text was already taken is named, not shown
 again; on), `alike` (from how many files that say every word of a request the task is told they answer alike, 3),
 `search` (`Search::Every`, or `Search::Adaptive` for large stores), and the v6 choices `list_paths`, `one_tool` and
-`rules_by_number`. `Options::horse_6()` is the form measured on the store. To continue a task in another call:
+`rules_by_number`. `Options::horse_6()` sets the options measured on the store; the engine under them has changed
+since (see [below](#the-same-engine-that-was-measured)). To continue a task in another call:
 `rein.resume(recalled).with_shown(shown)`.
 
 ### Over MCP, for clients you cannot change
@@ -381,7 +385,8 @@ answers above have not been measured again with these changes.
 ## Repository
 
 ```
-crates/rein/            the engine: compile, chunk, search, context, memory. No I/O, no keys, no unsafe code.
+crates/rein/            the engine: compile, chunk, search, context, memory. No network, no keys, no unsafe code;
+                        it reads files only for texts kept on disk (`shelf.rs`).
 crates/rein-anthropic/  an `Ask` on Anthropic's Messages API, with a running bill.
 crates/rein-server/     the resident process: the harness's protocol and MCP, JSON-RPC 2.0 over stdio.
 crates/rein-cli/        the `rein` command.
@@ -391,6 +396,8 @@ bench/                  the experiments: the generated world, the conditions, th
                         state of the art (ESTADO-DEL-ARTE.md), and every answer.
 bench/engine-js/        the JavaScript engine the numbers were measured with, and parity.mjs.
 bench/latency/          how long Rein takes on its own, Rust against JavaScript, with the machine and raw results.
+bench/ambiguity/escala/rust/  the harness that times Rein on large stores (tickets, Wikipedia), texts on disk, each
+                        search option side by side; the data are generated or downloaded, not kept in git.
 bench/v1/               the first version, frozen with the code that graded it.
 docs/                   the charts in this README (drawn from bench/runs by bench/src/charts.mjs) and spredr's mark.
 ```
@@ -434,7 +441,7 @@ needs a name of its own. See [TRADEMARKS.md](TRADEMARKS.md).
    their traces, with no real effects.
 2. Several documents at once, where Rein 0.2 still loses.
 3. Multi-turn conversations and tool use with real apps.
-4. A RAG with embeddings as a rival, and a public memory benchmark.
+4. A RAG with embeddings as a rival, and LongMemEval again on Rein 0.2.
 5. Another domain and another language.
 
 Status: private, inside spredr, until it is published under the license above.

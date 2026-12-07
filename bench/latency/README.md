@@ -96,3 +96,30 @@ same load (4 to 5.6). Raw results in `spread/`. Rust, p50 · p95 in milliseconds
   pieces again (store S, which fits whole, from 0.13 to 0.03 ms at p95).
 - JavaScript was not measured again: its order compares every file at every step, which is clearer and fine for a
   reference engine whose time is spent waiting for the model.
+
+## Again, on December 7, 2026
+
+The same workload and method, after the changes since: texts on disk, mistyped words read as the word one letter away,
+`cover`, `twins`, `alike`, and waypoints every 128 postings. The default search (`Search::Every`); `Search::Adaptive`
+is for large stores and was not measured here. The parity file has 662 contexts, and the two engines no longer do the
+same work on all of them: the Rust engine gives the JavaScript engine's context in 245 of the 662 and another one, with
+more done, in 417. Load average 2.0 when it started (lower than on December 3), with another session's VM running.
+Rust, then JavaScript, one after the other; times in milliseconds.
+
+| store | Rust opens the index p50 · p95 | Rust context p50 · p95 · p99 | JavaScript context p50 | JS ÷ Rust | Rust tool p50 · p95 | JS ÷ Rust |
+|---|---|---|---|---|---|---|
+| store S | 0.04 · 0.07 | 0.11 · 0.20 · 0.23 | 0.25 | 2.2× | 0.02 · 0.08 | 1.9× |
+| store L | 0.15 · 0.26 | 0.17 · 0.22 · 0.23 | 0.48 | 2.8× | 0.11 · 0.16 | 1.7× |
+| store XXL | 0.79 · 0.81 | 0.17 · 0.24 · 0.24 | 0.58 | 3.3× | 0.13 · 0.49 | 3.1× |
+| LongBench v2, under 150 KB | 0.13 · 0.27 | 0.28 · 1.10 · 1.63 | 0.59 | 2.1× | 0.05 · 0.56 | 3.4× |
+| LongBench v2, 150 to 400 KB | 0.39 · 0.89 | 0.30 · 1.53 · 1.60 | 0.78 | 2.6× | 0.09 · 0.67 | 2.4× |
+| LongBench v2, over 400 KB | 0.86 · 2.29 | 0.23 · 0.77 · 1.07 | 1.05 | 4.6× | 0.10 · 0.39 | 1.9× |
+
+- **Opening the index got faster** (0.04 to 0.86 ms at the median, from 0.09 to 2.11).
+- **A context still takes under 0.4 ms at the median**, 2.1 to 4.6 times faster than JavaScript, while doing more.
+- **Its tail grew on LongBench v2's smaller contexts:** p95 1.10 ms under 150 KB (0.46 on December 3) and 1.53 ms from
+  150 to 400 KB (0.82), with the machine less loaded than then. The new work is in those requests: long questions with
+  words no text says, each looked for one letter away.
+- **Memory:** `rein serve` with the XXL store as the parity set compiles it (its notes are shorter than a real model's)
+  peaks at 8.1 MB, three runs (8.06 to 8.15 MB). The 12 MB above were measured with another compile of that store, so
+  the two are not an A/B.
