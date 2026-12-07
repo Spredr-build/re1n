@@ -1,0 +1,646 @@
+{
+  "store": {
+    "accuracy": [
+      {
+        "model": "claude-haiku-5-5",
+        "condition": "rust-6",
+        "share": 0.9939393939393939,
+        "low": 0.9238337659765072,
+        "high": 0.9995492374315122,
+        "runs": 495
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "condition": "rust",
+        "share": 0.9919191919191919,
+        "low": 0.9203729119422179,
+        "high": 0.9992334738649506,
+        "runs": 495
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "condition": "rag-buscar",
+        "share": 0.9414141414141414,
+        "low": 0.8460272088273254,
+        "high": 0.9791637369585734,
+        "runs": 495
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "condition": "rag",
+        "share": 0.8949494949494949,
+        "low": 0.7866850597081938,
+        "high": 0.9516436812581368,
+        "runs": 495
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "condition": "deposito",
+        "share": 0.9737373737373738,
+        "low": 0.891562123924629,
+        "high": 0.9940547034748826,
+        "runs": 495
+      },
+      {
+        "model": "claude-opus-5-5",
+        "condition": "rust-6",
+        "share": 0.9878787878787879,
+        "low": 0.9136434356068086,
+        "high": 0.9984097149986588,
+        "runs": 330
+      },
+      {
+        "model": "claude-opus-5-5",
+        "condition": "rag-buscar",
+        "share": 0.9666666666666667,
+        "low": 0.8811361393621835,
+        "high": 0.9912625264343504,
+        "runs": 330
+      },
+      {
+        "model": "claude-opus-5-5",
+        "condition": "rag",
+        "share": 0.906060606060606,
+        "low": 0.8004317414489646,
+        "high": 0.9586683963220455,
+        "runs": 330
+      },
+      {
+        "model": "claude-opus-5-5",
+        "condition": "deposito",
+        "share": 0.9696969696969697,
+        "low": 0.8855640515708819,
+        "high": 0.992499540626928,
+        "runs": 165
+      }
+    ],
+    "sizes": [
+      {
+        "model": "claude-haiku-5-5",
+        "size": "S",
+        "condition": "rust-6",
+        "start": 3457.7818181818184,
+        "warm": 0.00045161403030303046,
+        "cold": 0.0006796423030303029
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "S",
+        "condition": "rust",
+        "start": 5785.781818181818,
+        "warm": 0.0007367501818181822,
+        "cold": 0.000956890848484848
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "S",
+        "condition": "rag-buscar",
+        "start": 3748.418181818182,
+        "warm": 0.0005136124545454545,
+        "cold": 0.0007237014242424237
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "S",
+        "condition": "rag",
+        "start": 3623.418181818182,
+        "warm": 0.0005037922727272726,
+        "cold": 0.0006983994545454545
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "S",
+        "condition": "deposito",
+        "start": 7894.6,
+        "warm": 0.00030506421212121194,
+        "cold": 0.0011853118484848478
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "L",
+        "condition": "rust-6",
+        "start": 3563.181818181818,
+        "warm": 0.0004927833939393938,
+        "cold": 0.0007125483939393938
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "L",
+        "condition": "rust",
+        "start": 6568.072727272727,
+        "warm": 0.0008586162121212123,
+        "cold": 0.0010818374848484845
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "L",
+        "condition": "rag-buscar",
+        "start": 4339.854545454546,
+        "warm": 0.000589772606060606,
+        "cold": 0.0008014750606060607
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "L",
+        "condition": "rag",
+        "start": 4214.854545454546,
+        "warm": 0.0005693805757575755,
+        "cold": 0.0007667080303030302
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "L",
+        "condition": "deposito",
+        "start": 44250.6,
+        "warm": 0.0007773491818181818,
+        "cold": 0.0058131977878787865
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "XXL",
+        "condition": "rust-6",
+        "start": 3660.490909090909,
+        "warm": 0.0005682228484848483,
+        "cold": 0.0007879878484848484
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "XXL",
+        "condition": "rust",
+        "start": 6561.618181818182,
+        "warm": 0.000868003181818182,
+        "cold": 0.0010877681818181814
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "XXL",
+        "condition": "rag-buscar",
+        "start": 4288.890909090909,
+        "warm": 0.0005922635151515149,
+        "cold": 0.000803744333333333
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "XXL",
+        "condition": "rag",
+        "start": 4163.890909090909,
+        "warm": 0.0005643703939393934,
+        "cold": 0.0007615870303030304
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "size": "XXL",
+        "condition": "deposito",
+        "start": 305555.6,
+        "warm": 0.02124625515151515,
+        "cold": 0.19470112454545455
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "S",
+        "condition": "rust-6",
+        "start": 3449.818181818182,
+        "warm": 0.015295392727272726,
+        "cold": 0.024301414545454546
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "S",
+        "condition": "rag-buscar",
+        "start": 3748.418181818182,
+        "warm": 0.017360621818181814,
+        "cold": 0.02602261454545455
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "S",
+        "condition": "rag",
+        "start": 3623.418181818182,
+        "warm": 0.016690289090909086,
+        "cold": 0.024763190909090897
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "S",
+        "condition": "deposito",
+        "start": 7894.6,
+        "warm": 0.009769865454545454,
+        "cold": 0.04606257818181819
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "L",
+        "condition": "rust-6",
+        "start": 3578.8545454545456,
+        "warm": 0.016516818181818174,
+        "cold": 0.025689618181818193
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "L",
+        "condition": "rag-buscar",
+        "start": 4339.854545454546,
+        "warm": 0.021347507272727276,
+        "cold": 0.030183783636363638
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "L",
+        "condition": "rag",
+        "start": 4214.854545454546,
+        "warm": 0.019618352727272734,
+        "cold": 0.02785462909090909
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "L",
+        "condition": "deposito",
+        "start": 44250.6,
+        "warm": 0.02164026909090909,
+        "cold": 0.2292688945454545
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "XXL",
+        "condition": "rust-6",
+        "start": 3625.981818181818,
+        "warm": 0.020746590909090916,
+        "cold": 0.02991939090909091
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "XXL",
+        "condition": "rag-buscar",
+        "start": 4288.890909090909,
+        "warm": 0.021758374545454547,
+        "cold": 0.030594650909090908
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "XXL",
+        "condition": "rag",
+        "start": 4163.890909090909,
+        "warm": 0.019462270909090897,
+        "cold": 0.027698547272727265
+      },
+      {
+        "model": "claude-opus-5-5",
+        "size": "XXL",
+        "condition": "deposito",
+        "start": 305555.6,
+        "warm": 0.1071734509090909,
+        "cold": 1.5462612763636365
+      }
+    ],
+    "pairs": [
+      {
+        "model": "claude-haiku-5-5",
+        "a": "rust-6",
+        "b": "rag",
+        "run": {
+          "wins": 52,
+          "losses": 3,
+          "ties": 440,
+          "p": 1.5418777365994174e-12
+        },
+        "question": {
+          "wins": 5,
+          "losses": 0,
+          "ties": 50,
+          "p": 0.0625
+        }
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "a": "rust-6",
+        "b": "rag-buscar",
+        "run": {
+          "wins": 29,
+          "losses": 3,
+          "ties": 463,
+          "p": 0.0000025560148060321808
+        },
+        "question": {
+          "wins": 3,
+          "losses": 0,
+          "ties": 52,
+          "p": 0.25
+        }
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "a": "rust-6",
+        "b": "deposito",
+        "run": {
+          "wins": 13,
+          "losses": 3,
+          "ties": 479,
+          "p": 0.021270751953125
+        },
+        "question": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 55,
+          "p": 1
+        }
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "a": "rust-6",
+        "b": "rust",
+        "run": {
+          "wins": 4,
+          "losses": 3,
+          "ties": 488,
+          "p": 1
+        },
+        "question": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 55,
+          "p": 1
+        }
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "a": "rust",
+        "b": "rag",
+        "run": {
+          "wins": 52,
+          "losses": 4,
+          "ties": 439,
+          "p": 1.1008055578187737e-11
+        },
+        "question": {
+          "wins": 5,
+          "losses": 0,
+          "ties": 50,
+          "p": 0.0625
+        }
+      },
+      {
+        "model": "claude-opus-5-5",
+        "a": "rust-6",
+        "b": "rag",
+        "run": {
+          "wins": 30,
+          "losses": 3,
+          "ties": 297,
+          "p": 0.0000014011748135089874
+        },
+        "question": {
+          "wins": 5,
+          "losses": 1,
+          "ties": 49,
+          "p": 0.21875
+        }
+      },
+      {
+        "model": "claude-opus-5-5",
+        "a": "rust-6",
+        "b": "rag-buscar",
+        "run": {
+          "wins": 9,
+          "losses": 2,
+          "ties": 319,
+          "p": 0.0654296875
+        },
+        "question": {
+          "wins": 1,
+          "losses": 1,
+          "ties": 53,
+          "p": 1
+        }
+      },
+      {
+        "model": "claude-opus-5-5",
+        "a": "rust-6",
+        "b": "deposito",
+        "run": {
+          "wins": 3,
+          "losses": 1,
+          "ties": 161,
+          "p": 0.625
+        },
+        "question": {
+          "wins": 1,
+          "losses": 0,
+          "ties": 54,
+          "p": 1
+        }
+      }
+    ],
+    "spent": 31.079926485000044
+  },
+  "longbench": {
+    "sets": {
+      "seen": {
+        "questions": 90,
+        "conds": [
+          {
+            "cond": "rust",
+            "share": 0.5851851851851851,
+            "low": 0.481951437662305,
+            "high": 0.6814444691991863,
+            "runs": 270,
+            "start": 4331.655555555555,
+            "cost": 0.002022187407407408
+          },
+          {
+            "cond": "rag",
+            "share": 0.5666666666666667,
+            "low": 0.4636391101764269,
+            "high": 0.664235947367349,
+            "runs": 270,
+            "start": 7702.988888888889,
+            "cost": 0.0011819137037037035
+          },
+          {
+            "cond": "todo",
+            "share": 0.6444444444444445,
+            "low": 0.54149980634835,
+            "high": 0.7355628183298311,
+            "runs": 90,
+            "start": 147372.83333333334,
+            "cost": 0.06839656888888888
+          }
+        ],
+        "pairs": {
+          "rust-todo": {
+            "wins": 6,
+            "losses": 11,
+            "ties": 73,
+            "p": 0.332305908203125
+          },
+          "rust-rag": {
+            "wins": 13,
+            "losses": 10,
+            "ties": 67,
+            "p": 0.6776394844055176
+          },
+          "rag-todo": {
+            "wins": 6,
+            "losses": 14,
+            "ties": 70,
+            "p": 0.11531829833984375
+          }
+        },
+        "unsteady": 15,
+        "repeated": 90
+      },
+      "unseen": {
+        "questions": 45,
+        "conds": [
+          {
+            "cond": "rust",
+            "share": 0.5259259259259259,
+            "low": 0.38383369422571234,
+            "high": 0.6639397884884766,
+            "runs": 135,
+            "start": 4463.111111111111,
+            "cost": 0.0025478659259259265
+          },
+          {
+            "cond": "rag",
+            "share": 0.5481481481481482,
+            "low": 0.40473456244438877,
+            "high": 0.683987619739105,
+            "runs": 135,
+            "start": 8333.355555555556,
+            "cost": 0.0013066540740740737
+          },
+          {
+            "cond": "todo",
+            "share": 0.6666666666666666,
+            "low": 0.520702168092554,
+            "high": 0.7864130779272324,
+            "runs": 45,
+            "start": 164567.3111111111,
+            "cost": 0.07481108444444443
+          }
+        ],
+        "pairs": {
+          "rust-todo": {
+            "wins": 3,
+            "losses": 8,
+            "ties": 34,
+            "p": 0.2265625
+          },
+          "rust-rag": {
+            "wins": 5,
+            "losses": 4,
+            "ties": 36,
+            "p": 1
+          },
+          "rag-todo": {
+            "wins": 5,
+            "losses": 11,
+            "ties": 29,
+            "p": 0.210113525390625
+          }
+        },
+        "unsteady": 10,
+        "repeated": 45
+      },
+      "all": {
+        "questions": 135,
+        "conds": [
+          {
+            "cond": "rust",
+            "share": 0.5654320987654321,
+            "low": 0.4811471071710713,
+            "high": 0.6460962166358184,
+            "runs": 405,
+            "start": 4375.474074074074,
+            "cost": 0.0021974135802469135
+          },
+          {
+            "cond": "rag",
+            "share": 0.5604938271604938,
+            "low": 0.4762441091729612,
+            "high": 0.6413959449126538,
+            "runs": 405,
+            "start": 7913.111111111111,
+            "cost": 0.0012234938271604935
+          },
+          {
+            "cond": "todo",
+            "share": 0.6518518518518519,
+            "low": 0.5682974473948316,
+            "high": 0.7270030965343656,
+            "runs": 135,
+            "start": 153104.32592592592,
+            "cost": 0.07053474074074072
+          }
+        ],
+        "pairs": {
+          "rust-todo": {
+            "wins": 9,
+            "losses": 19,
+            "ties": 107,
+            "p": 0.08715855330228806
+          },
+          "rust-rag": {
+            "wins": 18,
+            "losses": 14,
+            "ties": 103,
+            "p": 0.5966148958541453
+          },
+          "rag-todo": {
+            "wins": 11,
+            "losses": 25,
+            "ties": 99,
+            "p": 0.028816719655878842
+          }
+        },
+        "unsteady": 25,
+        "repeated": 135
+      }
+    },
+    "kinds": [
+      {
+        "domain": "Code Repository Understanding",
+        "questions": 20,
+        "rust": 0.5833333333333334,
+        "rag": 0.5166666666666667,
+        "todo": 0.65
+      },
+      {
+        "domain": "Long In-context Learning",
+        "questions": 23,
+        "rust": 0.4492753623188406,
+        "rag": 0.5362318840579711,
+        "todo": 0.6521739130434783
+      },
+      {
+        "domain": "Long Structured Data Understanding",
+        "questions": 23,
+        "rust": 0.6086956521739131,
+        "rag": 0.6231884057971014,
+        "todo": 0.782608695652174
+      },
+      {
+        "domain": "Long-dialogue History Understanding",
+        "questions": 23,
+        "rust": 0.6376811594202898,
+        "rag": 0.5362318840579711,
+        "todo": 0.782608695652174
+      },
+      {
+        "domain": "Multi-Document QA",
+        "questions": 23,
+        "rust": 0.4782608695652174,
+        "rag": 0.5072463768115942,
+        "todo": 0.391304347826087
+      },
+      {
+        "domain": "Single-Document QA",
+        "questions": 23,
+        "rust": 0.6376811594202898,
+        "rag": 0.6376811594202898,
+        "todo": 0.6521739130434783
+      }
+    ],
+    "spent": 10.907657499999997
+  }
+}

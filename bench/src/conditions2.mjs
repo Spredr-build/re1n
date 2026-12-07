@@ -7,6 +7,7 @@
 //               to the data it speaks of, and the customer's memory made into what is true today
 
 import { bm25, chunksOfAny, words } from './retrieval.mjs';
+import { reinTask } from './rein-serve.mjs';
 export { bm25 };
 
 export const TODAY = '2026-12-03';
@@ -197,6 +198,21 @@ function horsePkg(world, shared, task, minute, compiled, which = 'rein') {
   };
 }
 
+/** rust and rust-6: the same store, rules and memory on the Rust engine (`rein serve`), with its defaults and with
+ * `Options::horse_6()`. */
+async function rustPkg(world, shared, task, minute, compiled, which) {
+  const built = await reinTask(compiled.rust[which], { request: [nowLine(minute), opening(task)].join('\n\n'), query: task.text, ...(task.customer ? { subject: task.customer } : {}) });
+  return {
+    request: { system: [{ type: 'text', text: [PURPOSE_TEXT, built.system].filter(Boolean).join('\n\n'), cache_control: { type: 'ephemeral' } }], cache_control: { type: 'ephemeral' } },
+    first: built.first,
+    tools: [ORDERS_TOOL, ...built.tools],
+    async run(name, input) {
+      if (name === 'consultar_pedidos') return built.withRules(queryOrders(world, input));
+      return (await built.run(name, input)) ?? `No existe la herramienta ${name}.`;
+    },
+  };
+}
+
 export const CONDITIONS2 = {
   deposito,
   rag: (world, shared, task, minute) => rag(world, shared, task, minute, false),
@@ -211,6 +227,8 @@ export const CONDITIONS2 = {
   'horse-6': (world, shared, task, minute, compiled) => horsePkg(world, shared, task, minute, compiled, 'h6'),
   // Rein 0.2 with its own defaults (PREREGISTRO-lb2-rein2.md): a budget of tokens, whole when it fits, no table trim
   'rein-2': (world, shared, task, minute, compiled) => horsePkg(world, shared, task, minute, compiled, 'r2'),
+  rust: (world, shared, task, minute, compiled) => rustPkg(world, shared, task, minute, compiled, 'defaults'),
+  'rust-6': (world, shared, task, minute, compiled) => rustPkg(world, shared, task, minute, compiled, 'horse6'),
 };
 
 export const PURPOSE_TEXT = `${PURPOSE}\n\n${LANGUAGE}`;

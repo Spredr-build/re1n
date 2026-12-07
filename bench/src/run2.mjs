@@ -9,6 +9,7 @@ import { CONDITIONS2, PURPOSE_TEXT, TODAY, bm25, prepare } from './conditions2.m
 import { compile as compilePkg, createRein, emptyMemory, remember, consolidate as consolidatePkg } from '../engine-js/src/index.mjs';
 import { anthropicAsk } from '../engine-js/src/anthropic.mjs';
 import { makeMessyWorld } from './messy.mjs';
+import { serveRein } from './rein-serve.mjs';
 import { grade, tasksFor } from './tasks.mjs';
 
 const MODELS = {
@@ -36,7 +37,7 @@ const costOf = (usage, price) => ((usage.input * price.input) + (usage.output * 
 const priceOf = (model, used) => (model.long && used.input + used.read + used.write > model.long.above ? model.long : model.price);
 
 async function runOne(model, world, shared, compiled, task, condition, minute) {
-  const setup = CONDITIONS2[condition](world, shared, task, minute, compiled);
+  const setup = await CONDITIONS2[condition](world, shared, task, minute, compiled);
   const messages = [{ role: 'user', content: setup.first }];
   const usage = { input: 0, output: 0, read: 0, write: 0 };
   const perCall = [];
@@ -56,12 +57,15 @@ async function runOne(model, world, shared, compiled, task, condition, minute) {
       if (response.stop_reason === 'refusal') answer = `[refusal] ${answer}`;
       break;
     }
-    messages.push({ role: 'user', content: uses.map((use) => {
+    // one after another: what a call recalls changes what the next one shows
+    const results = [];
+    for (const use of uses) {
       calls.push({ name: use.name, input: use.input });
       let text;
-      try { text = setup.run(use.name, use.input ?? {}); } catch (error) { text = `Error: ${error.message}`; }
-      return { type: 'tool_result', tool_use_id: use.id, content: text || '(vacío)' };
-    }) });
+      try { text = await setup.run(use.name, use.input ?? {}); } catch (error) { text = `Error: ${error.message}`; }
+      results.push({ type: 'tool_result', tool_use_id: use.id, content: text || '(vacío)' });
+    }
+    messages.push({ role: 'user', content: results });
   }
   const graded = grade(task, answer);
   const first = perCall[0];
@@ -87,6 +91,7 @@ async function pool(jobs, width) {
 mkdirSync(out, { recursive: true });
 const file = `${out}/runs.jsonl`;
 const compileCosts = {};
+const servers = [];
 const groups = [];
 for (const size of sizes) {
   const world = makeMessyWorld(size);
@@ -113,7 +118,7 @@ for (const size of sizes) {
     writeFileSync(`${out}/compile-${size}.json`, JSON.stringify({ index: compiled.index, questions: compiled.questions ? Object.fromEntries(compiled.questions) : undefined, topics: Object.fromEntries(compiled.topics), memory: Object.fromEntries(compiled.memory), cost: compileCosts[size], perCustomerUpperBound: perCustomer }, null, 2));
     console.log(`compiled ${size}: $${(compileBill.cost - before).toFixed(4)} (cached ${compileBill.cached.toFixed(4)})`);
   }
-  if (conditions.some((condition) => ['horse-pkg', 'horse-5a', 'horse-5b', 'horse-6', 'rein-2'].includes(condition))) {
+  if (conditions.some((condition) => ['horse-pkg', 'horse-5a', 'horse-5b', 'horse-6', 'rein-2', 'rust', 'rust-6'].includes(condition))) {
     // the package compiles with its own words and keeps its own memory; what it costs is counted apart
     const { ask, bill } = await anthropicAsk({ client: new Anthropic(), model: 'claude-haiku-5-5' });
     const rules = world.rules.map((rule) => ({ id: rule.id, text: rule.text, always: Boolean(rule.always) }));
@@ -125,6 +130,15 @@ for (const size of sizes) {
       await consolidatePkg(memory, name, { ask, today: TODAY, lang: 'es' });
     }
     compiled = { ...(compiled ?? {}), pkg: { rein: createRein(store, { purpose: PURPOSE_TEXT }), h5a: createRein(store, { purpose: PURPOSE_TEXT, listPaths: false, compactTools: true }), h5b: createRein(store, { purpose: PURPOSE_TEXT, listPaths: false, compactTools: true, trimTables: true }), h6: createRein(store, { purpose: PURPOSE_TEXT, pieces: 5, budget: Infinity, whole: 0, listPaths: false, trimTables: true, oneTool: true, rulesByNumber: true }), r2: createRein(store, { purpose: PURPOSE_TEXT }), memory } };
+    if (conditions.some((condition) => condition.startsWith('rust'))) {
+      // the Rust engine reads the very store and memory compiled above; `rein serve` asks no model
+      const dir = `${out}/rust-${size}/.rein`;
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(`${dir}/store.json`, JSON.stringify(store));
+      writeFileSync(`${dir}/memory.json`, JSON.stringify(memory));
+      compiled.rust = { defaults: serveRein(dir), horse6: serveRein(dir, ['--options', 'horse6']) };
+      servers.push(compiled.rust.defaults, compiled.rust.horse6);
+    }
     compileCosts[`${size}-pkg`] = { dollars: bill.dollars, calls: bill.calls };
     console.log(`package compiled ${size}: $${bill.dollars.toFixed(4)} in ${bill.calls} calls`);
   }
@@ -147,5 +161,6 @@ for (const size of sizes) {
   }
 }
 await pool(groups, parallel);
+for (const served of servers) served.stop();
 writeFileSync(`${out}/compile.json`, JSON.stringify({ ...compileCosts, bill: compileBill }, null, 2));
 console.log(`spent on tasks $${spent.toFixed(2)} · compile $${compileBill.cost.toFixed(4)}`);

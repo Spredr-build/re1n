@@ -6,7 +6,8 @@
 //! rein serve [--store .rein]       for the harness that calls the model (--store -: no store, only what it opens)
 //! rein mcp [--store .rein]         for an MCP client
 //!   serve takes --budget <tokens> (2000) and --around <pieces> (0): how much a task reads, and how many
-//!   neighbours come with each piece found
+//!   neighbours come with each piece found; --options horse6 starts from `Options::horse_6()` (five pieces, whole
+//!   rules, trimmed tables) instead of the defaults
 //! ```
 
 mod args;
@@ -126,12 +127,16 @@ fn serve(dir: &Path, start: impl FnOnce(Store, Option<Index>, Memory) -> Server)
     server.serve(std::io::stdin().lock(), std::io::stdout().lock()).map_err(|error| error.to_string())
 }
 
-/// How much a task reads, from `--budget` and `--around`.
+/// How much a task reads, from `--options`, `--budget` and `--around`.
 fn reading(args: &Args) -> Result<Options, String> {
     let number = |name: &str, default: usize| {
         args.flag(name).map_or(Ok(default), |text| text.parse().map_err(|_| format!("--{name} takes a number")))
     };
-    let base = Options::default();
+    let base = match args.flag("options") {
+        None | Some("defaults") => Options::default(),
+        Some("horse6") => Options::horse_6(),
+        Some(other) => return Err(format!("--options takes defaults or horse6, not {other}")),
+    };
     Ok(Options { budget: number("budget", base.budget)?, around: number("around", base.around)?, ..base })
 }
 

@@ -6,11 +6,11 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { createHash } from 'node:crypto';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createInterface } from 'node:readline';
 import { bm25, chunk as chunk2, compile, createRein } from '../engine-js/src/index.mjs';
 import { tokensOf } from '../engine-js/src/text.mjs';
+import { REIN_BIN, reinTask, serveRein } from '../src/rein-serve.mjs';
 import { chunk } from './chunk-v1.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
@@ -141,7 +141,6 @@ async function setup(cond, item) {
   return { system: [{ type: 'text', text: built.prefix, cache_control: { type: 'ephemeral' } }], first: promptOf(item, pieces), tools: built.tools, run: built.run, compileCost: bill.dollars };
 }
 
-const REIN_BIN = new URL('../../target/release/rein', import.meta.url).pathname;
 const PURPOSE = 'You answer questions about a long text. Ask for more of it with the knowledge tool when the pieces you have are not enough.';
 async function rustSetup(item, flags = [], { notes = true } = {}) {
   const bill = { dollars: 0 };
@@ -154,16 +153,10 @@ async function rustSetup(item, flags = [], { notes = true } = {}) {
   writeFileSync(`${dir}/.rein/store.json`, JSON.stringify({ ...store, docs: store.docs.map((doc) => ({ ...doc, path: `${doc.path}.md` })) }));
   const built = spawnSync(REIN_BIN, ['compile', `${dir}/docs`, '--store', `${dir}/.rein`, '--lang', 'en'], { env: { ...process.env, ANTHROPIC_API_KEY: '', ANTHROPIC_AUTH_TOKEN: '' }, encoding: 'utf8' });
   if (built.status !== 0 || !existsSync(`${dir}/.rein/index.json`)) throw new Error(`rein compile: ${built.stderr}`);
-  const child = spawn(REIN_BIN, ['serve', '--store', `${dir}/.rein`, ...flags], { stdio: ['pipe', 'pipe', 'inherit'] });
-  const waiting = new Map();
-  let last = 0;
-  createInterface({ input: child.stdout }).on('line', (line) => { const reply = JSON.parse(line); waiting.get(reply.id)(reply); waiting.delete(reply.id); });
-  const call = (method, params) => new Promise((resolve, reject) => { last += 1; waiting.set(last, (reply) => (reply.error ? reject(new Error(reply.error.message)) : resolve(reply.result))); child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: last, method, params })}\n`); });
-  const context = await call('rein/context', { request: 'x', query: queryOf(item) });
-  let recalled = context.recalled;
-  const pieces = context.first.slice(0, context.first.lastIndexOf('\n\nx')).trim();
-  const run = async (name, input) => { const answer = await call('rein/run', { name, input, recalled }); recalled = answer.recalled; return answer.text; };
-  return { system: [{ type: 'text', text: `${PURPOSE}\n\n${context.system}`, cache_control: { type: 'ephemeral' } }], first: promptOf(item, pieces), tools: context.tools, run, stop: () => child.stdin.end(), compileCost: bill.dollars };
+  const served = serveRein(`${dir}/.rein`, flags);
+  const task = await reinTask(served, { request: 'x', query: queryOf(item) });
+  const pieces = task.first.slice(0, task.first.lastIndexOf('\n\nx')).trim();
+  return { system: [{ type: 'text', text: `${PURPOSE}\n\n${task.system}`, cache_control: { type: 'ephemeral' } }], first: promptOf(item, pieces), tools: task.tools, run: task.run, stop: served.stop, compileCost: bill.dollars };
 }
 
 const costOf = (used) => { const price = used.input + used.read + used.write > 100_000 ? PRICE.long : PRICE.short; return (used.input * price.input + used.output * price.output + used.read * price.read + used.write * price.write) / 1e6; };
