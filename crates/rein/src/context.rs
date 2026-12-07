@@ -3,22 +3,29 @@
 //! the file's note and in the file's own order; the rules those pieces touch; what is true today of the subject; and
 //! a tool to search or read more, page by page.
 
-use crate::chunk::{Piece, Pieces};
+use crate::chunk::{FileTexts, Piece, Pieces};
 use crate::index::Index;
 use crate::lang::{Lang, Texts};
 use crate::memory::Memory;
-use crate::search::{Bm25, Hit};
+use crate::search::{Bm25, Hit, Matches, Mended};
+use crate::shelf::{OnShelf, Shelf};
 use crate::store::{Doc, Store};
 use crate::tables::trim_rows;
 use crate::text::{tokens_of, words};
 use crate::tools::{self, Tool};
 use serde_json::Value;
+use std::borrow::Cow;
+use std::cell::OnceCell;
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
 /// How many of the best pieces a pick puts in order first. A budget of 2,000 tokens is spent in a few dozen; the rest
 /// is read only for pieces small enough for what is left.
 const FIRST: usize = 256;
+/// At most this many other files are named for a piece whose very text they hold; the rest are counted.
+const TWINS_NAMED: usize = 8;
+/// The files that say every word of a request are counted up to this many; past it, the task is told «or more».
+const ALIKE_COUNTED: usize = 100;
 
 /// How Rein reads. The defaults are Rein 0.2's, measured in `bench/PREREGISTRO-lb2-rein2.md`.
 #[derive(Clone, Debug)]
@@ -49,6 +56,16 @@ pub struct Options {
     /// the order of the search. 0.5 shows more files but brings the turn with the answer less often on `LongMemEval`
     /// (`bench/DIAGNOSTICO.md`, «Lo que se probó»), so it is an option, not the default.
     pub spread: f64,
+    /// When this many files or more say every word of a request, the task is told they answer it alike, so it asks
+    /// which one or searches with more detail instead of taking the first. 0: never.
+    pub alike: usize,
+    /// A piece that says a word of the request none before it says is brought ahead when it scores at least this share
+    /// of the best piece: it answers another part of the request about as well, so a request with two parts gets
+    /// both. Below it, a piece that only says a common word would push out better ones. 0: the order of the search.
+    pub cover: f64,
+    /// A piece whose very text was already taken is named under it, not shown again. Off: every piece is shown, as
+    /// Rein 0.2 did.
+    pub twins: bool,
 }
 
 impl Default for Options {
@@ -66,6 +83,9 @@ impl Default for Options {
             one_tool: true,
             rules_by_number: true,
             spread: 1.0,
+            alike: 3,
+            cover: 0.15,
+            twins: true,
         }
     }
 }
@@ -129,7 +149,9 @@ pub struct Found<'r> {
 
 /// One Rein over one compiled store. Build it once; build a [`Context`] per task.
 pub struct Rein {
+    /// The store, its files without their texts: those are on the shelf.
     store: Store,
+    shelf: Shelf,
     options: Options,
     lang: Lang,
     pieces: Pieces,
@@ -142,6 +164,8 @@ pub struct Rein {
     /// Each piece's file, by its place in the store.
     file_of: Vec<usize>,
     numbers: HashMap<String, usize>,
+    /// Whether any file says when it was written: only then do equal scores look at it.
+    dated: bool,
     everything: usize,
     prefix: String,
     tools: Vec<Tool>,
@@ -155,14 +179,26 @@ impl Rein {
 
     /// Rein over an index built before, when the store was compiled. An index that does not fit the store (another
     /// store, or written by another version of Rein) is built again, so the answers are the same either way.
-    pub fn with_index(store: Store, index: Index, options: Options) -> Self {
+    pub fn with_index(mut store: Store, index: Index, options: Options) -> Self {
         let index = if index.fits(&store) { index } else { Index::build(&store) };
+        let shelf = Shelf::held(&mut store.docs);
+        Self::assembled(store, shelf, index, options)
+    }
+
+    /// Rein over a store whose texts are on a shelf on disk ([`crate::Shelving`]): it holds the index, and reads from
+    /// the shelf only the pieces it shows. The answers are the same as with the texts in memory.
+    pub fn shelved(store: Store, shelf: Shelf, options: Options) -> Self {
+        let index = Index::built(&store, &OnShelf { docs: &store.docs, shelf: &shelf });
+        Self::assembled(store, shelf, index, options)
+    }
+
+    fn assembled(store: Store, shelf: Shelf, index: Index, options: Options) -> Self {
         let Index { pieces, cost, by_cost, search, everything, .. } = index;
         let lang = Lang::from_code(&store.lang);
         let say = lang.texts();
         let by_path: HashMap<String, usize> =
             store.docs.iter().enumerate().map(|(at, doc)| (doc.path.clone(), at)).collect();
-        let file_of: Vec<usize> = (0..pieces.len()).map(|at| by_path[pieces.path(&store.docs, at)]).collect();
+        let file_of: Vec<usize> = (0..pieces.len()).map(|at| by_path[pieces.path(store.docs.as_slice(), at)]).collect();
         // a file's pieces are numbered from 1; with two files of one path, the last one's, as `by_path` has it
         let mut first_of = vec![usize::MAX; store.docs.len()];
         for at in 0..pieces.len() {
@@ -171,12 +207,14 @@ impl Rein {
             }
         }
         let numbers = store.rules.iter().enumerate().map(|(at, rule)| (rule.id.clone(), at + 1)).collect();
+        let dated = store.docs.iter().any(|doc| !doc.date.is_empty());
         let prefix = prefix(&store, &options, say);
         let mut tools =
             if options.one_tool { tools::knowledge(say) } else { tools::search_and_read(say, options.compact_tools) };
         tools.extend(options.extra_tools.iter().cloned());
         Self {
             store,
+            shelf,
             options,
             lang,
             pieces,
@@ -187,14 +225,28 @@ impl Rein {
             first_of,
             file_of,
             numbers,
+            dated,
             everything,
             prefix,
             tools,
         }
     }
 
+    /// The store, its files without their texts: [`Rein::into_store`] gives it back whole.
     pub fn store(&self) -> &Store {
         &self.store
+    }
+
+    /// The store, every file with its text.
+    pub fn into_store(self) -> Store {
+        let mut store = self.store;
+        self.shelf.give_back(&mut store.docs);
+        store
+    }
+
+    /// What the store's files hold, in tokens: what reading them whole would cost.
+    pub fn held(&self) -> usize {
+        (0..self.store.docs.len()).map(|file| tokens_of(&self.whole(file))).sum()
     }
     pub fn options(&self) -> &Options {
         &self.options
@@ -209,14 +261,25 @@ impl Rein {
         self.lang
     }
 
+    /// Every word the store's pieces say, in order, with how many pieces say each: what a harness gives its model of
+    /// meaning to make the store's table ([`Store::meaning`]).
+    pub fn words(&self) -> impl Iterator<Item = (&str, u32)> {
+        self.index.vocabulary()
+    }
+
+    /// The search alone: the pieces most like a query by their words, best first, by their place in the store.
+    pub fn rank(&self, query: &str, limit: usize) -> Vec<Hit> {
+        self.index.rank(query, limit)
+    }
+
     /// The pieces most like a query, best first.
     pub fn search(&self, query: &str, limit: usize) -> Vec<Found<'_>> {
         self.index
             .rank(query, limit)
             .into_iter()
             .map(|hit| {
-                let note = &self.doc(self.pieces.path(&self.store.docs, hit.index)).note;
-                Found { piece: self.pieces.piece(&self.store.docs, hit.index), note, score: hit.score }
+                let note = &self.doc(self.pieces.path(self, hit.index)).note;
+                Found { piece: self.pieces.piece(self, hit.index), note, score: hit.score }
             })
             .collect()
     }
@@ -238,18 +301,18 @@ impl Rein {
         let say = self.lang.texts();
         let query = request.query.unwrap_or(request.request);
         context.whole = self.everything <= self.options.whole.unwrap_or(self.options.budget);
-        let first: Vec<usize> = if context.whole {
-            (0..self.pieces.len()).collect()
+        let first = if context.whole {
+            Picked { chosen: (0..self.pieces.len()).collect(), ..Picked::default() }
         } else {
             self.pick(query, self.options.budget, None, &context.shown)
         };
-        context.shown.extend(first.iter().copied());
-        let found = if context.whole { self.whole_store() } else { self.grouped(&first, query) };
+        context.shown.extend(first.all());
+        let found = if context.whole { self.whole_store() } else { self.grouped(&first.chosen, &first.twins, query) };
         let mut parts = Vec::new();
         if !found.is_empty() {
             let title = if context.whole { say.everything } else { say.pieces };
             let recalled = context.recall(&found);
-            parts.push(format!("{title}\n\n{found}{recalled}"));
+            parts.push(format!("{title}{}\n\n{found}{recalled}", self.told(&first)));
         }
         if let (Some(subject), Some(memory)) = (request.subject, request.memory) {
             parts.push(memory.recall(subject, self.lang));
@@ -269,23 +332,30 @@ impl Rein {
         let (path, place) = id.rsplit_once('#')?;
         let place: usize = place.parse().ok()?;
         let at = self.first_of.get(*self.by_path.get(path)?)?.checked_add(place.checked_sub(1)?)?;
-        (at < self.pieces.len() && self.pieces.id(&self.store.docs, at) == id).then_some(at)
+        (at < self.pieces.len() && self.pieces.id(self, at) == id).then_some(at)
     }
 
     /// The best pieces for a query that fit in `within` tokens, spread over the files; a piece too big for what is
-    /// left is skipped, and so is one in `skip`. `among` limits the search to some pieces.
-    fn pick(&self, query: &str, within: usize, among: Option<&[usize]>, skip: &HashSet<usize>) -> Vec<usize> {
+    /// left is skipped, and so is one in `skip`. A piece whose very text was already taken, or is in `skip`, is not
+    /// taken again: it is a twin, named where that text is. `among` limits the search to some pieces.
+    fn pick(&self, query: &str, within: usize, among: Option<&[usize]>, skip: &HashSet<usize>) -> Picked {
         let cap = self.options.pieces.filter(|&most| most > 0);
         let around = if among.is_none() { self.options.around } else { 0 };
-        let mut taking =
-            Taking { rein: self, within, cap, around, skip, chosen: Vec::new(), taken: HashSet::new(), used: 0 };
+        let mut taking = Taking::new(self, within, cap, around, skip);
         if among.is_none() && self.options.spread >= 1.0 {
             // the ranking is put in order only as far as it is read: the best first; then, of the rest, only the pieces
             // that fit in what is left of the budget, since what is used only grows and a piece that does not fit now
             // never will. The pieces taken are the ones reading the whole ranking in order takes.
             let mut matches = self.index.matches(query);
+            let alike = self.saying_all(matches.every());
+            let mended = std::mem::take(&mut matches.mended);
             matches.without(skip);
-            if matches.best(FIRST).iter().all(|hit| taking.offer(hit.index)) && matches.len() > FIRST {
+            let best = self.newer_first(matches.best(FIRST));
+            let all_taken = self.covering(&best, &matches).into_iter().all(|at| taking.offer(at));
+            // asked before the pieces that cannot fit are left out: a piece left out says no word
+            let mut copies = self.copies(&taking.twins, &matches);
+            let asked = taking.twins.len();
+            if all_taken && matches.len() > FIRST {
                 let room = within - taking.used;
                 // what fits in what is left is a run of the pieces by cost: read from there when it is shorter
                 let fit = self.by_cost.partition_point(|&at| self.cost[at as usize] <= room);
@@ -301,16 +371,19 @@ impl Rein {
                     }
                 }
             }
-            return taking.chosen;
+            copies.extend(self.copies(&taking.twins[asked..], &matches));
+            let mut picked = taking.picked();
+            picked.alike = (alike.len().saturating_sub(copies.len()), alike.len() == ALIKE_COUNTED);
+            picked.mended = mended;
+            return picked;
         }
         let ranked: Vec<Hit> = match among {
             None => self.index.rank(query, usize::MAX),
             Some(subset) => {
-                let docs = &self.store.docs;
                 let local = Bm25::new(
                     subset
                         .iter()
-                        .map(|&at| format!("{} {}", self.pieces.heading(docs, at), self.pieces.text(docs, at))),
+                        .map(|&at| format!("{} {}", self.pieces.heading(self, at), self.pieces.text(self, at))),
                 );
                 local.rank(query, usize::MAX).into_iter().map(|hit| Hit { index: subset[hit.index], ..hit }).collect()
             }
@@ -320,7 +393,92 @@ impl Rein {
                 break;
             }
         }
-        taking.chosen
+        taking.picked()
+    }
+
+    /// Equal scores, the newer file first: two versions of a file answer alike, and the one written last is the one that
+    /// holds. Files of the same day, or with no day, keep the order of the ranking.
+    fn newer_first(&self, mut hits: Vec<Hit>) -> Vec<Hit> {
+        if self.dated {
+            let date = |hit: &Hit| self.store.docs[self.file_of[hit.index]].date.as_str();
+            hits.sort_by(|a, b| b.score.total_cmp(&a.score).then_with(|| date(b).cmp(date(a))));
+        }
+        hits
+    }
+
+    /// The best pieces in the order they are offered: the best first; then, for each word of the request none of those
+    /// says, rarest first, the best piece that says it, if it scores at least `cover` of the best (past the ranking
+    /// when none in it does); then the rest, in the order of the ranking.
+    fn covering(&self, hits: &[Hit], matches: &Matches<'_>) -> Vec<usize> {
+        let Some(best) = hits.first() else { return Vec::new() };
+        let mut order = vec![best.index];
+        let mut covered = matches.said(best.index);
+        if self.options.cover > 0.0 {
+            let bar = best.score * self.options.cover;
+            let rarities = &matches.rarities;
+            let mut left: Vec<usize> = (0..rarities.len()).filter(|&word| covered & (1 << word) == 0).collect();
+            left.sort_by(|&a, &b| rarities[b].total_cmp(&rarities[a]).then(a.cmp(&b)));
+            for word in left {
+                if covered & (1 << word) != 0 {
+                    continue;
+                }
+                let found = hits
+                    .iter()
+                    .find(|hit| matches.said(hit.index) & (1 << word) != 0)
+                    .copied()
+                    .or_else(|| matches.best_saying(word));
+                if let Some(hit) = found.filter(|hit| hit.score >= bar && !order.contains(&hit.index)) {
+                    order.push(hit.index);
+                    covered |= matches.said(hit.index);
+                }
+            }
+        }
+        let rest: Vec<usize> = hits.iter().map(|hit| hit.index).filter(|at| !order.contains(at)).collect();
+        order.extend(rest);
+        order
+    }
+
+    /// The files of these twins that say every word of the request with the very text of another file: they say the
+    /// words as that one does, so they are one file, not two.
+    fn copies(&self, twins: &[(usize, usize)], matches: &Matches<'_>) -> HashSet<usize> {
+        twins
+            .iter()
+            .filter(|&&(twin, original)| self.file_of[twin] != self.file_of[original] && matches.says_all(twin))
+            .map(|&(twin, _)| self.file_of[twin])
+            .collect()
+    }
+
+    /// The files with a piece that says every word of a request, up to [`ALIKE_COUNTED`]. A file's pieces come one after
+    /// another, so the pieces in order give each file once, in order.
+    fn saying_all(&self, every: impl Iterator<Item = usize>) -> Vec<usize> {
+        let mut files: Vec<usize> = Vec::new();
+        for at in every {
+            let file = self.file_of[at];
+            if files.last() != Some(&file) {
+                files.push(file);
+                if files.len() == ALIKE_COUNTED {
+                    break;
+                }
+            }
+        }
+        files
+    }
+
+    /// What the task is told before the pieces of a pick: the words read in place of others, and that many files
+    /// answer alike, each on a line of its own.
+    fn told(&self, picked: &Picked) -> String {
+        let say = self.lang.texts();
+        let mut lines: Vec<String> =
+            picked.mended.iter().map(|mended| say.mended(&mended.said, &mended.read)).collect();
+        let (alike, more) = picked.alike;
+        if self.options.alike > 0 && alike >= self.options.alike {
+            lines.push(say.alike(alike, more));
+        }
+        lines.iter().fold(String::new(), |mut told, line| {
+            told.push('\n');
+            told.push_str(line);
+            told
+        })
     }
 
     /// A ranking in the order its pieces are taken: each piece taken from a file multiplies that file's next ones by
@@ -370,46 +528,85 @@ impl Rein {
             .collect()
     }
 
-    /// Pieces grouped by file, the file with the best piece first, and inside each file in the file's own order.
-    fn grouped(&self, found: &[usize], query: &str) -> String {
-        let docs = &self.store.docs;
+    /// Pieces grouped by file, the file with the best piece first, and inside each file in the file's own order. A
+    /// twin is not shown again: the other files that hold a piece's very text are named under it, once under the file
+    /// when they hold all of its pieces; a twin of a piece shown before says which one it is.
+    fn grouped(&self, found: &[usize], twins: &[(usize, usize)], query: &str) -> String {
+        let here: HashSet<usize> = found.iter().copied().collect();
+        let mut others: HashMap<usize, Vec<&str>> = HashMap::new();
+        let mut earlier: HashMap<usize, usize> = HashMap::new();
+        for &(twin, original) in twins {
+            if here.contains(&original) {
+                let path = self.pieces.path(self, twin);
+                let list = others.entry(original).or_default();
+                if path != self.pieces.path(self, original) && !list.contains(&path) {
+                    list.push(path);
+                }
+            } else {
+                earlier.insert(twin, original);
+            }
+        }
+        for list in others.values_mut() {
+            list.sort_unstable();
+        }
         let mut files: Vec<(&str, Vec<usize>)> = Vec::new();
-        for &at in found {
-            let path = self.pieces.path(docs, at);
+        for &at in found.iter().chain(twins.iter().map(|(twin, _)| twin).filter(|twin| earlier.contains_key(twin))) {
+            let path = self.pieces.path(self, at);
             match files.iter_mut().find(|(seen, _)| *seen == path) {
                 Some((_, list)) => list.push(at),
                 None => files.push((path, vec![at])),
             }
         }
         let say = self.lang.texts();
+        let named = |at: &usize| others.get(at).filter(|list| !list.is_empty());
         files
             .into_iter()
             .map(|(path, mut list)| {
                 list.sort_by_key(|&at| self.pieces.index(at));
-                let shown = list
-                    .iter()
-                    .map(|&at| {
-                        let text = self.pieces.text(docs, at);
-                        let text = if self.options.trim_tables && !query.is_empty() {
-                            trim_rows(&text, query, path, say)
-                        } else {
-                            text.into_owned()
-                        };
-                        format!("› {text}")
-                    })
-                    .collect::<Vec<_>>()
-                    .join("\n");
-                format!("[{path}] {}\n{shown}", self.doc(path).note)
+                // a copy of the whole file: every piece is in the same other files, named once
+                let whole =
+                    list.first().and_then(named).filter(|first| list.iter().all(|at| named(at) == Some(*first)));
+                let mut lines = vec![header(self.doc(path))];
+                lines.extend(whole.map(|paths| say.also_in(&listed(paths))));
+                for at in &list {
+                    if let Some(&original) = earlier.get(at) {
+                        lines.push(format!("› {}", say.same_as(&self.pieces.id(self, original))));
+                        continue;
+                    }
+                    let text = self.pieces.text(self, *at);
+                    let text = if self.options.trim_tables && !query.is_empty() {
+                        trim_rows(&text, query, path, say)
+                    } else {
+                        text.into_owned()
+                    };
+                    lines.push(format!("› {text}"));
+                    if whole.is_none() {
+                        lines.extend(named(at).map(|paths| say.also_in(&listed(paths))));
+                    }
+                }
+                lines.join("\n")
             })
             .collect::<Vec<_>>()
             .join("\n\n")
     }
 
+    /// Every file whole; a file with the very text of one before it says which one, instead of saying it again.
     fn whole_store(&self) -> String {
+        let say = self.lang.texts();
+        let mut first_with: HashMap<&str, &str> = HashMap::new();
         self.store
             .docs
             .iter()
-            .map(|doc| format!("[{}] {}\n{}", doc.path, doc.note, doc.text))
+            .enumerate()
+            .map(|(file, doc)| match first_with.get(doc.hash.as_str()) {
+                Some(path) if self.options.twins && !doc.hash.is_empty() => {
+                    format!("{}\n{}", header(doc), say.same_as(&format!("[{path}]")))
+                }
+                _ => {
+                    first_with.entry(&doc.hash).or_insert(&doc.path);
+                    format!("{}\n{}", header(doc), self.whole(file))
+                }
+            })
             .collect::<Vec<_>>()
             .join("\n\n")
     }
@@ -434,6 +631,57 @@ impl Rein {
     }
 }
 
+/// A file's first line: its path, the day it was last written when that is known, and its note.
+impl FileTexts for Rein {
+    fn path(&self, file: usize) -> &str {
+        &self.store.docs[file].path
+    }
+    fn whole(&self, file: usize) -> Cow<'_, str> {
+        self.shelf.whole(file)
+    }
+    fn span(&self, file: usize, from: usize, to: usize) -> Cow<'_, str> {
+        self.shelf.span(file, from, to)
+    }
+}
+
+fn header(doc: &Doc) -> String {
+    if doc.date.is_empty() {
+        format!("[{}] {}", doc.path, doc.note)
+    } else {
+        format!("[{}] ({}) {}", doc.path, doc.date, doc.note)
+    }
+}
+
+/// `[path]`s for a line, the first [`TWINS_NAMED`] of them, and how many more.
+fn listed(paths: &[&str]) -> String {
+    let mut named: Vec<String> = paths.iter().take(TWINS_NAMED).map(|path| format!("[{path}]")).collect();
+    if paths.len() > TWINS_NAMED {
+        named.push(format!("+{}", paths.len() - TWINS_NAMED));
+    }
+    named.join(" ")
+}
+
+/// What a pick took: its pieces, best first, and its twins, each with the piece whose very text it is; how many files
+/// say every word of the request (and whether there are more than were counted); and the words read in place of others.
+#[derive(Default)]
+struct Picked {
+    chosen: Vec<usize>,
+    twins: Vec<(usize, usize)>,
+    alike: (usize, bool),
+    mended: Vec<Mended>,
+}
+
+impl Picked {
+    /// Every piece the task is told of: a twin was told too, by its path.
+    fn all(&self) -> impl Iterator<Item = usize> + '_ {
+        self.chosen.iter().copied().chain(self.twins.iter().map(|&(twin, _)| twin))
+    }
+
+    fn is_empty(&self) -> bool {
+        self.chosen.is_empty() && self.twins.is_empty()
+    }
+}
+
 /// What a pick has taken so far, within its budget and its most pieces.
 struct Taking<'a> {
     rein: &'a Rein,
@@ -444,11 +692,73 @@ struct Taking<'a> {
     chosen: Vec<usize>,
     taken: HashSet<usize>,
     used: usize,
+    /// The pieces taken, and the ones in `skip`, by what they cost: a piece's twin costs what it costs, so a piece is
+    /// only read against the few of its cost. Each one's text is read the first time it is compared, and kept.
+    held: HashMap<usize, Vec<(usize, OnceCell<String>)>>,
+    twins: Vec<(usize, usize)>,
 }
 
-impl Taking<'_> {
+impl<'a> Taking<'a> {
+    fn new(rein: &'a Rein, within: usize, cap: Option<usize>, around: usize, skip: &'a HashSet<usize>) -> Self {
+        let mut held: HashMap<usize, Vec<(usize, OnceCell<String>)>> = HashMap::new();
+        for &at in skip {
+            held.entry(rein.cost[at]).or_default().push((at, OnceCell::new()));
+        }
+        // the first of equal pieces is the one a twin of them is said to be, whatever order the set is in
+        for list in held.values_mut() {
+            list.sort_unstable_by_key(|&(at, _)| at);
+        }
+        Self {
+            rein,
+            within,
+            cap,
+            around,
+            skip,
+            chosen: Vec::new(),
+            taken: HashSet::new(),
+            used: 0,
+            held,
+            twins: Vec::new(),
+        }
+    }
+
+    fn picked(self) -> Picked {
+        Picked { chosen: self.chosen, twins: self.twins, ..Picked::default() }
+    }
+
     fn full(&self) -> bool {
         self.cap.is_some_and(|most| self.chosen.len() >= most)
+    }
+
+    /// The piece taken or in `skip` whose very text this one is, if there is one.
+    fn repeats(&self, at: usize) -> Option<usize> {
+        if !self.rein.options.twins {
+            return None;
+        }
+        let held = self.held.get(&self.rein.cost[at])?;
+        let (pieces, rein) = (&self.rein.pieces, self.rein);
+        let text = pieces.text(rein, at);
+        held.iter()
+            .find(|(other, said)| said.get_or_init(|| pieces.text(rein, *other).trim().to_owned()) == text.trim())
+            .map(|&(other, _)| other)
+    }
+
+    fn take(&mut self, at: usize) {
+        let cost = self.rein.cost[at];
+        self.chosen.push(at);
+        self.taken.insert(at);
+        self.used += cost;
+        self.held.entry(cost).or_default().push((at, OnceCell::new()));
+    }
+
+    /// A twin is told by its path alone, for what the path costs, when that fits.
+    fn twin(&mut self, at: usize, original: usize) {
+        let cost = tokens_of(self.rein.pieces.path(self.rein, at)) + 2;
+        if self.used.saturating_add(cost) <= self.within {
+            self.taken.insert(at);
+            self.twins.push((at, original));
+            self.used += cost;
+        }
     }
 
     /// The next piece of the ranking: taken if it is new and fits, with its neighbours while they fit. False once the
@@ -458,23 +768,28 @@ impl Taking<'_> {
             return false;
         }
         let cost = &self.rein.cost;
-        if self.taken.contains(&at) || self.used.saturating_add(cost[at]) > self.within {
+        if self.taken.contains(&at) {
             return true;
         }
-        self.chosen.push(at);
-        self.taken.insert(at);
-        self.used += cost[at];
+        if let Some(original) = self.repeats(at) {
+            self.twin(at, original);
+            return true;
+        }
+        if self.used.saturating_add(cost[at]) > self.within {
+            return true;
+        }
+        self.take(at);
         for near in self.rein.neighbours(at, self.around) {
             if self.full() {
                 break;
             }
-            if !self.taken.contains(&near)
-                && !self.skip.contains(&near)
-                && self.used.saturating_add(cost[near]) <= self.within
-            {
-                self.chosen.push(near);
-                self.taken.insert(near);
-                self.used += cost[near];
+            if self.taken.contains(&near) || self.skip.contains(&near) {
+                continue;
+            }
+            if let Some(original) = self.repeats(near) {
+                self.twin(near, original);
+            } else if self.used.saturating_add(cost[near]) <= self.within {
+                self.take(near);
             }
         }
         true
@@ -563,8 +878,7 @@ impl Context<'_> {
 
     /// The pieces this task was shown, by id, to [`Context::with_shown`] it later.
     pub fn shown(&self) -> Vec<String> {
-        let docs = &self.rein.store.docs;
-        let mut shown: Vec<String> = self.shown.iter().map(|&at| self.rein.pieces.id(docs, at)).collect();
+        let mut shown: Vec<String> = self.shown.iter().map(|&at| self.rein.pieces.id(self.rein, at)).collect();
         shown.sort();
         shown
     }
@@ -600,9 +914,11 @@ impl Context<'_> {
         let rein = self.rein;
         let say = rein.lang.texts();
         let hits = rein.pick(query, rein.options.budget, None, &self.shown);
-        self.shown.extend(hits.iter().copied());
+        self.shown.extend(hits.all());
         let text = if !hits.is_empty() {
-            rein.grouped(&hits, query)
+            let found = rein.grouped(&hits.chosen, &hits.twins, query);
+            let told = rein.told(&hits);
+            if told.is_empty() { found } else { format!("{}\n\n{found}", told.trim_start()) }
         } else if rein.index.matches(query).any(|at| self.shown.contains(&at)) {
             say.already.to_owned()
         } else {
@@ -615,28 +931,32 @@ impl Context<'_> {
         let rein = self.rein;
         let say = rein.lang.texts();
         let wanted = text_of(input.get("path")).unwrap_or_default();
-        let doc = rein
+        let file = rein
             .by_path
             .get(&wanted)
-            .map(|&at| &rein.store.docs[at])
-            .or_else(|| rein.store.docs.iter().find(|doc| doc.path.contains(&wanted)));
-        let Some(doc) = doc else { return say.no_file(&wanted) };
-        let own: Vec<usize> =
-            (0..rein.pieces.len()).filter(|&at| rein.pieces.path(&rein.store.docs, at) == doc.path).collect();
+            .copied()
+            .or_else(|| rein.store.docs.iter().position(|doc| doc.path.contains(&wanted)));
+        let Some(file) = file else { return say.no_file(&wanted) };
+        let doc = &rein.store.docs[file];
+        let own: Vec<usize> = (0..rein.pieces.len()).filter(|&at| rein.pieces.path(rein, at) == doc.path).collect();
         let nothing = HashSet::new();
         let text = if truthy(input.get("contains")) {
             let wanted = text_of(input.get("contains")).unwrap_or_default();
             let hits = rein.pick(&wanted, rein.options.budget, Some(&own), &nothing);
-            self.shown.extend(hits.iter().copied());
-            if hits.is_empty() { say.no_part(&doc.path) } else { rein.grouped(&hits, "") }
-        } else if tokens_of(&doc.text) <= rein.options.budget {
-            self.shown.extend(own.iter().copied());
-            format!("[{}] {}\n{}", doc.path, doc.note, doc.text)
+            self.shown.extend(hits.all());
+            if hits.is_empty() { say.no_part(&doc.path) } else { rein.grouped(&hits.chosen, &hits.twins, "") }
         } else {
-            let pages = rein.pages(&own);
-            let at = page_of(input.get("page")).clamp(1, pages.len().max(1));
-            self.shown.extend(pages[at - 1].iter().copied());
-            format!("{}\n{}", say.page(&doc.path, at, pages.len()), rein.grouped(&pages[at - 1], ""))
+            // read whole only here: on disk it is the one read of every byte of the file
+            let whole = rein.whole(file);
+            if tokens_of(&whole) <= rein.options.budget {
+                self.shown.extend(own.iter().copied());
+                format!("{}\n{whole}", header(doc))
+            } else {
+                let pages = rein.pages(&own);
+                let at = page_of(input.get("page")).clamp(1, pages.len().max(1));
+                self.shown.extend(pages[at - 1].iter().copied());
+                format!("{}\n{}", say.page(&doc.path, at, pages.len()), rein.grouped(&pages[at - 1], &[], ""))
+            }
         };
         self.with_rules(&text)
     }

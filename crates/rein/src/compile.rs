@@ -62,14 +62,21 @@ impl<'a> Compile<'a> {
         for file in self.docs {
             let hash = digest(&file.text);
             if let Some(before) = kept.get(file.path.as_str()).filter(|before| same_lang && before.hash == hash) {
-                docs.push(Doc { text: file.text.clone(), ..(*before).clone() });
+                docs.push(Doc { text: file.text.clone(), date: file.date.clone(), ..(*before).clone() });
                 continue;
             }
             let asks = FileAsks::of(file, self.lang, self.note_words);
             let note = kept_note(&ask.ask(&asks.note, &asks.content)?, self.note_words);
             let questions = kept_questions(&ask.ask(&asks.questions, &asks.content)?);
             asked += 2;
-            docs.push(Doc { path: file.path.clone(), hash, text: file.text.clone(), note, questions });
+            docs.push(Doc {
+                path: file.path.clone(),
+                hash,
+                text: file.text.clone(),
+                note,
+                questions,
+                date: file.date.clone(),
+            });
         }
 
         let kept_rules: HashMap<&str, &Rule> = self
@@ -122,6 +129,7 @@ impl<'a> Compile<'a> {
             asked,
             docs,
             rules,
+            meaning: std::collections::BTreeMap::new(),
         })
     }
 }

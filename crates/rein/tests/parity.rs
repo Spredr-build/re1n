@@ -106,11 +106,13 @@ impl Ask for Echo {
     }
 }
 
+/// The frozen engine showed a piece again when another file held its very text; Rein names it instead (`twins`). Every
+/// other answer must be the same one, to the byte.
 fn options(name: &str) -> Options {
-    let base = Options::default();
+    let base = Options { twins: false, ..Options::default() };
     let options = match name {
         "defaults" => base,
-        "horse6" => Options::horse_6(),
+        "horse6" => Options { twins: false, ..Options::horse_6() },
         "eight" => Options { pieces: Some(8), ..base },
         "tight" => Options { budget: 300, ..base },
         "wide" => Options { budget: 100_000, ..base },

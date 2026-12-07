@@ -10,7 +10,8 @@ export function bm25(items, textOf, { k1 = 1.2, b = 0.75 } = {}) {
   const average = docs.reduce((sum, terms) => sum + terms.length, 0) / Math.max(1, docs.length);
   const counts = docs.map((terms) => { const map = new Map(); for (const term of terms) map.set(term, (map.get(term) ?? 0) + 1); return map; });
   return (query, limit = 5) => {
-    const terms = words(query);
+    // each word of the query once: a log or a code pasted in it repeats its numbers and names
+    const terms = new Set(words(query));
     return counts.map((count, index) => {
       let score = 0;
       for (const term of terms) {

@@ -10,11 +10,18 @@
 //! one string and one table entry each. A word's texts go up, so each is kept as the jump from the one before, 7 bits
 //! a byte: most take one or two bytes instead of eight.
 
+mod meaning;
+mod mend;
+
+use meaning::{Meaning, Open};
+
+pub use mend::Mended;
+
 use crate::log::ln;
 use crate::text::words;
 use std::collections::{HashMap, HashSet};
 use std::hash::{BuildHasherDefault, Hasher};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
 const K1: f64 = 1.2;
 const B: f64 = 0.75;
@@ -47,9 +54,63 @@ pub struct Bm25 {
     lengths: Vec<u32>,
     average: f64,
     waypoints: Waypoints,
-    /// A table of every text's score, all 0, kept from one query to the next: making one costs as much as a query.
+    /// The words near each word in meaning, as the store gave them (`search/meaning.rs`).
+    #[serde(default)]
+    meaning: Meaning,
+    /// A table of every text's score, all 0, and of how many of a query's words each says, kept from one query to the
+    /// next: making them costs as much as a query.
     #[serde(skip)]
-    spare: Mutex<Option<Vec<f64>>>,
+    spare: Mutex<Option<Tables>>,
+    /// Every letter outside ASCII the index's words are written with, in order: made the first time a word in them is
+    /// mended.
+    #[serde(skip)]
+    letters: OnceLock<Vec<char>>,
+}
+
+/// Every text's score, and which of the query's rarest words it says: a row of bits for each word, a bit a text.
+type Tables = (Vec<f64>, Vec<u64>);
+
+/// The rarest words of a query are told apart, each by its own row of bits. A word's postings mark only its row, an
+/// eighth of a byte a text, so it stays in the cache while they are read: a byte a text, every word marking the same
+/// table, made the broad searches at 5 GiB a fifth slower, and four bytes a text a quarter. The others still score.
+pub(crate) const WORDS_TOLD: usize = 8;
+
+/// How many runs of 64 texts each row of bits has.
+fn runs_of(texts: usize) -> usize {
+    texts.div_ceil(64).max(1)
+}
+
+/// Takes the texts marked in `gone`, of one run of 64, off the rows of the first `words` words of `said`.
+fn forget(said: &mut [u64], words: usize, run: usize, gone: u64) {
+    if gone != 0 {
+        let runs = said.len() / WORDS_TOLD;
+        for row in 0..words {
+            said[row * runs + run] &= !gone;
+        }
+    }
+}
+
+/// A word of a query as it is searched: the word of the index, how rare it is, and the bit of the query word it is (the
+/// same for the words read in place of one), when it is one of the [`WORDS_TOLD`] rarest.
+#[derive(Clone, Copy)]
+struct Term {
+    word: usize,
+    rarity: f64,
+    told: Option<u8>,
+}
+
+/// A query as it is searched: its terms in its order; how many words it says, each once (0 when no text can say them
+/// all: one is not in the index, or there are more than can be told apart); how rare each word told apart is, and the
+/// words of the index read for it, by its bit; and the words read in place of others.
+struct Query {
+    terms: Vec<Term>,
+    words: u8,
+    rarities: Vec<f64>,
+    read_as: Vec<Vec<usize>>,
+    mended: Vec<Mended>,
+    /// The words the table of meaning has, and how many words no text says and no slip explains.
+    open: Vec<Open>,
+    unread: usize,
 }
 
 /// Waypoints into the postings of the words many texts say, so a thread can start reading them at its own texts.
@@ -68,6 +129,15 @@ pub(crate) struct Matches<'a> {
     search: &'a Bm25,
     texts: Vec<u32>,
     scores: Vec<f64>,
+    /// [`WORDS_TOLD`] rows of [`runs_of`] the texts: which of the words told apart each text says.
+    said: Vec<u64>,
+    /// How many words the query has, when they can all be told apart: 0 when they cannot.
+    words: u8,
+    /// How rare each word of the query the texts are told apart by is, by its bit: the rarest of the words read for it.
+    pub(crate) rarities: Vec<f64>,
+    /// The words of the index read for each of those.
+    read_as: Vec<Vec<usize>>,
+    pub(crate) mended: Vec<Mended>,
 }
 
 /// A position in the indexed list and how well it matched.
@@ -155,15 +225,26 @@ fn posting_size(jump: u32, times: u32) -> u64 {
     size(head(jump, times)) + if times > 1 { size(u64::from(times)) } else { 0 }
 }
 
-/// Writes a number at `at`, 7 bits a byte, the lowest first; the top bit says another byte follows.
-fn put(bytes: &mut [u8], at: &mut usize, mut value: u64) {
+/// A number's bytes, 7 bits a byte, the lowest first; the top bit says another byte follows.
+fn bytes_of(mut value: u64, mut each: impl FnMut(u8)) {
     while value >= 0x80 {
-        bytes[*at] = value.to_le_bytes()[0] | 0x80;
+        each(value.to_le_bytes()[0] | 0x80);
         value >>= 7;
-        *at += 1;
     }
-    bytes[*at] = value.to_le_bytes()[0];
-    *at += 1;
+    each(value.to_le_bytes()[0]);
+}
+
+/// Writes a number at `at`.
+fn put(bytes: &mut [u8], at: &mut usize, value: u64) {
+    bytes_of(value, |byte| {
+        bytes[*at] = byte;
+        *at += 1;
+    });
+}
+
+/// Writes a number at the end.
+fn push(bytes: &mut Vec<u8>, value: u64) {
+    bytes_of(value, |byte| bytes.push(byte));
 }
 
 /// Reads the number at `at`, as `put` wrote it.
@@ -181,15 +262,17 @@ fn take(bytes: &[u8], at: &mut usize) -> u64 {
     }
 }
 
-/// Every text's words, text by text, by their number in order.
-fn each_posting(distinct: &[u32], said: &[(u32, u32)], renumber: &[u32], mut visit: impl FnMut(u32, usize, u32)) {
-    let mut from = 0;
+/// Every text's words, text by text, by their number in order, as [`Bm25::new`] wrote them.
+fn each_posting(distinct: &[u32], said: &[u8], renumber: &[u32], mut visit: impl FnMut(u32, usize, u32)) {
+    let mut at = 0;
     for (text, &many) in distinct.iter().enumerate() {
-        let to = from + many as usize;
-        for &(met, times) in &said[from..to] {
+        let mut met = 0u32;
+        for _ in 0..many {
+            let head = take(said, &mut at);
+            met += u32::try_from(head >> 1).expect("a jump between two numbers");
+            let times = if head & 1 == 1 { u32::try_from(take(said, &mut at)).expect("a count of repeats") } else { 1 };
             visit(small(text), renumber[met as usize] as usize, times);
         }
-        from = to;
     }
 }
 
@@ -204,8 +287,10 @@ impl Bm25 {
         let mut ids: HashMap<String, u32> = HashMap::new();
         let mut lengths = Vec::new();
         // each text's words by the number they were met in, in order of number and with how often, one text after
-        // another; how many each text has in `distinct`
-        let mut said: Vec<(u32, u32)> = Vec::new();
+        // another, written as postings are (the jump from the number before, and how often when more than once): a
+        // few bytes a word instead of eight, the most this index needs while it is built; how many each text has in
+        // `distinct`
+        let mut said: Vec<u8> = Vec::new();
         let mut distinct: Vec<u32> = Vec::new();
         let mut numbers: Vec<u32> = Vec::new();
         for text in texts {
@@ -217,18 +302,16 @@ impl Bm25 {
                 *ids.entry(term).or_insert(next)
             }));
             numbers.sort_unstable();
-            let before = said.len();
-            for &id in &numbers {
-                if said.len() > before
-                    && let Some((last, times)) = said.last_mut()
-                    && *last == id
-                {
-                    *times += 1;
-                } else {
-                    said.push((id, 1));
+            let (mut many, mut last) = (0, 0);
+            for run in numbers.chunk_by(|one, next| one == next) {
+                let (id, times) = (run[0], small(run.len()));
+                push(&mut said, head(id - last, times));
+                if times > 1 {
+                    push(&mut said, u64::from(times));
                 }
+                (many, last) = (many + 1, id);
             }
-            distinct.push(small(said.len() - before));
+            distinct.push(many);
         }
         let average = lengths.iter().map(|&length| length as usize).sum::<usize>() as f64 / lengths.len().max(1) as f64;
 
@@ -274,7 +357,32 @@ impl Bm25 {
             last[word] = text;
         });
         let waypoints = waypoints(&known, &starts, &postings);
-        Self { vocabulary, bounds, known, starts, postings, lengths, average, waypoints, spare: Mutex::default() }
+        Self {
+            vocabulary,
+            bounds,
+            known,
+            starts,
+            postings,
+            lengths,
+            average,
+            waypoints,
+            meaning: Meaning::default(),
+            spare: Mutex::default(),
+            letters: OnceLock::new(),
+        }
+    }
+
+    /// The index with this table of words near each word in meaning (`Store::meaning`).
+    #[must_use]
+    pub fn with_meaning(mut self, table: &std::collections::BTreeMap<String, Vec<String>>) -> Self {
+        self.meaning = Meaning::of(&self, table);
+        self
+    }
+
+    /// Every word of the index, in order, with how many texts say it: what a harness gives its model of meaning to
+    /// make the table of a store.
+    pub fn vocabulary(&self) -> impl Iterator<Item = (&str, u32)> {
+        self.known.iter().enumerate().map(|(word, &texts)| (self.word(word), texts))
     }
 
     /// Where to start reading a word's postings to score the texts from `from` on: its last waypoint before them, or
@@ -320,64 +428,151 @@ impl Bm25 {
     /// Every text that matches a query, with its score. Each word adds its part to the texts that say it, in the order
     /// of the query; a bit per text marks the ones touched, so they come out in order without sorting them.
     pub(crate) fn matches(&self, query: &str) -> Matches<'_> {
-        let terms = self.terms(query);
-        let bytes: usize = terms.iter().map(|&(word, _)| self.postings_of(word).len()).sum();
+        let mut terms = self.terms(query);
+        let (open, unread) = (std::mem::take(&mut terms.open), terms.unread);
+        let bytes: usize = terms.terms.iter().map(|term| self.postings_of(term.word).len()).sum();
         let threads = if bytes < THREADS_FROM {
             1
         } else {
             std::thread::available_parallelism().map_or(1, |cores| cores.get() / 2).clamp(1, MOST_THREADS)
         };
-        self.matches_on(&terms, threads)
+        let mut matches = self.matches_on(terms, threads);
+        if !open.is_empty() {
+            matches.read_by_meaning(open, unread);
+        }
+        matches
     }
 
-    /// The query's words that were indexed, in its order and as many times as it says them, each with its rarity.
-    fn terms(&self, query: &str) -> Vec<(usize, f64)> {
+    /// The query's words that were indexed, in its order, each once and with its rarity. A word that was not is read as
+    /// the ones one letter away, if there are any. Once: a log or a code pasted in a request repeats its numbers and
+    /// names, and each time added again to the pieces that say them, so the rest of the request fell under the share
+    /// of the best piece that coverage asks for (`bench/POSTMORTEM-castigo.md`).
+    fn terms(&self, query: &str) -> Query {
         let total = self.lengths.len() as f64;
-        words(query)
-            .iter()
-            .filter_map(|term| {
-                let word = self.find(term)?;
-                let known = f64::from(self.known[word]);
-                Some((word, ln(1.0 + (total - known + 0.5) / (known + 0.5))))
-            })
-            .collect()
+        let rarity = |word: usize| {
+            let known = f64::from(self.known[word]);
+            ln(1.0 + (total - known + 0.5) / (known + 0.5))
+        };
+        let mut whole = true;
+        // each word of the index the query reads, in its order, with the place of the query word it stands for
+        let mut placed: Vec<(usize, usize)> = Vec::new();
+        let mut rarities: Vec<f64> = Vec::new();
+        let mut read_as: Vec<Vec<usize>> = Vec::new();
+        let mut mended = Vec::new();
+        let mut seen = HashSet::new();
+        let terms: Vec<String> = words(query).into_iter().filter(|term| seen.insert(term.clone())).collect();
+        // a word one letter away from a missing one is read in its place only beside the rarest words the index has
+        let mut beside: Vec<usize> = terms.iter().filter_map(|term| self.find(term)).collect();
+        beside.sort_unstable_by_key(|&word| (self.known[word], word));
+        // the words the table has, to be read by meaning after the scoring if they are out of place
+        let mut open = Vec::new();
+        let mut unread = 0;
+        for term in terms {
+            let found = self.find(&term);
+            let own = found.map_or_else(
+                || {
+                    let near = self.near(&term, &beside);
+                    if !near.is_empty() {
+                        let read = near.iter().map(|&word| self.word(word).to_owned()).collect();
+                        mended.push(Mended { said: term.clone(), read });
+                    }
+                    near
+                },
+                |word| vec![word],
+            );
+            // a slip explains a missing word: it is not read by meaning as well
+            if (found.is_some() || own.is_empty()) && !self.meaning.near(found, &term).is_empty() {
+                let row = found.map(|_| rarities.len());
+                open.push(Open { term, row, own: found });
+            }
+            // the words the index has none of take no place: no text says them
+            if own.is_empty() {
+                whole = false;
+                unread += 1;
+                continue;
+            }
+            let place = rarities.len();
+            rarities.push(own.iter().map(|&word| rarity(word)).fold(0.0, f64::max));
+            placed.extend(own.iter().map(|&word| (word, place)));
+            read_as.push(own);
+        }
+        // the rarest words are told apart: they have the fewest texts to mark, and they are what tells a text apart
+        let mut rarest: Vec<usize> = (0..rarities.len()).collect();
+        rarest.sort_by(|&a, &b| rarities[b].total_cmp(&rarities[a]).then(a.cmp(&b)));
+        rarest.truncate(WORDS_TOLD);
+        let mut bit_of = vec![None; rarities.len()];
+        for (bit, &place) in rarest.iter().enumerate() {
+            bit_of[place] = u8::try_from(bit).ok();
+        }
+        let terms =
+            placed.into_iter().map(|(word, place)| Term { word, rarity: rarity(word), told: bit_of[place] }).collect();
+        let words = if whole && rarities.len() <= WORDS_TOLD { u8::try_from(rarities.len()).unwrap_or(0) } else { 0 };
+        // a word is out of place only beside all the others: with more than can be told apart, none is asked
+        let open = if rarities.len() <= WORDS_TOLD {
+            open.into_iter()
+                .map(|one| Open { row: one.row.and_then(|place| bit_of[place]).map(usize::from), ..one })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let read_as = rarest.iter().map(|&place| std::mem::take(&mut read_as[place])).collect();
+        let rarities = rarest.iter().map(|&place| rarities[place]).collect();
+        Query { terms, words, rarities, read_as, mended, open, unread }
     }
 
     /// The matches, with the texts cut in `threads` parts of whole runs of 64 scored side by side. Each text is scored
     /// by one thread, adding its words in the order of the query, so its score is the same however many there are.
-    fn matches_on(&self, terms: &[(usize, f64)], threads: usize) -> Matches<'_> {
+    fn matches_on(&self, query: Query, threads: usize) -> Matches<'_> {
         let count = self.lengths.len();
-        let mut scores = self
+        let (mut scores, mut said) = self
             .spare
             .try_lock()
             .ok()
             .and_then(|mut spare| spare.take())
-            .filter(|spare| spare.len() == count)
-            .unwrap_or_else(|| vec![0.0f64; count]);
+            .filter(|(scores, _)| scores.len() == count)
+            .unwrap_or_else(|| (vec![0.0f64; count], vec![0u64; WORDS_TOLD * runs_of(count)]));
         let step = count.div_ceil(threads.max(1)).next_multiple_of(64).max(64);
+        let (terms, words) = (&query.terms[..], query.words);
+        let mut rows: Vec<&mut [u64]> = said.chunks_mut(runs_of(count)).collect();
         let texts = if step >= count {
-            self.score(terms, 0, &mut scores)
+            self.score(terms, 0, &mut scores, &mut rows)
         } else {
             std::thread::scope(|scope| {
                 let mut parts = Vec::new();
                 let (mut rest, mut from) = (&mut scores[..], 0);
                 while !rest.is_empty() {
                     let (own, after) = rest.split_at_mut(step.min(rest.len()));
-                    parts.push(scope.spawn(move || self.score(terms, from, own)));
+                    let mut own_rows: Vec<&mut [u64]> = rows
+                        .iter_mut()
+                        .map(|row| {
+                            let whole = std::mem::take(row);
+                            let (own_row, after_row) = whole.split_at_mut((step / 64).min(whole.len()));
+                            *row = after_row;
+                            own_row
+                        })
+                        .collect();
+                    parts.push(scope.spawn(move || self.score(terms, from, own, &mut own_rows)));
                     (rest, from) = (after, from + step);
                 }
-                parts.into_iter().flat_map(|part| part.join().expect("a thread scoring texts")).collect()
+                let mut texts = Vec::new();
+                for part in parts {
+                    texts.extend(part.join().expect("a thread scoring texts"));
+                }
+                texts
             })
         };
-        Matches { search: self, texts, scores }
+        let Query { rarities, read_as, mended, .. } = query;
+        Matches { search: self, texts, scores, said, words, rarities, read_as, mended }
     }
 
-    /// Scores the texts from `from` on, as many as `scores` has, and gives the ones that match, in order. A bit per
-    /// text marks the ones touched, so they come out in order without sorting them.
-    fn score(&self, terms: &[(usize, f64)], from: usize, scores: &mut [f64]) -> Vec<u32> {
+    /// Scores the texts from `from` on, as many as `scores` has, marks in each word's row of `said` the texts that say
+    /// it, and gives the ones that match, in order. A bit per text marks the ones touched, so they come out in order
+    /// without sorting them.
+    fn score(&self, terms: &[Term], from: usize, scores: &mut [f64], said: &mut [&mut [u64]]) -> Vec<u32> {
         let to = from + scores.len();
         let mut marks = vec![0u64; scores.len().div_ceil(64)];
-        for &(word, rarity) in terms {
+        for &Term { word, rarity, told } in terms {
+            let mut row = told.and_then(|place| said.get_mut(usize::from(place)));
             let list = self.postings_of(word);
             let (mut at, mut text) = self.start(word, from);
             while at < list.len() {
@@ -394,6 +589,9 @@ impl Bm25 {
                 let own = index - from;
                 marks[own / 64] |= 1 << (own % 64);
                 scores[own] += rarity * part(times as f64, self.lengths[index], self.average);
+                if let Some(row) = &mut row {
+                    row[own / 64] |= 1 << (own % 64);
+                }
             }
         }
         let mut texts = Vec::with_capacity(marks.iter().map(|word| word.count_ones() as usize).sum());
@@ -418,14 +616,85 @@ impl Matches<'_> {
 
     /// Keeps only the matches whose text `keep` says. It is asked about each text once, in ascending order.
     pub(crate) fn retain(&mut self, mut keep: impl FnMut(usize) -> bool) {
-        let scores = &mut self.scores;
+        let (scores, said, words) = (&mut self.scores, &mut self.said, self.rarities.len());
+        // the texts left out come off the rows a run of 64 at a time: a write a word for each run, not for each text
+        let (mut run, mut gone) = (0, 0u64);
         self.texts.retain(|&text| {
-            let kept = keep(text as usize);
+            let text = text as usize;
+            let kept = keep(text);
             if !kept {
-                scores[text as usize] = 0.0;
+                scores[text] = 0.0;
+                if text / 64 != run {
+                    forget(said, words, run, gone);
+                    (run, gone) = (text / 64, 0);
+                }
+                gone |= 1 << (text % 64);
             }
             kept
         });
+        forget(said, words, run, gone);
+    }
+
+    /// The best match that says one of the query's words (by its place among them), read from the postings of the
+    /// words read for it: it costs as many texts as say the word, not every match. Equal scores, the first indexed.
+    pub(crate) fn best_saying(&self, told: usize) -> Option<Hit> {
+        let mut best: Option<Hit> = None;
+        for &word in self.read_as.get(told)? {
+            let list = self.search.postings_of(word);
+            let (mut at, mut text) = (0, 0usize);
+            while at < list.len() {
+                let head = take(list, &mut at);
+                text += place(head >> 1);
+                if head & 1 == 1 {
+                    take(list, &mut at);
+                }
+                let score = self.scores[text];
+                if score > 0.0
+                    && best.is_none_or(|best| score.total_cmp(&best.score).then(best.index.cmp(&text)).is_gt())
+                {
+                    best = Some(Hit { index: text, score });
+                }
+            }
+        }
+        best
+    }
+
+    /// Which of the query's rarest words a text says, a bit each, the rarest first.
+    pub(crate) fn said(&self, text: usize) -> u32 {
+        let runs = self.said.len() / WORDS_TOLD;
+        (0..self.rarities.len())
+            .filter(|row| self.said[row * runs + text / 64] >> (text % 64) & 1 == 1)
+            .fold(0, |said, row| said | 1 << row)
+    }
+
+    /// Whether a match says every word of the query: none does when one of its words is in no text, or there are more
+    /// than can be told apart. A text left out says none.
+    pub(crate) fn says_all(&self, text: usize) -> bool {
+        self.words > 0 && self.said(text) == u32::MAX >> (32 - u32::from(self.words))
+    }
+
+    /// The matches that say every word of the query, in order. Read only as far as it is needed: with a few common
+    /// words nearly every match says them all, and collecting them all only to count a hundred files slowed the broad
+    /// searches. The rows are read a run of 64 texts at a time, the rarest word's first: most runs have none of its
+    /// texts, and one read says so.
+    pub(crate) fn every(&self) -> impl Iterator<Item = usize> + '_ {
+        let (runs, words) = (self.said.len() / WORDS_TOLD, usize::from(self.words));
+        let texts = if words > 0 { &self.texts[..] } else { &[] };
+        let mut last = None;
+        texts.iter().map(|&text| text as usize / 64).filter(move |&run| last.replace(run) != Some(run)).flat_map(
+            move |run| {
+                let mut all = (0..words)
+                    .try_fold(u64::MAX, |all, row| Some(all & self.said[row * runs + run]).filter(|&all| all != 0))
+                    .unwrap_or(0);
+                std::iter::from_fn(move || {
+                    let text = run * 64 + all.trailing_zeros() as usize;
+                    (all != 0).then(|| {
+                        all &= all - 1;
+                        text
+                    })
+                })
+            },
+        )
     }
 
     /// Leaves these texts out. The matches are in ascending order, so the texts left out are walked once beside them,
@@ -515,13 +784,23 @@ impl Matches<'_> {
 impl Drop for Matches<'_> {
     /// The table of scores back to 0 and to the index, unless another query already gave one back.
     fn drop(&mut self) {
+        let (runs, words) = (self.said.len() / WORDS_TOLD, self.rarities.len());
+        let mut last = usize::MAX;
         for &text in &self.texts {
-            self.scores[text as usize] = 0.0;
+            let text = text as usize;
+            self.scores[text] = 0.0;
+            // the texts left out were taken off their rows already, so the runs of the rest can go back to 0 whole
+            if text / 64 != last {
+                last = text / 64;
+                for row in 0..words {
+                    self.said[row * runs + last] = 0;
+                }
+            }
         }
         if let Ok(mut spare) = self.search.spare.try_lock()
             && spare.is_none()
         {
-            *spare = Some(std::mem::take(&mut self.scores));
+            *spare = Some((std::mem::take(&mut self.scores), std::mem::take(&mut self.said)));
         }
     }
 }
@@ -577,7 +856,8 @@ mod tests {
     use crate::text::words;
     use std::collections::{HashMap, HashSet};
 
-    /// The ranking as Rein computed it before the index was inverted: every text, its words looked up one by one.
+    /// The ranking as Rein computed it before the index was inverted: every text, its words looked up one by one, each
+    /// word of the query once.
     fn every_text(texts: &[String], query: &str, limit: usize) -> Vec<Hit> {
         let said: Vec<Vec<String>> = texts.iter().map(|text| words(text)).collect();
         let total = said.len() as f64;
@@ -591,7 +871,9 @@ mod tests {
                 *known.entry(word).or_insert(0) += 1;
             }
         }
-        let terms = words(query);
+        let mut terms = words(query);
+        let mut seen = HashSet::new();
+        terms.retain(|term| seen.insert(term.clone()));
         let mut hits: Vec<Hit> = said
             .iter()
             .enumerate()
@@ -689,7 +971,7 @@ mod tests {
         for query in ["bomba", "rara rara fuga", "sensor sensor calibración", "nada de esto"] {
             let all = every_text(&texts, query, usize::MAX);
             for threads in [1, 2, 3, 5, 8] {
-                let matches = index.matches_on(&index.terms(query), threads);
+                let matches = index.matches_on(index.terms(query), threads);
                 assert!(same(&matches.best(usize::MAX), &all), "«{query}», {threads} threads");
             }
         }

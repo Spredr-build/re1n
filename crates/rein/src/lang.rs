@@ -56,6 +56,10 @@ pub struct Texts {
     no_part: fn(&str) -> String,
     recall_numbers: fn(&[usize]) -> String,
     rows_left: fn(usize, &str) -> String,
+    also_in: fn(&str) -> String,
+    same_as: fn(&str) -> String,
+    mended: fn(&str, &str) -> String,
+    alike: fn(usize, bool) -> String,
 }
 
 impl Texts {
@@ -83,7 +87,27 @@ impl Texts {
     pub fn rows_left(&self, count: usize, path: &str) -> String {
         (self.rows_left)(count, path)
     }
+    /// The other files that hold a piece's very text, as `[path]`s, on a line of their own.
+    pub fn also_in(&self, paths: &str) -> String {
+        (self.also_in)(paths)
+    }
+    /// A piece whose very text was already shown, under another id, earlier in the task.
+    pub fn same_as(&self, id: &str) -> String {
+        (self.same_as)(id)
+    }
+    /// A word of the request no file says, and the ones one letter away that were searched in its place.
+    pub fn mended(&self, said: &str, read: &[String]) -> String {
+        (self.mended)(said, &read.iter().map(|word| format!("«{word}»")).collect::<Vec<_>>().join(", "))
+    }
+    /// That `count` files (or more) say every word of the request, so it fits them alike.
+    pub fn alike(&self, count: usize, more: bool) -> String {
+        (self.alike)(count, more)
+    }
 }
+
+/// How the line naming a piece's other files starts, in each language: what reads those files back.
+pub const ALSO_IN_ES: &str = "= también en";
+pub const ALSO_IN_EN: &str = "= also in";
 
 fn joined(numbers: &[usize]) -> String {
     numbers.iter().map(ToString::to_string).collect::<Vec<_>>().join(", ")
@@ -134,6 +158,15 @@ static ES: Texts = Texts {
         format!("Recuerda tu{which} {} para estos datos.", joined(numbers))
     },
     rows_left: |count, path| format!("({count} filas más en {path}; pídelas con read_knowledge y «contains»)"),
+    also_in: |paths| format!("{ALSO_IN_ES} {paths}"),
+    same_as: |id| format!("= el mismo texto que {id}, ya mostrado"),
+    mended: |said, read| format!("«{said}» no está en tus archivos: se buscó como {read}."),
+    alike: |count, more| {
+        let more = if more { " o más" } else { "" };
+        format!(
+            "{count}{more} archivos tienen todas las palabras de este pedido y responden igual: si buscas uno, pregunta cuál o busca con más detalle."
+        )
+    },
 };
 
 static EN: Texts = Texts {
@@ -181,4 +214,13 @@ static EN: Texts = Texts {
         format!("Remember your rule{plural} {} for this data.", joined(numbers))
     },
     rows_left: |count, path| format!("({count} more rows in {path}; ask for them with read_knowledge and «contains»)"),
+    also_in: |paths| format!("{ALSO_IN_EN} {paths}"),
+    same_as: |id| format!("= the same text as {id}, already shown"),
+    mended: |said, read| format!("«{said}» is in none of your files: searched as {read}."),
+    alike: |count, more| {
+        let more = if more { " or more" } else { "" };
+        format!(
+            "{count}{more} files hold every word of this request and answer alike: if you need one, ask which or search with more detail."
+        )
+    },
 };

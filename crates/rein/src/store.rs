@@ -3,6 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
 use std::fmt::Write;
 
 pub const STORE_VERSION: u32 = 1;
@@ -13,16 +14,26 @@ pub trait Source {
     fn text(&self) -> &str;
 }
 
-/// A file as it is written.
+/// A file as it is written, and when it last was (`YYYY-MM-DD`, or empty when it is not known): of two that answer
+/// alike, the newer comes first.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct File {
     pub path: String,
     pub text: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub date: String,
 }
 
 impl File {
     pub fn new(path: impl Into<String>, text: impl Into<String>) -> Self {
-        Self { path: path.into(), text: text.into() }
+        Self { path: path.into(), text: text.into(), date: String::new() }
+    }
+
+    /// The file as it was last written on `date` (`YYYY-MM-DD`; anything longer is cut to the day).
+    #[must_use]
+    pub fn written(mut self, date: &str) -> Self {
+        self.date = date.chars().take(10).collect();
+        self
     }
 }
 
@@ -57,6 +68,9 @@ pub struct Doc {
     pub note: String,
     #[serde(default)]
     pub questions: String,
+    /// When the file was last written, as [`File::date`].
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub date: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -81,6 +95,11 @@ pub struct Store {
     pub asked: usize,
     pub docs: Vec<Doc>,
     pub rules: Vec<Rule>,
+    /// Words near each word in meaning, nearest first: «enfermedad» → «disease», «illness». Made by whoever indexes the
+    /// store, with any model of meaning; Rein knows no language and only reads it (`search/meaning.rs`). Empty, the
+    /// search reads every word as itself.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub meaning: BTreeMap<String, Vec<String>>,
 }
 
 impl Store {
@@ -102,6 +121,7 @@ impl Store {
                     text: file.text,
                     note: String::new(),
                     questions: String::new(),
+                    date: file.date,
                 })
                 .collect(),
             rules: rules
@@ -114,7 +134,15 @@ impl Store {
                     topics: Vec::new(),
                 })
                 .collect(),
+            meaning: BTreeMap::new(),
         }
+    }
+
+    /// The store with this table of words near each word in meaning, as [`Store::meaning`].
+    #[must_use]
+    pub fn with_meaning(mut self, meaning: BTreeMap<String, Vec<String>>) -> Self {
+        self.meaning = meaning;
+        self
     }
 }
 

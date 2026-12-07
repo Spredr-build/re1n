@@ -11,11 +11,13 @@
 
 use rein::{File, Options, Rein, Request, Store};
 use serde_json::{Value, json};
+use std::collections::HashSet;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-const SKIPPED: [&str; 10] = ["node_modules", "target", ".git", "dist", "build", ".next", "android", "ios", "vendor", ".svelte-kit"];
+const SKIPPED: [&str; 10] =
+    ["node_modules", "target", ".git", "dist", "build", ".next", "android", "ios", "vendor", ".svelte-kit"];
 const BROAD: [&str; 10] = [
     "cómo instalar y configurar",
     "error al compilar",
@@ -59,7 +61,11 @@ fn walk(at: &Path, extensions: &[&str], out: &mut Vec<PathBuf>) {
             if !SKIPPED.contains(&name) {
                 walk(&path, extensions, out);
             }
-        } else if path.extension().and_then(|extension| extension.to_str()).is_some_and(|extension| extensions.contains(&extension)) {
+        } else if path
+            .extension()
+            .and_then(|extension| extension.to_str())
+            .is_some_and(|extension| extensions.contains(&extension))
+        {
             out.push(path);
         }
     }
@@ -123,9 +129,16 @@ fn huge(path: &str, mib: f64) -> Vec<File> {
     for ticket in tickets(path, mib) {
         text.push_str(&format!(
             "{} del {}, planta {}, {} en {}, {}. {}. Cliente: {}. Agente: {}. {}\n\n",
-            field(&ticket, "id"), field(&ticket, "created"), field(&ticket, "plant"), field(&ticket, "product"),
-            field(&ticket, "city"), field(&ticket, "status"), field(&ticket, "subject"), field(&ticket, "customer"),
-            field(&ticket, "agent"), field(&ticket, "body").replace("\n\n", "\n")
+            field(&ticket, "id"),
+            field(&ticket, "created"),
+            field(&ticket, "plant"),
+            field(&ticket, "product"),
+            field(&ticket, "city"),
+            field(&ticket, "status"),
+            field(&ticket, "subject"),
+            field(&ticket, "customer"),
+            field(&ticket, "agent"),
+            field(&ticket, "body").replace("\n\n", "\n")
         ));
     }
     vec![File::new("tickets.md", text)]
@@ -178,6 +191,33 @@ fn main() {
     let bytes: usize = files.iter().map(|file| file.text.len()).sum();
     let file_count = files.len();
     let asked = requests(&files, 60);
+    // for a dump, what each request could also mean: the files holding its text as written, and those holding all of
+    // its words as the search reads them, so a miss can be told from a request that several files answer
+    let alike: Vec<(Vec<String>, usize)> = if flag("--dump=").is_some() {
+        let asked_words: Vec<HashSet<String>> =
+            asked.iter().map(|(text, _)| rein::words(text).into_iter().collect()).collect();
+        let wanted: HashSet<&String> = asked_words.iter().flatten().collect();
+        let held: Vec<HashSet<String>> = files
+            .iter()
+            .map(|file| rein::words(&file.text).into_iter().filter(|word| wanted.contains(word)).collect())
+            .collect();
+        asked
+            .iter()
+            .zip(&asked_words)
+            .map(|((text, _), words)| {
+                let copies = files
+                    .iter()
+                    .filter(|file| file.text.contains(text.as_str()))
+                    .map(|file| file.path.clone())
+                    .collect();
+                let with_words =
+                    held.iter().filter(|has| !words.is_empty() && words.iter().all(|word| has.contains(word))).count();
+                (copies, with_words)
+            })
+            .collect()
+    } else {
+        vec![(Vec::new(), 0); asked.len()]
+    };
     let store = Store::uncompiled(files, Vec::new(), "es");
     // SAFETY: malloc_trim only hands freed memory back to the system
     unsafe { libc::malloc_trim(0) };
@@ -199,8 +239,9 @@ fn main() {
     let live = live_mib();
 
     let mut out = flag("--dump=").map(|path| std::io::BufWriter::new(std::fs::File::create(path).expect("dump")));
-    let (mut times, mut search_times, mut resume_times, mut found, mut with_file) = (Vec::new(), Vec::new(), Vec::new(), 0, 0);
-    for (text, file) in &asked {
+    let (mut times, mut search_times, mut resume_times, mut found, mut with_file) =
+        (Vec::new(), Vec::new(), Vec::new(), 0, 0);
+    for ((text, file), (copies, with_words)) in asked.iter().zip(&alike) {
         let mut each = Vec::new();
         let mut context = None;
         for _ in 0..repeat {
@@ -221,10 +262,11 @@ fn main() {
         let searched = context.run("knowledge", &json!({ "query": text }));
         search_times.push(started.elapsed().as_secs_f64() * 1000.0);
         let started = Instant::now();
-        let resumed = rein.resume(context.recalled()).with_shown(context.shown()).run("knowledge", &json!({ "query": text }));
+        let resumed =
+            rein.resume(context.recalled()).with_shown(context.shown()).run("knowledge", &json!({ "query": text }));
         resume_times.push(started.elapsed().as_secs_f64() * 1000.0);
         if let Some(out) = out.as_mut() {
-            let line = json!({ "text": text, "prefix": context.prefix(), "first": context.first, "searched": searched, "resumed": resumed, "shown": context.shown() });
+            let line = json!({ "text": text, "file": file, "copies": copies, "withWords": with_words, "prefix": context.prefix(), "first": context.first, "searched": searched, "resumed": resumed, "shown": context.shown() });
             writeln!(out, "{line}").expect("dump");
         }
     }

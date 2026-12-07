@@ -247,3 +247,28 @@ fn a_harness_compiles_with_its_own_model_and_the_store_reads_its_notes() {
     let again = request(&mut server, 5, "rein/context", &json!({ "handle": handle, "request": "sofá Lino precio" }));
     assert!(again["first"].as_str().unwrap().contains("Lista vigente desde 2026."));
 }
+
+#[test]
+fn the_harness_gets_the_words_and_sends_back_what_they_mean() {
+    let options = Options { whole: Some(0), ..Options::default() };
+    let mut server = Server::harness(Store::uncompiled(Vec::new(), Vec::new(), "en"), Memory::default(), options);
+    let docs = json!([
+        { "path": "cdc.md", "text": "The Centers for Disease Control keep the list of select agents and toxins." },
+        { "path": "desk.md", "text": "Control desk: select agents by shift." }
+    ]);
+    let opened = request(&mut server, 1, "rein/open", &json!({ "docs": docs, "lang": "en" }));
+    let handle = opened["handle"].as_str().unwrap().to_owned();
+    let words = request(&mut server, 2, "rein/words", &json!({ "handle": handle }));
+    let said: Vec<&str> = words["words"].as_array().unwrap().iter().filter_map(|word| word[0].as_str()).collect();
+    assert!(said.contains(&"select") && !said.contains(&"toxins"), "the words two pieces say: {words}");
+
+    let wrong = json!({ "jsonrpc": "2.0", "id": 3, "method": "rein/add", "params": { "handle": handle, "meaning": ["disease"] } });
+    assert!(server.handle(&wrong).unwrap()["error"]["message"].as_str().unwrap().contains("meaning"));
+    let asked = json!({ "handle": handle, "request": "enfermedad control select agents" });
+    let before = request(&mut server, 4, "rein/context", &asked);
+    assert!(!before["first"].as_str().unwrap().contains("searched as"), "a call given wrong changed nothing");
+
+    request(&mut server, 5, "rein/add", &json!({ "handle": handle, "meaning": { "enfermedad": ["disease"] } }));
+    let after = request(&mut server, 6, "rein/context", &asked);
+    assert!(after["first"].as_str().unwrap().contains("«enfermedad» is in none of your files"), "{after}");
+}

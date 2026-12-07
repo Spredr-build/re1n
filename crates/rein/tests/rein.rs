@@ -1,8 +1,12 @@
 //! Rein without a model: a compiler that answers the same way every time, so the tests cost nothing and say exactly
 //! what Rein does with what the compiler returns.
 
-use rein::{Ask, AskError, Compile, File, Lang, Memory, Options, Rein, Request, RuleSource, Store, Tool, chunk, words};
+use rein::{
+    Ask, AskError, Compile, File, Lang, Memory, Options, Rein, Request, RuleSource, Store, Tool, chunk, tokens_of,
+    words,
+};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 
 fn docs() -> Vec<File> {
     vec![
@@ -343,4 +347,238 @@ fn searching_again_brings_what_the_task_does_not_have_yet() {
 
     let read = built.run("knowledge", &json!({ "path": "notes.md", "page": 1 })).unwrap();
     assert!(read.contains("Paragraph 0 talks"), "reading a file brings it whole, shown or not");
+}
+
+/// A store with no model, in Spanish, over these files, read in pieces however small it is.
+fn plain(files: Vec<File>, options: Options) -> Rein {
+    Rein::new(Store::uncompiled(files, Vec::new(), "es"), Options { whole: Some(0), ..options })
+}
+
+#[test]
+fn names_a_copy_instead_of_showing_it_again() {
+    let text = "# Garantía\n\nEl taladro tiene garantía de dos años por defectos del motor.";
+    let rein = plain(
+        vec![
+            File::new("garantia.md", text),
+            File::new("copias/garantia.md", text),
+            File::new("envios.md", "# Envíos\n\nLos envíos a Bogotá salen los lunes."),
+        ],
+        Options::default(),
+    );
+    let first = rein.context(Request::new("garantía del taladro")).first;
+    assert_eq!(first.matches("dos años por defectos").count(), 1, "{first}");
+    assert!(first.contains("= también en [copias/garantia.md]"), "{first}");
+}
+
+#[test]
+fn reads_a_mistyped_word_as_the_one_it_has() {
+    let rein = plain(
+        vec![
+            File::new("taladro.md", "# Taladro\n\nEl taladro percutor cuesta 299.900 pesos."),
+            File::new("lijadora.md", "# Lijadora\n\nLa lijadora orbital cuesta 189.900 pesos."),
+        ],
+        Options::default(),
+    );
+    let first = rein.context(Request::new("¿cuánto cuesta el tlaadro?")).first;
+    assert!(first.contains("«tlaadro» no está en tus archivos: se buscó como «taladro»."), "{first}");
+    let drill = first.find("[taladro.md]").expect("the drill's file");
+    assert!(first.find("[lijadora.md]").is_none_or(|sander| drill < sander), "{first}");
+}
+
+#[test]
+fn reads_a_mistyped_word_in_any_alphabet() {
+    let rein = plain(
+        vec![
+            File::new("дрель.md", "# Дрель\n\nУдарная дрель стоит 299 900 песо."),
+            File::new("шлифмашина.md", "# Шлифмашина\n\nОрбитальная шлифмашина стоит 189 900 песо."),
+        ],
+        Options::default(),
+    );
+    let first = rein.context(Request::new("сколько стоит дрнль")).first;
+    assert!(first.contains("«дрнль» no está en tus archivos: se buscó como «дрель»."), "{first}");
+}
+
+#[test]
+fn says_when_many_files_answer_alike() {
+    let files = (1..=4)
+        .map(|branch| {
+            File::new(
+                format!("sedes/sede-{branch}.md"),
+                format!("# Sede {branch}\n\nHorario del sábado: de 9 a {branch}."),
+            )
+        })
+        .collect();
+    let rein = plain(files, Options::default());
+    let alike = rein.context(Request::new("horario sábado")).first;
+    assert!(alike.contains("4 archivos tienen todas las palabras de este pedido y responden igual"), "{alike}");
+    let one = rein.context(Request::new("sede 3 horario")).first;
+    assert!(!one.contains("responden igual"), "{one}");
+}
+
+#[test]
+fn brings_both_parts_of_a_request() {
+    // twenty sheets say the first part strongly; the second part is one short file, ranked after all of them
+    let sheet = |at: usize| {
+        format!("Ficha {at:02}. Garantía del taladro: la garantía del taladro cubre el motor y la batería del taladro.")
+    };
+    let shipping = "Bogotá recibe pedidos los lunes.";
+    let mut files: Vec<File> = (1..=20).map(|at| File::new(format!("fichas/ficha-{at:02}.md"), sheet(at))).collect();
+    files.extend(
+        (1..=70)
+            .map(|at| File::new(format!("notas/nota-{at:02}.md"), format!("Nota {at:02} de la oficina de Bogotá."))),
+    );
+    files.push(File::new("envios/bogota.md", shipping));
+    let request = "garantía del taladro con motor y batería, y pedidos a Bogotá";
+    // room for four sheets and almost the short file: in the order of the search, it never fits
+    let room = Options { budget: 4 * tokens_of(&sheet(1)) + tokens_of(shipping) - 1, ..Options::default() };
+    let covered = plain(files.clone(), room.clone()).context(Request::new(request)).first;
+    assert!(covered.contains("[envios/bogota.md]"), "{covered}");
+    let ranked = plain(files, Options { cover: 0.0, ..room }).context(Request::new(request)).first;
+    assert!(!ranked.contains("[envios/bogota.md]") && ranked.contains("[fichas/ficha-04.md]"), "{ranked}");
+}
+
+#[test]
+fn puts_the_newer_version_first() {
+    let rein = plain(
+        vec![
+            File::new("2025/precios.md", "# Precios\n\nEl corte de pelo cuesta 24 mil.").written("2025-01-10"),
+            File::new("2026/precios.md", "# Precios\n\nEl corte de pelo cuesta 35 mil.")
+                .written("2026-02-01T09:30:00Z"),
+        ],
+        Options::default(),
+    );
+    let first = rein.context(Request::new("precio del corte de pelo")).first;
+    let (new, old) = (first.find("[2026/precios.md] (2026-02-01)"), first.find("[2025/precios.md] (2025-01-10)"));
+    assert!(new.is_some() && old.is_some() && new < old, "{first}");
+}
+
+#[test]
+fn reads_a_word_and_its_plural_as_one() {
+    for (single, plural) in [
+        ("cliente", "clientes"),
+        ("papel", "papeles"),
+        ("ciudad", "ciudades"),
+        ("mes", "meses"),
+        ("file", "files"),
+        ("type", "types"),
+        ("match", "matches"),
+        ("class", "classes"),
+        ("box", "boxes"),
+        ("status", "statuses"),
+        ("alias", "aliases"),
+        ("país", "países"),
+        ("house", "houses"),
+        ("database", "databases"),
+        ("bus", "buses"),
+        ("process", "processes"),
+    ] {
+        assert_eq!(words(single), words(plural), "{single} and {plural}");
+    }
+    assert_ne!(words("cliente"), words("client"));
+}
+
+/// Two files that say «control», «select» and «agents», one of them beside «disease»; the short one ranks first.
+fn agents() -> Vec<File> {
+    vec![
+        File::new(
+            "cdc.md",
+            "The Centers for Disease Control keep the list of select agents and toxins, a long federal registry of hazards.",
+        ),
+        File::new("desk.md", "Control desk: select agents by shift."),
+    ]
+}
+
+/// A table of meaning as any model would make it: near words the files never say are left out by the index.
+fn near(table: &[(&str, &[&str])]) -> BTreeMap<String, Vec<String>> {
+    table.iter().map(|(word, near)| ((*word).to_owned(), near.iter().map(|&one| one.to_owned()).collect())).collect()
+}
+
+fn english(store: Store) -> Rein {
+    Rein::new(store, Options { whole: Some(0), ..Options::default() })
+}
+
+#[test]
+fn reads_a_word_no_file_says_by_its_meaning_where_the_rest_of_the_request_is_said() {
+    let store = Store::uncompiled(agents(), Vec::new(), "en");
+    let table = near(&[("enfermedad", &["illness", "disease"])]);
+    let request = Request::new("enfermedad control select agents");
+    let bare = english(store.clone()).context(request).first;
+    assert!(!bare.contains("searched as") && bare.find("[desk.md]") < bare.find("[cdc.md]"), "{bare}");
+    let read = english(store.clone().with_meaning(table.clone())).context(request).first;
+    // the near word is named as the index keeps it, folded: «disease» is «disea»
+    assert!(read.contains("«enfermedad» is in none of your files: searched as «disea»."), "{read}");
+    assert!(read.find("[cdc.md]") < read.find("[desk.md]"), "the file that says it all comes first: {read}");
+
+    // no file says the rest of the request together: the word is not out of place, and is not read
+    let apart = english(store.clone().with_meaning(table)).context(Request::new("enfermedad shift toxins")).first;
+    assert!(!apart.contains("searched as"), "{apart}");
+
+    // a word a file says beside the rest is read as itself, whatever the table says of it
+    let request = Request::new("disease control select agents");
+    let own = english(store.clone().with_meaning(near(&[("disease", &["desk"])]))).context(request).first;
+    assert_eq!(own, english(store).context(request).first);
+}
+
+#[test]
+fn the_index_keeps_the_table_of_meaning_and_knows_when_it_changed() {
+    let store = Store::uncompiled(agents(), Vec::new(), "en").with_meaning(near(&[("enfermedad", &["disease"])]));
+    let written = serde_json::to_string(&rein::Index::build(&store)).unwrap();
+    let read: rein::Index = serde_json::from_str(&written).unwrap();
+    assert!(read.fits(&store));
+    assert!(!read.fits(&store.clone().with_meaning(BTreeMap::new())), "the table is part of what the index is of");
+    let reopened = Rein::with_index(store, read, Options { whole: Some(0), ..Options::default() });
+    let first = reopened.context(Request::new("enfermedad control select agents")).first;
+    assert!(first.contains("«enfermedad» is in none of your files"), "{first}");
+}
+
+#[test]
+fn texts_on_a_shelf_on_disk_answer_as_the_same_texts_in_memory() {
+    let mut files = docs();
+    let long = (0..60)
+        .map(|at| format!("Párrafo {at} habla del artículo {at} y de nada más, un buen rato."))
+        .collect::<Vec<_>>();
+    files.push(File::new("notas.md", long.join("\n\n")));
+    let rows = (0..200).map(|at| format!("Artista {at},Álbum {at},{at}")).collect::<Vec<_>>().join("\n");
+    files.push(File::new("discos.csv", format!("artista,álbum,nota\n{rows}")));
+    files.push(File::new("copias/devoluciones.md", files[0].text.clone()));
+    files.push(
+        File::new("envios.md", "# Envíos\n\n## Bogotá\nSalen los lunes.\n\n## Medellín\nSalen los martes, con guía.")
+            .written("2026-12-01"),
+    );
+    let options = Options { whole: Some(0), budget: 120, ..Options::default() };
+    let in_memory = Rein::new(Store::uncompiled(files.clone(), rules(), "es"), options.clone());
+    let path = std::env::temp_dir().join(format!("rein-shelf-{}.bin", std::process::id()));
+    let mut shelving = rein::Shelving::create(&path).unwrap();
+    for file in files {
+        shelving.add(file).unwrap();
+    }
+    let (store, shelf) = shelving.store(rules(), "es").unwrap();
+    let on_disk = Rein::shelved(store, shelf, options);
+    assert_eq!(on_disk.prefix(), in_memory.prefix());
+    assert_eq!(on_disk.held(), in_memory.held());
+    let calls = [
+        json!({ "query": "devoluciones de iluminación" }),
+        json!({ "query": "Artista 120" }),
+        json!({ "path": "notas.md" }),
+        json!({ "path": "notas.md", "page": 2 }),
+        json!({ "path": "notas.md", "contains": "artículo 42" }),
+        json!({ "path": "envios.md" }),
+    ];
+    for request in ["¿Cuándo me devuelven la plata?", "Artista 7 Álbum 7", "envíos a Medellín", "taladro"] {
+        let (mut disk, mut memory) = (on_disk.context(Request::new(request)), in_memory.context(Request::new(request)));
+        assert_eq!(disk.first, memory.first, "{request}");
+        for call in &calls {
+            assert_eq!(disk.run("knowledge", call), memory.run("knowledge", call), "{request} then {call}");
+        }
+        assert_eq!(disk.shown(), memory.shown());
+    }
+    let found = |rein: &Rein| -> Vec<_> {
+        rein.search("taladro precio", 5)
+            .into_iter()
+            .map(|found| (found.piece, found.note.to_owned(), found.score))
+            .collect()
+    };
+    assert_eq!(found(&on_disk), found(&in_memory));
+    assert_eq!(on_disk.into_store(), in_memory.into_store(), "each file comes back with its text");
+    std::fs::remove_file(path).unwrap();
 }

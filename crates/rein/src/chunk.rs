@@ -10,6 +10,7 @@ use crate::text::{SPACE_CLASS, is_space, length, trim};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
+use std::ops::Range;
 use std::sync::LazyLock;
 
 pub const PIECE_MOST: usize = 900;
@@ -52,6 +53,44 @@ pub fn chunk<S: Source>(docs: &[S]) -> Vec<Piece> {
     (0..pieces.len()).map(|at| pieces.piece(docs, at)).collect()
 }
 
+/// Where the files a store's pieces were cut from are read: each one's path, and its text whole or a span of it. In
+/// memory every read is a borrow; on disk ([`crate::Shelf`]) a span reads only its own bytes.
+pub(crate) trait FileTexts {
+    fn path(&self, file: usize) -> &str;
+    fn whole(&self, file: usize) -> Cow<'_, str>;
+    fn span(&self, file: usize, from: usize, to: usize) -> Cow<'_, str>;
+}
+
+impl<S: Source> FileTexts for [S] {
+    fn path(&self, file: usize) -> &str {
+        self[file].path()
+    }
+    fn whole(&self, file: usize) -> Cow<'_, str> {
+        Cow::Borrowed(self[file].text())
+    }
+    fn span(&self, file: usize, from: usize, to: usize) -> Cow<'_, str> {
+        Cow::Borrowed(&self[file].text()[from..to])
+    }
+}
+
+/// One file in hand, while its pieces are cut and indexed: every file number reads this one.
+pub(crate) struct InHand<'a> {
+    pub(crate) path: &'a str,
+    pub(crate) text: &'a str,
+}
+
+impl FileTexts for InHand<'_> {
+    fn path(&self, _: usize) -> &str {
+        self.path
+    }
+    fn whole(&self, _: usize) -> Cow<'_, str> {
+        Cow::Borrowed(self.text)
+    }
+    fn span(&self, _: usize, from: usize, to: usize) -> Cow<'_, str> {
+        Cow::Borrowed(&self.text[from..to])
+    }
+}
+
 /// Words of a file: where they are written in it, or a copy of them when they are not written there as they are
 /// (rows under a repeated header, lines joined, a file past 4 GiB).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -61,10 +100,10 @@ enum Text {
 }
 
 impl Text {
-    fn of<'a>(&'a self, file: &'a str) -> &'a str {
+    fn read<'a, T: FileTexts + ?Sized>(&'a self, texts: &'a T, file: usize) -> Cow<'a, str> {
         match self {
-            Self::Span(from, to) => &file[*from as usize..*to as usize],
-            Self::Own(text) => text,
+            Self::Span(from, to) => texts.span(file, *from as usize, *to as usize),
+            Self::Own(text) => Cow::Borrowed(text),
         }
     }
 
@@ -102,36 +141,42 @@ pub(crate) struct Pieces {
 impl Pieces {
     /// The pieces of these files. Asking for them later takes the same files, in the same order.
     pub(crate) fn of<S: Source>(docs: &[S]) -> Self {
-        let mut parts = Vec::new();
-        let mut titles = Vec::with_capacity(docs.len());
-        for (file, doc) in docs.iter().enumerate() {
-            let (path, text) = (doc.path(), doc.text());
-            let found = TITLE.captures(text).and_then(|found| found.get(1));
-            titles.push(found.map(|title| Text::span(title.start(), title.end(), title.as_str())));
-            let title = found.map_or_else(|| path.to_owned(), |title| title.as_str().to_owned());
-            let body = TITLE_LINE.replace(text, "");
-            let mut cursor = 0;
-            let mut index = 0u32;
-            for section in sections(&body, &title) {
-                if trim(&section.text).is_empty() && section.mark.is_empty() {
-                    continue;
-                }
-                let marked = !section.mark.is_empty();
-                let heading = marked.then(|| locate(text, &mut cursor, &section.heading));
-                let bodies = if length(&section.text) <= PIECE_MOST {
-                    vec![section.text.clone()]
-                } else {
-                    by_blocks(&section.text)
-                };
-                for part in bodies {
-                    index += 1;
-                    let body = locate(text, &mut cursor, &part);
-                    let file = u32::try_from(file).expect("fewer than 4 billion files");
-                    parts.push(Part { file, index, heading: heading.clone(), marked, body });
-                }
+        let mut pieces = Self::default();
+        for doc in docs {
+            pieces.push(doc.path(), doc.text());
+        }
+        pieces
+    }
+
+    /// Cuts the next file and adds its pieces: their places, one after another.
+    ///
+    /// # Panics
+    ///
+    /// Only with 4 billion files or more.
+    pub(crate) fn push(&mut self, path: &str, text: &str) -> Range<usize> {
+        let first = self.parts.len();
+        let file = u32::try_from(self.titles.len()).expect("fewer than 4 billion files");
+        let found = TITLE.captures(text).and_then(|found| found.get(1));
+        self.titles.push(found.map(|title| Text::span(title.start(), title.end(), title.as_str())));
+        let title = found.map_or_else(|| path.to_owned(), |title| title.as_str().to_owned());
+        let body = TITLE_LINE.replace(text, "");
+        let mut cursor = 0;
+        let mut index = 0u32;
+        for section in sections(&body, &title) {
+            if trim(&section.text).is_empty() && section.mark.is_empty() {
+                continue;
+            }
+            let marked = !section.mark.is_empty();
+            let heading = marked.then(|| locate(text, &mut cursor, &section.heading));
+            let bodies =
+                if length(&section.text) <= PIECE_MOST { vec![section.text.clone()] } else { by_blocks(&section.text) };
+            for part in bodies {
+                index += 1;
+                let body = locate(text, &mut cursor, &part);
+                self.parts.push(Part { file, index, heading: heading.clone(), marked, body });
             }
         }
-        Self { parts, titles }
+        first..self.parts.len()
     }
 
     pub(crate) fn len(&self) -> usize {
@@ -148,41 +193,49 @@ impl Pieces {
         self.parts[at].index as usize
     }
 
-    pub(crate) fn path<'a, S: Source>(&self, docs: &'a [S], at: usize) -> &'a str {
-        docs[self.file(at)].path()
+    pub(crate) fn path<'a, T: FileTexts + ?Sized>(&self, texts: &'a T, at: usize) -> &'a str {
+        texts.path(self.file(at))
     }
 
-    pub(crate) fn id<S: Source>(&self, docs: &[S], at: usize) -> String {
-        format!("{}#{}", self.path(docs, at), self.index(at))
+    pub(crate) fn id<T: FileTexts + ?Sized>(&self, texts: &T, at: usize) -> String {
+        format!("{}#{}", self.path(texts, at), self.index(at))
     }
 
-    pub(crate) fn title<'a, S: Source>(&'a self, docs: &'a [S], at: usize) -> &'a str {
-        let doc = &docs[self.file(at)];
-        self.titles[self.file(at)].as_ref().map_or(doc.path(), |title| title.of(doc.text()))
+    pub(crate) fn title<'a, T: FileTexts + ?Sized>(&'a self, texts: &'a T, at: usize) -> Cow<'a, str> {
+        let file = self.file(at);
+        self.titles[file].as_ref().map_or(Cow::Borrowed(texts.path(file)), |title| title.read(texts, file))
     }
 
-    pub(crate) fn heading<'a, S: Source>(&'a self, docs: &'a [S], at: usize) -> &'a str {
+    pub(crate) fn heading<'a, T: FileTexts + ?Sized>(&'a self, texts: &'a T, at: usize) -> Cow<'a, str> {
         let part = &self.parts[at];
-        part.heading.as_ref().map_or_else(|| self.title(docs, at), |heading| heading.of(docs[self.file(at)].text()))
+        part.heading.as_ref().map_or_else(|| self.title(texts, at), |heading| heading.read(texts, self.file(at)))
     }
 
-    pub(crate) fn text<'a, S: Source>(&'a self, docs: &'a [S], at: usize) -> Cow<'a, str> {
-        let part = &self.parts[at];
-        let file = docs[self.file(at)].text();
-        let body = part.body.of(file);
-        match (&part.heading, part.marked) {
-            (Some(heading), true) => Cow::Owned(format!("## {}\n{body}", heading.of(file))),
-            _ => Cow::Borrowed(body),
+    pub(crate) fn text<'a, T: FileTexts + ?Sized>(&'a self, texts: &'a T, at: usize) -> Cow<'a, str> {
+        let (part, file) = (&self.parts[at], self.file(at));
+        if part.marked
+            && let Some(heading) = &part.heading
+        {
+            // a heading written before its body is read with it, in one read: on disk, one instead of two
+            if let (&Text::Span(head_from, head_to), &Text::Span(from, to)) = (heading, &part.body)
+                && head_to <= from
+            {
+                let both = texts.span(file, head_from as usize, to as usize);
+                let (heading, body) = (&both[..(head_to - head_from) as usize], &both[(from - head_from) as usize..]);
+                return Cow::Owned(format!("## {heading}\n{body}"));
+            }
+            return Cow::Owned(format!("## {}\n{}", heading.read(texts, file), part.body.read(texts, file)));
         }
+        part.body.read(texts, file)
     }
 
-    pub(crate) fn piece<S: Source>(&self, docs: &[S], at: usize) -> Piece {
+    pub(crate) fn piece<T: FileTexts + ?Sized>(&self, texts: &T, at: usize) -> Piece {
         Piece {
-            id: self.id(docs, at),
-            path: self.path(docs, at).to_owned(),
-            title: self.title(docs, at).to_owned(),
-            heading: self.heading(docs, at).to_owned(),
-            text: self.text(docs, at).into_owned(),
+            id: self.id(texts, at),
+            path: self.path(texts, at).to_owned(),
+            title: self.title(texts, at).into_owned(),
+            heading: self.heading(texts, at).into_owned(),
+            text: self.text(texts, at).into_owned(),
             index: self.index(at),
         }
     }

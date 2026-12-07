@@ -12,8 +12,8 @@ const STORE: &str = "store.json";
 const MEMORY: &str = "memory.json";
 const INDEX: &str = "index.json";
 
-/// Every `.md` and `.txt` file under `root`, in name order, with its path relative to `root`. Hidden entries and
-/// `node_modules` are skipped.
+/// Every `.md` and `.txt` file under `root`, in name order, with its path relative to `root` and the day it was last
+/// written. Hidden entries and `node_modules` are skipped.
 pub fn files_under(root: &Path) -> io::Result<Vec<File>> {
     let mut out = Vec::new();
     walk(root, root, &mut out)?;
@@ -37,7 +37,8 @@ fn walk(root: &Path, dir: &Path, out: &mut Vec<File>) -> io::Result<()> {
             .is_some_and(|extension| extension.eq_ignore_ascii_case("md") || extension.eq_ignore_ascii_case("txt"))
         {
             let relative = path.strip_prefix(root).unwrap_or(&path).to_string_lossy().into_owned();
-            out.push(File::new(relative, fs::read_to_string(&path)?));
+            let written = fs::metadata(&path)?.modified().map(rein::clock::day_of).unwrap_or_default();
+            out.push(File::new(relative, fs::read_to_string(&path)?).written(&written));
         }
     }
     Ok(())

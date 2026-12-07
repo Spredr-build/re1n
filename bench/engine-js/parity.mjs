@@ -87,7 +87,7 @@ const result = { words: [], chunks: [], bm25: [], memory: [], stores: [] };
 for (const text of STRINGS) result.words.push({ text, words: words(text), tokens: tokens(text), tokensOf: tokensOf(text) });
 result.chunks.push({ docs: DOCS, pieces: chunk(DOCS) });
 const items = chunk(DOCS).map((piece, index) => ({ text: piece.text, index }));
-for (const query of ['artist album 42', 'returns refunds manager', 'thing 17 subclassOf', 'Taladro TX-405 precio', '北京大学', 'nothing matches zzz']) {
+for (const query of ['artist album 42', 'returns refunds manager', 'thing 17 subclassOf', 'Taladro TX-405 precio', '北京大学', 'nothing matches zzz', 'album 42 album 42 artist']) {
   result.bm25.push({ query, hits: bm25(items, (item) => item.text)(query, 12).map(({ item, score }) => ({ index: item.index, score })) });
 }
 {

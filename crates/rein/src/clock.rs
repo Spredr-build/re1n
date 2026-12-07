@@ -22,6 +22,12 @@ pub fn now() -> String {
     )
 }
 
+/// `YYYY-MM-DD` of a moment, as a file's time is kept.
+pub fn day_of(moment: SystemTime) -> String {
+    let (year, month, day) = civil(moment.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() / 86_400);
+    format!("{year:04}-{month:02}-{day:02}")
+}
+
 /// Days since 1970-01-01 to a date (Howard Hinnant's algorithm).
 fn civil(days: u64) -> (u64, u64, u64) {
     let z = days + 719_468;

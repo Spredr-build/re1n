@@ -9,14 +9,18 @@
 //! - `rein/with_rules` `{ text, recalled, shown }` → `{ text, recalled, shown }`, for what the harness's own tools
 //!   returned
 //! - `rein/remember` `{ subject, note }` → `{}` · `rein/memory` `{ subject }` → `{ text }`
-//! - `rein/open` `{ docs: [{ path, text, note?, questions? }], rules?: [text], lang?, purpose?, budget?, around? }` →
+//! - `rein/open` `{ docs: [{ path, text, note?, questions? }], rules?: [text], meaning?, lang?, purpose?, budget?, around? }` →
 //!   `{ handle, tokens }`: a store built from what the harness holds, with no model; `rein/add` `{ handle, docs?,
-//!   rules? }` adds to it and `rein/close` `{ handle }` drops it. `rein/context`, `rein/run` and `rein/with_rules` take
+//!   rules?, meaning? }` adds to it and `rein/close` `{ handle }` drops it. `rein/context`, `rein/run` and `rein/with_rules` take
 //!   `handle` to read it.
 //! - `rein/asks` `{ docs: [{ path, text }], lang? }` → `{ asks: [{ path, hash, note, questions, content }] }`: what the
 //!   compiler would ask a model about each file. A harness with a model of its own asks it (`note` and `questions` are
 //!   the instructions, `content` what they read) and sends the answers as each doc's `note` and `questions` in
 //!   `rein/open` or `rein/add`; it may keep them by `hash`, which changes only when the file does.
+//! - `rein/words` `{ handle?, least? }` → `{ words: [[word, pieces]] }`: the words a store says, from those `least`
+//!   pieces say (2 by default). A harness with a model of meaning asks it for the words near each, and sends them as
+//!   `meaning: { word: [near, …] }` in `rein/open` or `rein/add`; Rein reads a near word only where the word itself is
+//!   out of place (`rein/src/search/meaning.rs`).
 
 use crate::rpc::{self, Answer};
 use crate::{Server, opened};
@@ -31,6 +35,7 @@ impl Server {
             "rein/open" => self.open(params),
             "rein/asks" => opened::asks(params),
             "rein/add" => self.add(params),
+            "rein/words" => self.words(params),
             "rein/close" => self.close(params),
             "rein/run" => {
                 let mut task = resumed(self.reading(params)?, params);

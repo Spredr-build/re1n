@@ -127,15 +127,30 @@ fn pairs(run: &str, into: &mut Vec<String>) {
     }
 }
 
+/// The letters after which a plural takes «es» (papel, ciudad, color, mes, reloj, ley in Spanish; box, buzz, match and
+/// wish in English): an «e» left after them, once the «s» goes, is the plural's own.
+const BEFORE_ES: &str = "lnrdsxzjy";
+
+/// One word in the singular, as far as its end says: an «s» goes (not the second of «ss»), then an «e» left after the
+/// letters a plural takes «es» after, and when that «e» followed an «s», the «s» too. A word and its plural are one
+/// whether it took «s» or «es»: cliente and clientes, papel and papeles, match and matches, and a singular that ends in
+/// «s» itself, status and statuses, país and países. A singular that ends the same way loses its «e» too (file and
+/// files are both «fil», house and houses «hou»), and a few short words meet others (care and car); before, every
+/// plural of a word ending in «e» missed it.
 fn fold(word: &str) -> String {
-    let length = if word.is_ascii() { word.len() } else { length(word) };
-    if length > 4 && word.ends_with("es") {
-        word[..word.len() - 2].to_owned()
-    } else if length > 3 && word.ends_with('s') {
-        word[..word.len() - 1].to_owned()
-    } else {
-        word.to_owned()
+    let length = |word: &str| if word.is_ascii() { word.len() } else { length(word) };
+    let single = |word: &str| length(word) > 3 && word.ends_with('s') && !word.ends_with("ss");
+    let mut folded = word;
+    if single(folded) {
+        folded = &folded[..folded.len() - 1];
     }
+    if length(folded) > 3
+        && let Some(stem) = folded.strip_suffix('e')
+        && (stem.ends_with("ch") || stem.ends_with("sh") || stem.ends_with(|letter| BEFORE_ES.contains(letter)))
+    {
+        folded = if single(stem) { &stem[..stem.len() - 1] } else { stem };
+    }
+    folded.to_owned()
 }
 
 /// The words a text says, as the search compares them.

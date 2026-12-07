@@ -12,7 +12,16 @@ const RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hang
 export const plain = (text) => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase();
 
 const pairs = (run) => (run.length < 2 ? [run] : Array.from({ length: run.length - 1 }, (_, index) => run.slice(index, index + 2)));
-const fold = (word) => (word.length > 4 && word.endsWith('es') ? word.slice(0, -2) : word.length > 3 && word.endsWith('s') ? word.slice(0, -1) : word);
+// One word in the singular, as far as its end says: an «s» goes (not the second of «ss»), then an «e» left after the
+// letters a plural takes «es» after (papeles → papel, matches → match), so cliente and clientes are one word too.
+const AFTER_ES = /(?:[lnrdsxzjy]|ch|sh)e$/;
+const fold = (word) => {
+  const single = (one) => one.length > 3 && one.endsWith('s') && !one.endsWith('ss');
+  const one = single(word) ? word.slice(0, -1) : word;
+  if (!(one.length > 3 && AFTER_ES.test(one))) return one;
+  const stem = one.slice(0, -1);
+  return single(stem) ? stem.slice(0, -1) : stem;
+};
 const runs = (text) => plain(String(text).replace(/(\p{Ll}|\p{N})(\p{Lu})/gu, '$1 $2')).match(RUN) ?? [];
 
 /** The words a text says, as the search compares them. */

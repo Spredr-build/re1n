@@ -5,10 +5,9 @@
 
 use crate::Server;
 use crate::rpc::{self, Answer, BAD_PARAMS};
-use rein::{
-    File, FileAsks, Lang, NOTE_WORDS, Options, Rein, RuleSource, Store, digest, kept_note, kept_questions, tokens_of,
-};
+use rein::{File, FileAsks, Lang, NOTE_WORDS, Options, Rein, RuleSource, Store, digest, kept_note, kept_questions};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 
 impl Server {
     /// The store a call reads: the one it names by `handle`, else the one the process was started with.
@@ -30,9 +29,10 @@ impl Server {
             ..base.clone()
         };
         let lang = params["lang"].as_str().unwrap_or("es");
-        let store = stored(files(&params["docs"])?, rules(&params["rules"], 0), lang);
+        let store = stored(files(&params["docs"])?, rules(&params["rules"], 0), lang)
+            .with_meaning(meaning(&params["meaning"])?);
         let rein = Rein::new(store, options);
-        let tokens = held(&rein);
+        let tokens = rein.held();
         self.last_handle += 1;
         let handle = format!("h{}", self.last_handle);
         self.opened.insert(handle.clone(), rein);
@@ -42,23 +42,23 @@ impl Server {
     /// More files or rules for an opened store: a file with a path it already holds replaces it.
     pub(crate) fn add(&mut self, params: &Value) -> Answer {
         let handle = rpc::text(params, "handle")?;
+        // what the call gives is read first: a call given wrong leaves the store as it was
+        let added = files(&params["docs"])?;
+        let more_meaning = meaning(&params["meaning"])?;
         let Some(rein) = self.opened.remove(handle) else {
             return Err((BAD_PARAMS, format!("No store opened as {handle}")));
         };
         let options = rein.options().clone();
-        let before = rein.store().clone();
-        let added = match files(&params["docs"]) {
-            Ok(added) => added,
-            Err(error) => {
-                self.opened.insert(handle.to_owned(), rein);
-                return Err(error);
-            }
-        };
+        let before = rein.into_store();
         let mut kept: Vec<Given> = before
             .docs
             .into_iter()
             .filter(|doc| !added.iter().any(|one| one.file.path == doc.path))
-            .map(|doc| Given { file: File::new(doc.path, doc.text), note: doc.note, questions: doc.questions })
+            .map(|doc| Given {
+                file: File::new(doc.path, doc.text).written(&doc.date),
+                note: doc.note,
+                questions: doc.questions,
+            })
             .collect();
         kept.extend(added);
         let mut all_rules: Vec<RuleSource> =
@@ -69,10 +69,23 @@ impl Server {
                 all_rules.push(rule);
             }
         }
-        let rein = Rein::new(stored(kept, all_rules, &before.lang), options);
-        let tokens = held(&rein);
+        // a word the table had keeps its near words unless the call gives others
+        let mut table = before.meaning;
+        table.extend(more_meaning);
+        let rein = Rein::new(stored(kept, all_rules, &before.lang).with_meaning(table), options);
+        let tokens = rein.held();
         self.opened.insert(handle.to_owned(), rein);
         Ok(json!({ "handle": handle, "tokens": tokens }))
+    }
+
+    /// The words an opened store says, with how many pieces say each, from those said by `least` pieces (2 by default):
+    /// what the harness gives its own model of meaning, to send back the table with the next `rein/add`.
+    pub(crate) fn words(&self, params: &Value) -> Answer {
+        let rein = self.reading(params)?;
+        let least = params["least"].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(2);
+        let words: Vec<Value> =
+            rein.words().filter(|&(_, said)| said >= least).map(|(word, said)| json!([word, said])).collect();
+        Ok(json!({ "words": words }))
     }
 
     pub(crate) fn close(&mut self, params: &Value) -> Answer {
@@ -107,7 +120,7 @@ fn files(docs: &Value) -> Result<Vec<Given>, (i64, String)> {
     list.iter()
         .map(|doc| match (doc["path"].as_str(), doc["text"].as_str()) {
             (Some(path), Some(text)) if !path.is_empty() => Ok(Given {
-                file: File::new(path, text),
+                file: File::new(path, text).written(doc["date"].as_str().unwrap_or_default()),
                 note: doc["note"].as_str().map(|note| kept_note(note, NOTE_WORDS)).unwrap_or_default(),
                 questions: doc["questions"].as_str().map(kept_questions).unwrap_or_default(),
             }),
@@ -127,6 +140,24 @@ fn stored(given: Vec<Given>, rules: Vec<RuleSource>, lang: &str) -> Store {
     store
 }
 
+/// A table of meaning as the harness hands it over: each word with its near words, nearest first.
+fn meaning(given: &Value) -> Result<BTreeMap<String, Vec<String>>, (i64, String)> {
+    let Some(table) = given.as_object() else {
+        return if given.is_null() {
+            Ok(BTreeMap::new())
+        } else {
+            Err((BAD_PARAMS, "meaning is an object of word lists".to_owned()))
+        };
+    };
+    table
+        .iter()
+        .map(|(word, near)| {
+            let near = near.as_array().ok_or_else(|| (BAD_PARAMS, format!("the near words of {word} are a list")))?;
+            Ok((word.clone(), near.iter().filter_map(Value::as_str).map(str::to_owned).collect()))
+        })
+        .collect()
+}
+
 /// Rules given as texts, numbered on from `after`.
 fn rules(given: &Value, after: usize) -> Vec<RuleSource> {
     given
@@ -139,9 +170,4 @@ fn rules(given: &Value, after: usize) -> Vec<RuleSource> {
         .enumerate()
         .map(|(at, text)| RuleSource::new(format!("r{}", after + at + 1), text).always())
         .collect()
-}
-
-/// What the opened store holds, in tokens: what reading it whole would cost.
-fn held(rein: &Rein) -> usize {
-    rein.store().docs.iter().map(|doc| tokens_of(&doc.text)).sum()
 }
