@@ -16,7 +16,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 const HERE = new URL('.', import.meta.url).pathname;
-const API = join(HERE, '../../../api');
+const API = join(HERE, '../../../../api');
 const LAB = join(homedir(), '.spreadr', 'lab-env');
 const MODE = readFileSync(join(LAB, 'mode'), 'utf8').trim();
 const CONTROL = 'http://127.0.0.1:4710';
