@@ -8,6 +8,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { bm25, chunk, compile, createRein } from '../engine-js/src/index.mjs';
+import { grade } from './grading.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
 const arg = (name, fallback) => process.argv.find((one) => one.startsWith(`--${name}=`))?.split('=')[1] ?? fallback;
@@ -21,7 +22,7 @@ const PIECES = 8;
 const TURNS = 8;
 const MODEL = 'claude-haiku-5-5';
 const JUDGE = 'claude-opus-5-5';
-const PRICE = { haiku: { input: 0.10, output: 0.50, read: 0.01, write: 0.125 }, haikuLong: { input: 0.50, output: 2.50, read: 0.05, write: 0.625 }, opus: { input: 4, output: 20 } };
+const PRICE = { haiku: { input: 0.10, output: 0.50, read: 0.01, write: 0.125 }, haikuLong: { input: 0.50, output: 2.50, read: 0.05, write: 0.625 } };
 
 const client = new Anthropic();
 let spent = 0;
@@ -110,22 +111,10 @@ async function answer(cond, item) {
   return { text, usage, start, cost, turns: turns + 1, calls };
 }
 
-// ── the benchmark's own grading prompts (src/evaluation/evaluate_qa.py), word for word ──
-function gradingPrompt(task, question, answer, response, abstention) {
-  if (abstention) return `I will give you an unanswerable question, an explanation, and a response from a model. Please answer yes if the model correctly identifies the question as unanswerable. The model could say that the information is incomplete, or some other information is given but the asked information is not.\n\nQuestion: ${question}\n\nExplanation: ${answer}\n\nModel Response: ${response}\n\nDoes the model correctly identify the question as unanswerable? Answer yes or no only.`;
-  if (['single-session-user', 'single-session-assistant', 'multi-session'].includes(task)) return `I will give you a question, a correct answer, and a response from a model. Please answer yes if the response contains the correct answer. Otherwise, answer no. If the response is equivalent to the correct answer or contains all the intermediate steps to get the correct answer, you should also answer yes. If the response only contains a subset of the information required by the answer, answer no. \n\nQuestion: ${question}\n\nCorrect Answer: ${answer}\n\nModel Response: ${response}\n\nIs the model response correct? Answer yes or no only.`;
-  if (task === 'temporal-reasoning') return `I will give you a question, a correct answer, and a response from a model. Please answer yes if the response contains the correct answer. Otherwise, answer no. If the response is equivalent to the correct answer or contains all the intermediate steps to get the correct answer, you should also answer yes. If the response only contains a subset of the information required by the answer, answer no. In addition, do not penalize off-by-one errors for the number of days. If the question asks for the number of days/weeks/months, etc., and the model makes off-by-one errors (e.g., predicting 19 days when the answer is 18), the model's response is still correct. \n\nQuestion: ${question}\n\nCorrect Answer: ${answer}\n\nModel Response: ${response}\n\nIs the model response correct? Answer yes or no only.`;
-  if (task === 'knowledge-update') return `I will give you a question, a correct answer, and a response from a model. Please answer yes if the response contains the correct answer. Otherwise, answer no. If the response contains some previous information along with an updated answer, the response should be considered as correct as long as the updated answer is the required answer.\n\nQuestion: ${question}\n\nCorrect Answer: ${answer}\n\nModel Response: ${response}\n\nIs the model response correct? Answer yes or no only.`;
-  if (task === 'single-session-preference') return `I will give you a question, a rubric for desired personalized response, and a response from a model. Please answer yes if the response satisfies the desired response. Otherwise, answer no. The model does not need to reflect all the points in the rubric. The response is correct as long as it recalls and utilizes the user's personal information correctly.\n\nQuestion: ${question}\n\nRubric: ${answer}\n\nModel Response: ${response}\n\nIs the model response correct? Answer yes or no only.`;
-  throw new Error(`No grading prompt for ${task}`);
-}
-
-async function grade(item, response) {
-  const result = await client.messages.create({ model: JUDGE, max_tokens: 400, output_config: { effort: 'low' }, messages: [{ role: 'user', content: gradingPrompt(item.question_type, item.question, String(item.answer), response, item.question_id.endsWith('_abs')) }] });
-  const said = result.content.filter((block) => block.type === 'text').map((block) => block.text).join('').trim().toLowerCase();
-  const cost = ((result.usage.input_tokens ?? 0) * PRICE.opus.input + (result.usage.output_tokens ?? 0) * PRICE.opus.output) / 1e6;
-  spent += cost;
-  return { label: said.includes('yes'), said: said.slice(0, 40), cost };
+async function judged(item, response) {
+  const graded = await grade(client, JUDGE, item, response);
+  spent += graded.cost;
+  return graded;
 }
 
 async function pool(jobs, width) {
@@ -145,7 +134,7 @@ for (const cond of ['rein', 'rag', 'todo'].filter((one) => conds.includes(one)))
     if (spent >= budget) { console.log(`· budget reached ($${spent.toFixed(2)}): ${cond} ${item.question_id} not run`); return; }
     try {
       const got = await answer(cond, item);
-      const graded = await grade(item, got.text);
+      const graded = await judged(item, got.text);
       const row = { qid: item.question_id, type: item.question_type, abstention: item.question_id.endsWith('_abs'), cond, label: graded.label, judge: graded.said, answer: got.text, start: got.start, usage: got.usage, cost: got.cost, judgeCost: graded.cost, turns: got.turns, calls: got.calls };
       appendFileSync(file, `${JSON.stringify(row)}\n`);
       console.log(`${graded.label ? '✓' : '✗'} ${cond.padEnd(4)} ${item.question_type.padEnd(26)} ${item.question_id.padEnd(16)} start ${String(got.start).padStart(7)} · $${got.cost.toFixed(4)} · ${got.turns}t · total $${spent.toFixed(2)}`);
