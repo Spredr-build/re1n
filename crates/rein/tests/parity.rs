@@ -2,8 +2,8 @@
 //! and contexts. `parity.json` comes from `bench/engine-js/parity.mjs`; `REIN_PARITY=<file>` checks a bigger one.
 
 use rein::{
-    Ask, AskError, Bm25, Compile, File, Lang, Memory, Options, Piece, Rein, Request, RuleSource, Store, chunk, digest,
-    tokens, tokens_of, words,
+    Ask, AskError, Bm25, Compile, File, Index, Lang, Memory, Options, Piece, Rein, Request, RuleSource, Store, chunk,
+    digest, tokens, tokens_of, words,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -212,17 +212,24 @@ fn check_store(case: &StoreCase) -> Vec<String> {
     let mut memory = Memory::default();
     memory.remember("Ana", "Lives in Lima.", "2025-03-02");
     memory.remember("Ana", "Moved to Quito.", "2026-09-15");
-    for one in &case.cases {
-        if !reins.iter().any(|(name, _)| *name == one.options) {
-            reins.push((one.options.clone(), Rein::new(store.clone(), options(&one.options))));
+    // every context twice: with the index in memory, and with it written to a file and read from there
+    for (one, kept) in case.cases.iter().flat_map(|one| [(one, "memory"), (one, "disk")]) {
+        let name = format!("{} · {kept}", one.options);
+        if !reins.iter().any(|(named, _)| *named == name) {
+            let rein = if kept == "disk" {
+                Rein::with_index(store.clone(), on_disk(&Index::build(&store)), options(&one.options))
+            } else {
+                Rein::new(store.clone(), options(&one.options))
+            };
+            reins.push((name.clone(), rein));
         }
-        let rein = &reins.iter().find(|(name, _)| *name == one.options).expect("just added").1;
+        let rein = &reins.iter().find(|(named, _)| *named == name).expect("just added").1;
         let mut request = Request::new(&one.request).subject("Ana", &memory).now("Now: 2026-12-03 10:00");
         if let Some(query) = &one.query {
             request = request.query(query);
         }
         let mut built = rein.context(request);
-        let at = format!("{label} · {} · {:?}", one.options, one.request);
+        let at = format!("{label} · {name} · {:?}", one.request);
         if built.prefix() != one.prefix {
             wrong.push(format!("{at}: prefix"));
         }
@@ -245,6 +252,17 @@ fn check_store(case: &StoreCase) -> Vec<String> {
         }
     }
     wrong
+}
+
+/// The index written to a file and opened from there, the file gone from its folder once it is open.
+fn on_disk(index: &Index) -> Index {
+    static WRITTEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let at = WRITTEN.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let path = std::env::temp_dir().join(format!("rein-parity-{}-{at}.index", std::process::id()));
+    index.write(&path).expect("the index is written");
+    let opened = Index::open(&path).expect("the index is opened");
+    let _ = std::fs::remove_file(&path);
+    opened
 }
 
 fn run(path: &str) {

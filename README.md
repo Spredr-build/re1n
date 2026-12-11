@@ -277,6 +277,13 @@ answer (Wikipedia: 96 % by a phrase of the article, 82.5 % by its topic), at 6.6
 A request with no rare word is read whole, so the slowest requests barely change (p95 on Wikipedia 39 → 29 ms). It is
 an option, not the default. Measured without a model, on one machine (AMD Ryzen 7 7700X, 29 GB).
 
+The index can stay on disk too. `Index::write` puts it in one file, and `Rein::shelved_on_disk` reads from that file
+only what a request touches, by position: no memory map, no unsafe code. What every request reads stays in memory: each
+piece's length and cost, and the first of every 128 words of the vocabulary. On 4 GiB of the Spanish Wikipedia (1.24
+million articles), Rein then holds 417 MiB instead of 2,271 MiB and gives the same answers. It opens a written index in
+0.92 s instead of indexing for 198 s, and a task takes 18.4 ms at the median instead of 16.1 ms (51 ms the first time
+a word is read from the disk). The index is still built in memory, so building it peaks at 3.2 GiB.
+
 ### As a Rust library
 
 ```toml
@@ -337,7 +344,7 @@ sizes, 662 contexts), 417 now differ. The figures in this README come from Rein 
 
 ```
 crates/rein/            the engine: compile, chunk, search, context, memory. No network, no keys, no unsafe code;
-                        it reads files only for texts kept on disk (`shelf.rs`).
+                        it reads files only for texts and an index kept on disk (`shelf.rs`, `column.rs`).
 crates/rein-anthropic/  an `Ask` on Anthropic's Messages API, with a running bill.
 crates/rein-server/     the resident process: the harness's protocol and MCP, JSON-RPC 2.0 over stdio.
 crates/rein-cli/        the `rein` command.
@@ -354,7 +361,7 @@ docs/                   the charts in this README (drawn by bench/src/charts.mjs
 `bench/` also keeps the runs and preregistrations of earlier versions, in Spanish, as they were written; this README
 uses none of their figures.
 
-`cargo test` runs 57 tests that spend nothing: the parity with the first engine, Rein's behaviour, the resident
+`cargo test` runs 62 tests that spend nothing: the parity with the first engine, Rein's behaviour, the index on disk against the one in memory, the resident
 process message by message for a harness and for MCP, and `rein mcp` as a real process.
 `REIN_PARITY=<file> cargo test --release` checks a bigger parity set, written by
 `node bench/engine-js/parity.mjs --big <file>`.

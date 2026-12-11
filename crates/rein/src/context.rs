@@ -4,6 +4,7 @@
 //! a tool to search or read more, page by page.
 
 use crate::chunk::{FileTexts, Piece, Pieces};
+use crate::column::Column;
 use crate::index::Index;
 use crate::lang::{Lang, Texts};
 use crate::memory::Memory;
@@ -18,6 +19,8 @@ use std::borrow::Cow;
 use std::cell::OnceCell;
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap, HashSet};
+use std::io;
+use std::path::Path;
 
 /// How many of the best pieces a pick puts in order first. A budget of 2,000 tokens is spent in a few dozen; the rest
 /// is read only for pieces small enough for what is left.
@@ -158,14 +161,16 @@ pub struct Rein {
     options: Options,
     lang: Lang,
     pieces: Pieces,
-    cost: Vec<usize>,
-    by_cost: Vec<u32>,
+    cost: Vec<u32>,
+    by_cost: Column<u32>,
     index: Bm25,
-    by_path: HashMap<String, usize>,
+    /// The files by number in the order of their paths, a file before a later one of the same path
+    /// ([`Rein::file_named`]): four bytes a file, where a table from each path would copy every path.
+    by_path: Vec<u32>,
     /// Each file's first piece: a file's pieces come one after another, so `path#n` is its first plus n - 1.
     first_of: Vec<usize>,
-    /// Each piece's file, by its place in the store.
-    file_of: Vec<usize>,
+    /// Each piece's file, by its place in the store ([`Rein::file_of`]).
+    piece_files: Vec<u32>,
     numbers: HashMap<String, usize>,
     /// Whether any file says when it was written: only then do equal scores look at it.
     dated: bool,
@@ -195,20 +200,54 @@ impl Rein {
         Self::assembled(store, shelf, index, options)
     }
 
+    /// Rein over a store whose texts are on a shelf, with its index written to a file at `index` and read from there:
+    /// in memory it holds only what every query reads, about 21 bytes a piece, and the system's cache keeps what the
+    /// queries read often. The answers are the same as with the index in memory ([`Rein::shelved`]). The file is read
+    /// while Rein answers: it can lose its name once this returns, but not be changed.
+    pub fn shelved_on_disk(store: Store, shelf: Shelf, options: Options, index: impl AsRef<Path>) -> io::Result<Self> {
+        let built = Index::built(&store, &OnShelf { docs: &store.docs, shelf: &shelf });
+        built.write(&index)?;
+        drop(built);
+        Ok(Self::shelved_with(store, shelf, Index::open(&index)?, options))
+    }
+
+    /// Rein over a store whose texts are on a shelf, with an index built before: one opened from its file
+    /// ([`Index::open`]) answers without building anything. An index that does not fit the store is built again, in
+    /// memory, so the answers are the same either way.
+    pub fn shelved_with(store: Store, shelf: Shelf, index: Index, options: Options) -> Self {
+        let index = if index.fits(&store) {
+            index
+        } else {
+            Index::built(&store, &OnShelf { docs: &store.docs, shelf: &shelf })
+        };
+        Self::assembled(store, shelf, index, options)
+    }
+
     fn assembled(store: Store, shelf: Shelf, index: Index, options: Options) -> Self {
         let Index { pieces, cost, by_cost, search, everything, .. } = index;
         let lang = Lang::from_code(&store.lang);
         let say = lang.texts();
-        let by_path: HashMap<String, usize> =
-            store.docs.iter().enumerate().map(|(at, doc)| (doc.path.clone(), at)).collect();
-        let file_of: Vec<usize> = (0..pieces.len()).map(|at| by_path[pieces.path(store.docs.as_slice(), at)]).collect();
-        // a file's pieces are numbered from 1; with two files of one path, the last one's, as `by_path` has it
-        let mut first_of = vec![usize::MAX; store.docs.len()];
-        for at in 0..pieces.len() {
-            if pieces.index(at) == 1 {
-                first_of[file_of[at]] = at;
+        let docs = &store.docs;
+        let mut by_path: Vec<u32> = (0..u32::try_from(docs.len()).expect("fewer than 4 billion files")).collect();
+        by_path.sort_unstable_by(|&a, &b| docs[a as usize].path.cmp(&docs[b as usize].path).then(a.cmp(&b)));
+        // a piece's file is the one its path names: with two files of one path, the last one, as `file_named` finds it
+        let mut named = vec![0u32; docs.len()];
+        for same in by_path.chunk_by(|&a, &b| docs[a as usize].path == docs[b as usize].path) {
+            let last = same[same.len() - 1];
+            for &file in same {
+                named[file as usize] = last;
             }
         }
+        let files = pieces.files();
+        let piece_files: Vec<u32> = files.iter().map(|&file| named[file as usize]).collect();
+        // a file's pieces come one after another and are numbered from 1: its first is where the file changes
+        let mut first_of = vec![usize::MAX; store.docs.len()];
+        for (at, &file) in files.iter().enumerate() {
+            if at == 0 || files[at - 1] != file {
+                first_of[piece_files[at] as usize] = at;
+            }
+        }
+        drop(files);
         let numbers = store.rules.iter().enumerate().map(|(at, rule)| (rule.id.clone(), at + 1)).collect();
         let dated = store.docs.iter().any(|doc| !doc.date.is_empty());
         let prefix = prefix(&store, &options, say);
@@ -226,7 +265,7 @@ impl Rein {
             index: search,
             by_path,
             first_of,
-            file_of,
+            piece_files,
             numbers,
             dated,
             everything,
@@ -271,7 +310,7 @@ impl Rein {
 
     /// Every word the store's pieces say, in order, with how many pieces say each: what a harness gives its model of
     /// meaning to make the store's table ([`Store::meaning`]).
-    pub fn words(&self) -> impl Iterator<Item = (&str, u32)> {
+    pub fn words(&self) -> impl Iterator<Item = (Cow<'_, str>, u32)> {
         self.index.vocabulary()
     }
 
@@ -331,15 +370,33 @@ impl Rein {
         context
     }
 
+    /// What a piece costs, in tokens.
+    fn cost(&self, at: usize) -> usize {
+        self.cost[at] as usize
+    }
+
+    /// A piece's file, by its place in the store.
+    fn file_of(&self, at: usize) -> usize {
+        self.piece_files[at] as usize
+    }
+
+    /// The file a path names, by its place in the store: with two files of one path, the last one.
+    fn file_named(&self, path: &str) -> Option<usize> {
+        let docs = &self.store.docs;
+        let after = self.by_path.partition_point(|&at| docs[at as usize].path.as_str() <= path);
+        let last = *self.by_path.get(after.checked_sub(1)?)? as usize;
+        (docs[last].path == path).then_some(last)
+    }
+
     fn doc(&self, path: &str) -> &Doc {
-        &self.store.docs[self.by_path[path]]
+        &self.store.docs[self.file_named(path).expect("a path of the store")]
     }
 
     /// The piece with this id: `path#n` is the n-th piece of that file. Only one whose id is this one.
     fn piece_by_id(&self, id: &str) -> Option<usize> {
         let (path, place) = id.rsplit_once('#')?;
         let place: usize = place.parse().ok()?;
-        let at = self.first_of.get(*self.by_path.get(path)?)?.checked_add(place.checked_sub(1)?)?;
+        let at = self.first_of.get(self.file_named(path)?)?.checked_add(place.checked_sub(1)?)?;
         (at < self.pieces.len() && self.pieces.id(self, at) == id).then_some(at)
     }
 
@@ -366,11 +423,11 @@ impl Rein {
             if all_taken && matches.len() > FIRST {
                 let room = within - taking.used;
                 // what fits in what is left is a run of the pieces by cost: read from there when it is shorter
-                let fit = self.by_cost.partition_point(|&at| self.cost[at as usize] <= room);
+                let fit = self.by_cost.partition_point(|at| self.cost(at as usize) <= room);
                 let rest = if fit < matches.len() {
-                    matches.among(self.by_cost[..fit].iter().map(|&at| at as usize))
+                    matches.among(self.by_cost.slice(0..fit).iter().map(|&at| at as usize))
                 } else {
-                    matches.retain(|at| self.cost[at] <= room);
+                    matches.retain(|at| self.cost(at) <= room);
                     matches.best(usize::MAX)
                 };
                 for hit in rest {
@@ -408,7 +465,7 @@ impl Rein {
     /// holds. Files of the same day, or with no day, keep the order of the ranking.
     fn newer_first(&self, mut hits: Vec<Hit>) -> Vec<Hit> {
         if self.dated {
-            let date = |hit: &Hit| self.store.docs[self.file_of[hit.index]].date.as_str();
+            let date = |hit: &Hit| self.store.docs[self.file_of(hit.index)].date.as_str();
             hits.sort_by(|a, b| b.score.total_cmp(&a.score).then_with(|| date(b).cmp(date(a))));
         }
         hits
@@ -451,8 +508,8 @@ impl Rein {
     fn copies(&self, twins: &[(usize, usize)], matches: &Matches<'_>) -> HashSet<usize> {
         twins
             .iter()
-            .filter(|&&(twin, original)| self.file_of[twin] != self.file_of[original] && matches.says_all(twin))
-            .map(|&(twin, _)| self.file_of[twin])
+            .filter(|&&(twin, original)| self.file_of(twin) != self.file_of(original) && matches.says_all(twin))
+            .map(|&(twin, _)| self.file_of(twin))
             .collect()
     }
 
@@ -461,7 +518,7 @@ impl Rein {
     fn saying_all(&self, every: impl Iterator<Item = usize>) -> Vec<usize> {
         let mut files: Vec<usize> = Vec::new();
         for at in every {
-            let file = self.file_of[at];
+            let file = self.file_of(at);
             if files.last() != Some(&file) {
                 files.push(file);
                 if files.len() == ALIKE_COUNTED {
@@ -499,7 +556,7 @@ impl Rein {
         let mut lanes: Vec<Lane> = Vec::new();
         let mut lane_of = vec![usize::MAX; self.store.docs.len()];
         for (at, hit) in ranked.iter().enumerate() {
-            let file = self.file_of[hit.index];
+            let file = self.file_of(hit.index);
             if lane_of[file] == usize::MAX {
                 lane_of[file] = lanes.len();
                 lanes.push(Lane { hits: Vec::new(), next: 0, factor: 1.0 });
@@ -527,8 +584,8 @@ impl Rein {
 
     /// The pieces of the same file up to `distance` away from `at`, nearest first, the one after before the one before.
     fn neighbours(&self, at: usize, distance: usize) -> Vec<usize> {
-        // the same path is the same file, as `by_path` has it
-        let same = |near: usize| near < self.pieces.len() && self.file_of[near] == self.file_of[at];
+        // the same path is the same file, as `file_named` has it
+        let same = |near: usize| near < self.pieces.len() && self.file_of(near) == self.file_of(at);
         (1..=distance)
             .flat_map(|step| [at.checked_add(step), at.checked_sub(step)])
             .flatten()
@@ -625,12 +682,12 @@ impl Rein {
         let mut page = Vec::new();
         let mut used = 0usize;
         for &at in own {
-            if !page.is_empty() && used.saturating_add(self.cost[at]) > self.options.budget {
+            if !page.is_empty() && used.saturating_add(self.cost(at)) > self.options.budget {
                 pages.push(std::mem::take(&mut page));
                 used = 0;
             }
             page.push(at);
-            used += self.cost[at];
+            used += self.cost(at);
         }
         if !page.is_empty() {
             pages.push(page);
@@ -710,7 +767,7 @@ impl<'a> Taking<'a> {
     fn new(rein: &'a Rein, within: usize, cap: Option<usize>, around: usize, skip: &'a HashSet<usize>) -> Self {
         let mut held: HashMap<usize, Vec<(usize, OnceCell<String>)>> = HashMap::new();
         for &at in skip {
-            held.entry(rein.cost[at]).or_default().push((at, OnceCell::new()));
+            held.entry(rein.cost(at)).or_default().push((at, OnceCell::new()));
         }
         // the first of equal pieces is the one a twin of them is said to be, whatever order the set is in
         for list in held.values_mut() {
@@ -743,7 +800,7 @@ impl<'a> Taking<'a> {
         if !self.rein.options.twins {
             return None;
         }
-        let held = self.held.get(&self.rein.cost[at])?;
+        let held = self.held.get(&self.rein.cost(at))?;
         let (pieces, rein) = (&self.rein.pieces, self.rein);
         let text = pieces.text(rein, at);
         held.iter()
@@ -752,7 +809,7 @@ impl<'a> Taking<'a> {
     }
 
     fn take(&mut self, at: usize) {
-        let cost = self.rein.cost[at];
+        let cost = self.rein.cost(at);
         self.chosen.push(at);
         self.taken.insert(at);
         self.used += cost;
@@ -775,7 +832,8 @@ impl<'a> Taking<'a> {
         if self.full() {
             return false;
         }
-        let cost = &self.rein.cost;
+        let rein = self.rein;
+        let cost = |at: usize| rein.cost(at);
         if self.taken.contains(&at) {
             return true;
         }
@@ -783,7 +841,7 @@ impl<'a> Taking<'a> {
             self.twin(at, original);
             return true;
         }
-        if self.used.saturating_add(cost[at]) > self.within {
+        if self.used.saturating_add(cost(at)) > self.within {
             return true;
         }
         self.take(at);
@@ -796,7 +854,7 @@ impl<'a> Taking<'a> {
             }
             if let Some(original) = self.repeats(near) {
                 self.twin(near, original);
-            } else if self.used.saturating_add(cost[near]) <= self.within {
+            } else if self.used.saturating_add(cost(near)) <= self.within {
                 self.take(near);
             }
         }
@@ -939,11 +997,8 @@ impl Context<'_> {
         let rein = self.rein;
         let say = rein.lang.texts();
         let wanted = text_of(input.get("path")).unwrap_or_default();
-        let file = rein
-            .by_path
-            .get(&wanted)
-            .copied()
-            .or_else(|| rein.store.docs.iter().position(|doc| doc.path.contains(&wanted)));
+        let file =
+            rein.file_named(&wanted).or_else(|| rein.store.docs.iter().position(|doc| doc.path.contains(&wanted)));
         let Some(file) = file else { return say.no_file(&wanted) };
         let doc = &rein.store.docs[file];
         let own: Vec<usize> = (0..rein.pieces.len()).filter(|&at| rein.pieces.path(rein, at) == doc.path).collect();

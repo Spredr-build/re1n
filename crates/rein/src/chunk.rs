@@ -5,13 +5,16 @@
 //! up with spaces) goes in runs of rows that repeat its header; a block of many lines (code, a dialogue, a log) goes in
 //! runs of whole lines; prose goes in sentences. Anything still too long is cut at the last comma, brace or space.
 
+use crate::column::{Column, Fixed, Place, as_text, write_slice};
 use crate::store::Source;
 use crate::text::{SPACE_CLASS, is_space, length, trim};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
+use std::fs;
+use std::io::{self, Write};
 use std::ops::Range;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
 pub const PIECE_MOST: usize = 900;
 const STOPS: &[&str] = &["\n", ". ", "。", "? ", "! ", "}, ", "], ", "; ", "，", ", ", " "];
@@ -91,32 +94,63 @@ impl FileTexts for InHand<'_> {
     }
 }
 
-/// Words of a file: where they are written in it, or a copy of them when they are not written there as they are
-/// (rows under a repeated header, lines joined, a file past 4 GiB).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+/// Words of a file: where they are written in it, or the number of a copy of them when they are not written there as
+/// they are (rows under a repeated header, lines joined, a file past 4 GiB).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 enum Text {
     Span(u32, u32),
-    Own(Box<str>),
+    Own(u32),
 }
 
-impl Text {
-    fn read<'a, T: FileTexts + ?Sized>(&'a self, texts: &'a T, file: usize) -> Cow<'a, str> {
-        match self {
-            Self::Span(from, to) => texts.span(file, *from as usize, *to as usize),
-            Self::Own(text) => Cow::Borrowed(text),
-        }
-    }
+/// Where words were found in their file, or the words themselves when they are not written there as they are.
+#[derive(Clone, Copy)]
+enum Spot<'a> {
+    Span(u32, u32),
+    Own(&'a str),
+}
 
-    fn span(from: usize, to: usize, text: &str) -> Self {
+impl<'a> Spot<'a> {
+    fn of(from: usize, to: usize, text: &'a str) -> Self {
         match (u32::try_from(from), u32::try_from(to)) {
             (Ok(from), Ok(to)) => Self::Span(from, to),
-            _ => Self::Own(text.into()),
+            _ => Self::Own(text),
+        }
+    }
+}
+
+/// How a text is written in a record: its kind (none, a span, a copy) and its two numbers.
+fn text_fields(text: Option<Text>) -> (u32, u32, u32) {
+    match text {
+        None => (0, 0, 0),
+        Some(Text::Span(from, to)) => (1, from, to),
+        Some(Text::Own(copy)) => (2, copy, 0),
+    }
+}
+
+fn text_from(kind: u32, first: u32, second: u32) -> Option<Text> {
+    match kind {
+        1 => Some(Text::Span(first, second)),
+        2 => Some(Text::Own(first)),
+        _ => None,
+    }
+}
+
+/// A file's title, or none: its kind and its two numbers.
+impl Fixed for Option<Text> {
+    const SIZE: usize = 12;
+    fn read(bytes: &[u8]) -> Self {
+        text_from(u32::read(bytes), u32::read(&bytes[4..]), u32::read(&bytes[8..]))
+    }
+    fn write(self, out: &mut Vec<u8>) {
+        let (kind, first, second) = text_fields(self);
+        for value in [kind, first, second] {
+            value.write(out);
         }
     }
 }
 
 /// One piece as Rein keeps it: where its words are in its file instead of a copy of them.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct Part {
     /// Its file, by its place among the files.
     file: u32,
@@ -129,13 +163,57 @@ struct Part {
     body: Text,
 }
 
+/// A piece as a record of seven numbers: its file, its place, which kinds its heading and body are and whether it is
+/// marked, then the heading's two numbers and the body's.
+impl Fixed for Part {
+    const SIZE: usize = 28;
+    fn read(bytes: &[u8]) -> Self {
+        let number = |at: usize| u32::read(&bytes[at * 4..]);
+        let flags = number(2);
+        let body = text_from((flags >> 2) & 3, number(5), number(6)).unwrap_or(Text::Span(0, 0));
+        Self {
+            file: number(0),
+            index: number(1),
+            heading: text_from(flags & 3, number(3), number(4)),
+            marked: flags & 16 != 0,
+            body,
+        }
+    }
+    fn write(self, out: &mut Vec<u8>) {
+        let (heading_kind, heading_first, heading_second) = text_fields(self.heading);
+        let (body_kind, body_first, body_second) = text_fields(Some(self.body));
+        let flags = heading_kind | body_kind << 2 | u32::from(self.marked) << 4;
+        for value in [self.file, self.index, flags, heading_first, heading_second, body_first, body_second] {
+            value.write(out);
+        }
+    }
+}
+
 /// Every file's pieces, in order, kept as spans of the files: each [`Piece`] when it is asked for, from the same files
-/// they were cut from.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+/// they were cut from. Held in memory while they are cut, or read from an index's file ([`Pieces::open`]).
+#[derive(Default, Serialize, Deserialize)]
 pub(crate) struct Pieces {
-    parts: Vec<Part>,
+    parts: Column<Part>,
     /// Each file's title; `None`: it has none, and its path stands for it.
-    titles: Vec<Option<Text>>,
+    titles: Column<Option<Text>>,
+    /// The copies of words not written in their file as they are, one after another, and where each starts: the
+    /// copy `n` is from `own_starts[n]` to `own_starts[n + 1]`.
+    #[serde(with = "as_text")]
+    own: Column<u8>,
+    own_starts: Column<u64>,
+    /// Each piece's file, when the pieces are on disk: read in one go instead of a record at a time.
+    #[serde(skip)]
+    files: Option<Column<u32>>,
+}
+
+/// Where a store's pieces were written in an index's file.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
+pub(crate) struct PiecesPlaces {
+    parts: Place,
+    titles: Place,
+    own: Place,
+    own_starts: Place,
+    files: Place,
 }
 
 impl Pieces {
@@ -157,7 +235,8 @@ impl Pieces {
         let first = self.parts.len();
         let file = u32::try_from(self.titles.len()).expect("fewer than 4 billion files");
         let found = TITLE.captures(text).and_then(|found| found.get(1));
-        self.titles.push(found.map(|title| Text::span(title.start(), title.end(), title.as_str())));
+        let title_text = found.map(|title| self.keep(Spot::of(title.start(), title.end(), title.as_str())));
+        self.titles.held().push(title_text);
         let title = found.map_or_else(|| path.to_owned(), |title| title.as_str().to_owned());
         let body = TITLE_LINE.replace(text, "");
         let mut cursor = 0;
@@ -167,13 +246,13 @@ impl Pieces {
                 continue;
             }
             let marked = !section.mark.is_empty();
-            let heading = marked.then(|| locate(text, &mut cursor, &section.heading));
+            let heading = marked.then(|| locate(text, &mut cursor, &section.heading)).map(|spot| self.keep(spot));
             let bodies =
                 if length(&section.text) <= PIECE_MOST { vec![section.text.clone()] } else { by_blocks(&section.text) };
             for part in bodies {
                 index += 1;
-                let body = locate(text, &mut cursor, &part);
-                self.parts.push(Part { file, index, heading: heading.clone(), marked, body });
+                let body = self.keep(locate(text, &mut cursor, &part));
+                self.parts.held().push(Part { file, index, heading, marked, body });
             }
         }
         first..self.parts.len()
@@ -185,12 +264,20 @@ impl Pieces {
 
     /// The file of a piece, by its place among the files.
     pub(crate) fn file(&self, at: usize) -> usize {
-        self.parts[at].file as usize
+        self.parts.get(at).file as usize
+    }
+
+    /// Each piece's file, by its place among the files, in one read.
+    pub(crate) fn files(&self) -> Vec<u32> {
+        match &self.files {
+            Some(files) => files.slice(0..files.len()).into_owned(),
+            None => self.parts.slice(0..self.parts.len()).iter().map(|part| part.file).collect(),
+        }
     }
 
     /// A piece's place in its file, from 1.
     pub(crate) fn index(&self, at: usize) -> usize {
-        self.parts[at].index as usize
+        self.parts.get(at).index as usize
     }
 
     pub(crate) fn path<'a, T: FileTexts + ?Sized>(&self, texts: &'a T, at: usize) -> &'a str {
@@ -202,31 +289,95 @@ impl Pieces {
     }
 
     pub(crate) fn title<'a, T: FileTexts + ?Sized>(&'a self, texts: &'a T, at: usize) -> Cow<'a, str> {
-        let file = self.file(at);
-        self.titles[file].as_ref().map_or(Cow::Borrowed(texts.path(file)), |title| title.read(texts, file))
+        self.title_of(texts, self.file(at))
+    }
+
+    fn title_of<'a, T: FileTexts + ?Sized>(&'a self, texts: &'a T, file: usize) -> Cow<'a, str> {
+        self.titles.get(file).map_or(Cow::Borrowed(texts.path(file)), |title| self.read(title, texts, file))
     }
 
     pub(crate) fn heading<'a, T: FileTexts + ?Sized>(&'a self, texts: &'a T, at: usize) -> Cow<'a, str> {
-        let part = &self.parts[at];
-        part.heading.as_ref().map_or_else(|| self.title(texts, at), |heading| heading.read(texts, self.file(at)))
+        let part = self.parts.get(at);
+        let file = part.file as usize;
+        part.heading.map_or_else(|| self.title_of(texts, file), |heading| self.read(heading, texts, file))
     }
 
     pub(crate) fn text<'a, T: FileTexts + ?Sized>(&'a self, texts: &'a T, at: usize) -> Cow<'a, str> {
-        let (part, file) = (&self.parts[at], self.file(at));
+        let part = self.parts.get(at);
+        let file = part.file as usize;
         if part.marked
-            && let Some(heading) = &part.heading
+            && let Some(heading) = part.heading
         {
             // a heading written before its body is read with it, in one read: on disk, one instead of two
-            if let (&Text::Span(head_from, head_to), &Text::Span(from, to)) = (heading, &part.body)
+            if let (Text::Span(head_from, head_to), Text::Span(from, to)) = (heading, part.body)
                 && head_to <= from
             {
                 let both = texts.span(file, head_from as usize, to as usize);
                 let (heading, body) = (&both[..(head_to - head_from) as usize], &both[(from - head_from) as usize..]);
                 return Cow::Owned(format!("## {heading}\n{body}"));
             }
-            return Cow::Owned(format!("## {}\n{}", heading.read(texts, file), part.body.read(texts, file)));
+            return Cow::Owned(format!(
+                "## {}\n{}",
+                self.read(heading, texts, file),
+                self.read(part.body, texts, file)
+            ));
         }
-        part.body.read(texts, file)
+        self.read(part.body, texts, file)
+    }
+
+    /// The words of a text of a file: from the file, or their copy.
+    fn read<'a, T: FileTexts + ?Sized>(&'a self, text: Text, texts: &'a T, file: usize) -> Cow<'a, str> {
+        match text {
+            Text::Span(from, to) => texts.span(file, from as usize, to as usize),
+            Text::Own(copy) => {
+                let copy = copy as usize;
+                let (from, to) = (self.own_starts.get(copy), self.own_starts.get(copy + 1));
+                self.own.text(
+                    usize::try_from(from).expect("copies that fit in memory")
+                        ..usize::try_from(to).expect("copies that fit in memory"),
+                )
+            }
+        }
+    }
+
+    /// Keeps where words were found, or a copy of them.
+    fn keep(&mut self, spot: Spot<'_>) -> Text {
+        match spot {
+            Spot::Span(from, to) => Text::Span(from, to),
+            Spot::Own(words) => {
+                let starts = self.own_starts.held();
+                if starts.is_empty() {
+                    starts.push(0);
+                }
+                let copy = u32::try_from(starts.len() - 1).expect("fewer than 4 billion copies");
+                let own = self.own.held();
+                own.extend_from_slice(words.as_bytes());
+                self.own_starts.held().push(own.len() as u64);
+                Text::Own(copy)
+            }
+        }
+    }
+
+    /// Writes the pieces to `out` from byte `at` on, and where they went.
+    pub(crate) fn write_to(&self, out: &mut impl Write, at: &mut u64) -> io::Result<PiecesPlaces> {
+        Ok(PiecesPlaces {
+            parts: self.parts.write_to(out, at)?,
+            titles: self.titles.write_to(out, at)?,
+            own: self.own.write_to(out, at)?,
+            own_starts: self.own_starts.write_to(out, at)?,
+            files: write_slice(&self.files(), out, at)?,
+        })
+    }
+
+    /// The pieces written at `places` in `file`, read from there when they are asked for.
+    pub(crate) fn open(file: &Arc<fs::File>, places: PiecesPlaces) -> Self {
+        Self {
+            parts: Column::on_disk(file, places.parts),
+            titles: Column::on_disk(file, places.titles),
+            own: Column::on_disk(file, places.own),
+            own_starts: Column::on_disk(file, places.own_starts),
+            files: Some(Column::on_disk(file, places.files)),
+        }
     }
 
     pub(crate) fn piece<T: FileTexts + ?Sized>(&self, texts: &T, at: usize) -> Piece {
@@ -243,7 +394,7 @@ impl Pieces {
 
 /// Where these words are written in the file, from the cursor on and near it, and the cursor past them. When they are
 /// not written there as they are, a copy of them, and the cursor past where their end is written, if it is.
-fn locate(file: &str, cursor: &mut usize, wanted: &str) -> Text {
+fn locate<'a>(file: &str, cursor: &mut usize, wanted: &'a str) -> Spot<'a> {
     let mut end = (*cursor + wanted.len() + NEAR).min(file.len());
     while !file.is_char_boundary(end) {
         end -= 1;
@@ -259,11 +410,11 @@ fn locate(file: &str, cursor: &mut usize, wanted: &str) -> Text {
     };
     if let Some(at) = found {
         let from = *cursor + at;
-        let text = Text::span(from, from + wanted.len(), wanted);
-        if matches!(text, Text::Span(..)) {
+        let spot = Spot::of(from, from + wanted.len(), wanted);
+        if matches!(spot, Spot::Span(..)) {
             *cursor = from + wanted.len();
         }
-        return text;
+        return spot;
     }
     let mut tail = wanted.len().saturating_sub(64);
     while !wanted.is_char_boundary(tail) {
@@ -275,7 +426,7 @@ fn locate(file: &str, cursor: &mut usize, wanted: &str) -> Text {
     {
         *cursor += at + tail.len();
     }
-    Text::Own(wanted.into())
+    Spot::Own(wanted)
 }
 
 fn sections(body: &str, title: &str) -> Vec<Section> {

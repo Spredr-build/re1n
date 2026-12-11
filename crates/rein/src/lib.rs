@@ -7,6 +7,7 @@
 mod ask;
 mod chunk;
 pub mod clock;
+mod column;
 mod compile;
 mod context;
 mod index;

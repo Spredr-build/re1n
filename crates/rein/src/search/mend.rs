@@ -15,6 +15,7 @@
 //! letter left out at any key: Rein knows no other keyboard, and the rule of the words beside it is what keeps a real
 //! word from being read as another.
 
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 
 use super::{Bm25, place, take};
@@ -69,7 +70,7 @@ fn put_in(typed: &[char], at: usize) -> bool {
 /// Where the reading of a word's postings stands: how far into them, and the last text read there.
 pub(super) struct Reading<'a> {
     word: usize,
-    list: &'a [u8],
+    list: Cow<'a, [u8]>,
     there: usize,
     before: usize,
     reached: Option<usize>,
@@ -137,7 +138,7 @@ impl Bm25 {
                 look(&candidate);
             }
         }
-        found.sort_by_key(|&word| (std::cmp::Reverse(self.known[word]), word));
+        found.sort_by_key(|&word| (std::cmp::Reverse(self.known.get(word)), word));
         found
             .into_iter()
             .filter(|&word| self.witnesses(word, beside).is_some_and(|witnesses| self.together(word, &witnesses)))
@@ -154,7 +155,8 @@ impl Bm25 {
         }
         let stretch = |letter: char| u32::from(letter) >> STRETCH_BITS;
         let index = self.letters.get_or_init(|| {
-            let letters: BTreeSet<char> = self.vocabulary.chars().filter(|letter| !letter.is_ascii()).collect();
+            let vocabulary = self.vocabulary.text(0..self.vocabulary.len());
+            let letters: BTreeSet<char> = vocabulary.chars().filter(|letter| !letter.is_ascii()).collect();
             letters.into_iter().collect()
         });
         let mut letters: Vec<char> = LETTERS.chars().filter(char::is_ascii_digit).collect();
@@ -174,13 +176,13 @@ impl Bm25 {
             return Some(others.take(1).collect());
         }
         let total = texts as f64;
-        let mut expected = f64::from(self.known[word]);
+        let mut expected = f64::from(self.known.get(word));
         let mut witnesses = Vec::new();
         for other in others {
             if expected < 1.0 {
                 break;
             }
-            expected *= f64::from(self.known[other]) / total;
+            expected *= f64::from(self.known.get(other)) / total;
             witnesses.push(other);
         }
         (witnesses.is_empty() || expected < 1.0).then_some(witnesses)
@@ -193,7 +195,7 @@ impl Bm25 {
         let mut readings: Vec<Reading<'_>> =
             std::iter::once(word).chain(others.iter().copied()).map(|one| self.reading(one)).collect();
         // the rarest first: it moves the least, and ends soonest
-        readings.sort_unstable_by_key(|reading| (self.known[reading.word], reading.word));
+        readings.sort_unstable_by_key(|reading| (self.known.get(reading.word), reading.word));
         let mut text = 0;
         'texts: loop {
             for reading in &mut readings {
@@ -226,17 +228,12 @@ impl Bm25 {
             if reading.there >= reading.list.len() {
                 return None;
             }
-            let head = take(reading.list, &mut reading.there);
+            let head = take(&reading.list, &mut reading.there);
             reading.before += place(head >> 1);
-            reading.times = if head & 1 == 1 { take(reading.list, &mut reading.there) } else { 1 };
+            reading.times = if head & 1 == 1 { take(&reading.list, &mut reading.there) } else { 1 };
             reading.reached = Some(reading.before);
         }
         reading.reached
-    }
-
-    /// A word of the index as it is written there.
-    pub(super) fn word(&self, word: usize) -> &str {
-        &self.vocabulary[self.bounds[word] as usize..self.bounds[word + 1] as usize]
     }
 }
 
@@ -248,7 +245,7 @@ mod tests {
     fn reads_a_word_one_letter_away() {
         let search = Bm25::new(["the type of a thing", "a tape to count", "nothing alike"]);
         let words = |term: &str| {
-            search.near(term, &[]).into_iter().map(|word| search.word(word).to_owned()).collect::<Vec<_>>()
+            search.near(term, &[]).into_iter().map(|word| search.word(word).into_owned()).collect::<Vec<_>>()
         };
         assert_eq!(words("tpye"), ["type"]);
         assert_eq!(words("typpe"), ["type"]);
@@ -262,7 +259,7 @@ mod tests {
         let search = Bm25::new(["the type of a thing", "a tape to count", "nothing alike"]);
         let words = |term: &str, beside: &str| {
             let beside: Vec<usize> = search.find(beside).into_iter().collect();
-            search.near(term, &beside).into_iter().map(|word| search.word(word).to_owned()).collect::<Vec<_>>()
+            search.near(term, &beside).into_iter().map(|word| search.word(word).into_owned()).collect::<Vec<_>>()
         };
         assert_eq!(words("tpye", "thing"), ["type"]);
         assert_eq!(words("tpye", "count"), Vec::<String>::new());
@@ -272,7 +269,7 @@ mod tests {
     fn reads_only_the_slips_of_a_hurried_hand() {
         let search = Bm25::new(["a cart of the thing", "the step to walk"]);
         let words = |term: &str| {
-            search.near(term, &[]).into_iter().map(|word| search.word(word).to_owned()).collect::<Vec<_>>()
+            search.near(term, &[]).into_iter().map(|word| search.word(word).into_owned()).collect::<Vec<_>>()
         };
         // «p» and «c» are far apart: «part» is not «cart» mistyped
         assert_eq!(words("part"), Vec::<String>::new());
@@ -302,8 +299,8 @@ mod tests {
         let search = Bm25::new(texts.iter().map(String::as_str));
         let words = |term: &str, beside: &[&str]| {
             let mut beside: Vec<usize> = beside.iter().filter_map(|word| search.find(word)).collect();
-            beside.sort_unstable_by_key(|&word| search.known[word]);
-            search.near(term, &beside).into_iter().map(|word| search.word(word).to_owned()).collect::<Vec<_>>()
+            beside.sort_unstable_by_key(|&word| search.known.get(word));
+            search.near(term, &beside).into_iter().map(|word| search.word(word).into_owned()).collect::<Vec<_>>()
         };
         // 100 texts and 100 of 2,000 meet five times by chance: together they say nothing
         assert_eq!(words("pzrameterized", &["annual"]), Vec::<String>::new());

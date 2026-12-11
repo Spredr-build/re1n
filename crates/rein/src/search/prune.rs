@@ -7,6 +7,7 @@
 //! rare word, or with a word read by meaning, is read whole as `Every` reads it.
 
 use super::{Bm25, Hit, Matches, Query, Term, WORDS_TOLD, order, part, place, small, take};
+use std::borrow::Cow;
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -79,8 +80,8 @@ struct Asked {
 
 /// A word's postings read forward to the texts asked, skipping by its waypoints.
 struct Cursor<'a> {
-    list: &'a [u8],
-    points: &'a [(u32, u32)],
+    list: Cow<'a, [u8]>,
+    points: Cow<'a, [(u32, u32)]>,
     /// The first waypoint not passed.
     point: usize,
     at: usize,
@@ -106,9 +107,9 @@ impl Cursor<'_> {
             }
         }
         while self.at < self.list.len() {
-            let head = take(self.list, &mut self.at);
+            let head = take(&self.list, &mut self.at);
             self.text += place(head >> 1);
-            self.times = if head & 1 == 1 { take(self.list, &mut self.at) } else { 1 };
+            self.times = if head & 1 == 1 { take(&self.list, &mut self.at) } else { 1 };
             (self.on, self.read) = (true, self.read + 1);
             if self.text >= wanted {
                 return (self.text == wanted).then_some(self.times);
@@ -142,7 +143,7 @@ impl Bm25 {
             }
             if let Some(last) = places.last_mut() {
                 last.terms.push(at);
-                last.texts += self.known[term.word] as usize;
+                last.texts += self.known.get(term.word) as usize;
                 last.bound += term.rarity * self.peak(term.word);
             }
         }
@@ -272,7 +273,7 @@ impl Bm25 {
                     said[usize::from(bit) * runs + text / 64] |= 1 << (text % 64);
                 }
             };
-            if read_whole[place] || self.known[word] as usize <= SEEK_FROM * texts.len() {
+            if read_whole[place] || self.known.get(word) as usize <= SEEK_FROM * texts.len() {
                 let mut at = 0;
                 for (text, times) in self.postings(word) {
                     decoded += 1;

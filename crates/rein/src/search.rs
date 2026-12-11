@@ -19,11 +19,16 @@ use meaning::{Meaning, Open};
 pub use mend::Mended;
 pub use prune::{Effort, Search, effort};
 
+use crate::column::{Column, Place, as_text, write_slice};
 use crate::log::ln;
 use crate::text::words;
+use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
+use std::fs;
 use std::hash::{BuildHasherDefault, Hasher};
-use std::sync::{Mutex, OnceLock};
+use std::io::{self, Write};
+use std::sync::{Arc, Mutex, OnceLock};
 
 const K1: f64 = 1.2;
 const B: f64 = 0.75;
@@ -41,26 +46,34 @@ const MOST_THREADS: usize = 8;
 /// When the matches are this many times the ones wanted or more, only those few are kept while reading them: putting
 /// them in order then costs less than grouping every match. Either way the ranking is the same.
 const FEW_FROM: usize = 16;
+/// The words are found in blocks of this many: the first word of each is kept at hand, and a word is looked for in its
+/// block alone, so on disk a word is found reading one block.
+const BLOCK: usize = 128;
 
-#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Serialize, Deserialize)]
 pub struct Bm25 {
     /// Every word once, in order, one after another.
-    vocabulary: String,
+    #[serde(with = "as_text")]
+    vocabulary: Column<u8>,
     /// Where each word starts in `vocabulary`; the word after it says where it ends.
-    bounds: Vec<u32>,
+    bounds: Column<u32>,
     /// How many texts say each word.
-    known: Vec<u32>,
+    known: Column<u32>,
     /// Where each word's postings start in `postings`; the word after it says where they end.
-    starts: Vec<u64>,
+    starts: Column<u64>,
     /// Every word's postings, one word after another. Each is the jump from the word's text before (from 0 for the
     /// first), doubled and plus one when the text says the word more than once, and then how many times it does.
-    postings: Vec<u8>,
+    postings: Column<u8>,
+    /// How many words each text has: read for every posting a query reads, so always in memory.
     lengths: Vec<u32>,
     average: f64,
     waypoints: Waypoints,
     /// The words near each word in meaning, as the store gave them (`search/meaning.rs`).
     #[serde(default)]
     meaning: Meaning,
+    /// The first word of every [`BLOCK`] words, in order: made the first time a word is looked for.
+    #[serde(skip)]
+    every: OnceLock<Vec<String>>,
     /// A table of every text's score, all 0, and of how many of a query's words each says, kept from one query to the
     /// next: making them costs as much as a query.
     #[serde(skip)]
@@ -120,13 +133,13 @@ struct Query {
 }
 
 /// Waypoints into the postings of the words many texts say, so a thread can start reading them at its own texts.
-#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Serialize, Deserialize)]
 struct Waypoints {
     /// The words with waypoints, in order, each with where its own start in `points`.
     words: Vec<(u32, u32)>,
     /// Every `WAYPOINT_EVERY` postings of such a word: where the next posting starts in the word's postings, and the
     /// text before it, from which that posting's jump counts.
-    points: Vec<(u32, u32)>,
+    points: Column<(u32, u32)>,
     /// The highest part any text has for each of those words, before its rarity: what it can add to a text at most.
     peaks: Vec<f64>,
 }
@@ -219,12 +232,12 @@ fn waypoints(known: &[u32], starts: &[u64], postings: &[u8], lengths: &[u32], av
         }
         peaks.push(peak);
     }
-    Waypoints { words: long, points: waypoints, peaks }
+    Waypoints { words: long, points: Column::from(waypoints), peaks }
 }
 
 /// A word's postings in order, each as its text and how many times the text says the word.
 struct Postings<'a> {
-    list: &'a [u8],
+    list: Cow<'a, [u8]>,
     at: usize,
     text: usize,
 }
@@ -234,9 +247,9 @@ impl Iterator for Postings<'_> {
 
     fn next(&mut self) -> Option<(usize, u64)> {
         (self.at < self.list.len()).then(|| {
-            let head = take(self.list, &mut self.at);
+            let head = take(&self.list, &mut self.at);
             self.text += place(head >> 1);
-            (self.text, if head & 1 == 1 { take(self.list, &mut self.at) } else { 1 })
+            (self.text, if head & 1 == 1 { take(&self.list, &mut self.at) } else { 1 })
         })
     }
 }
@@ -304,6 +317,29 @@ fn each_posting(distinct: &[u32], said: &[u8], renumber: &[u32], mut visit: impl
             visit(small(text), renumber[met as usize] as usize, times);
         }
     }
+}
+
+/// Where an index's large parts were written in its file.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+pub(crate) struct Bm25Places {
+    vocabulary: Place,
+    bounds: Place,
+    known: Place,
+    starts: Place,
+    postings: Place,
+    lengths: Place,
+    points: Place,
+}
+
+/// What an index written to a file keeps in memory, beside where its large parts went.
+#[derive(Serialize, Deserialize)]
+pub(crate) struct Bm25Head {
+    places: Bm25Places,
+    average: f64,
+    long: Vec<(u32, u32)>,
+    peaks: Vec<f64>,
+    meaning: Meaning,
+    every: Vec<String>,
 }
 
 impl Bm25 {
@@ -388,18 +424,60 @@ impl Bm25 {
         });
         let waypoints = waypoints(&known, &starts, &postings, &lengths, average);
         Self {
-            vocabulary,
-            bounds,
-            known,
-            starts,
-            postings,
+            vocabulary: Column::from(vocabulary.into_bytes()),
+            bounds: Column::from(bounds),
+            known: Column::from(known),
+            starts: Column::from(starts),
+            postings: Column::from(postings),
             lengths,
             average,
             waypoints,
             meaning: Meaning::default(),
+            every: OnceLock::new(),
             spare: Mutex::default(),
             letters: OnceLock::new(),
         }
+    }
+
+    /// Writes the index to `out` from byte `at` on: its large parts, and where they went with what is kept in memory.
+    pub(crate) fn write_to(&self, out: &mut impl Write, at: &mut u64) -> io::Result<Bm25Head> {
+        let places = Bm25Places {
+            vocabulary: self.vocabulary.write_to(out, at)?,
+            bounds: self.bounds.write_to(out, at)?,
+            known: self.known.write_to(out, at)?,
+            starts: self.starts.write_to(out, at)?,
+            postings: self.postings.write_to(out, at)?,
+            lengths: write_slice(&self.lengths, out, at)?,
+            points: self.waypoints.points.write_to(out, at)?,
+        };
+        Ok(Bm25Head {
+            places,
+            average: self.average,
+            long: self.waypoints.words.clone(),
+            peaks: self.waypoints.peaks.clone(),
+            meaning: self.meaning.clone(),
+            every: self.every().to_vec(),
+        })
+    }
+
+    /// The index written in `file` as `head` says: how many words each text has in memory, the rest read from the
+    /// file when a query asks for it.
+    pub(crate) fn open(file: &Arc<fs::File>, head: Bm25Head) -> io::Result<Self> {
+        let Bm25Head { places, average, long, peaks, meaning, every } = head;
+        Ok(Self {
+            vocabulary: Column::on_disk(file, places.vocabulary),
+            bounds: Column::on_disk(file, places.bounds),
+            known: Column::on_disk(file, places.known),
+            starts: Column::on_disk(file, places.starts),
+            postings: Column::on_disk(file, places.postings),
+            lengths: Column::read_whole(file, places.lengths)?,
+            average,
+            waypoints: Waypoints { words: long, points: Column::on_disk(file, places.points), peaks },
+            meaning,
+            every: OnceLock::from(every),
+            spare: Mutex::default(),
+            letters: OnceLock::new(),
+        })
     }
 
     /// The index with this table of words near each word in meaning (`Store::meaning`).
@@ -411,14 +489,15 @@ impl Bm25 {
 
     /// Every word of the index, in order, with how many texts say it: what a harness gives its model of meaning to
     /// make the table of a store.
-    pub fn vocabulary(&self) -> impl Iterator<Item = (&str, u32)> {
-        self.known.iter().enumerate().map(|(word, &texts)| (self.word(word), texts))
+    pub fn vocabulary(&self) -> impl Iterator<Item = (Cow<'_, str>, u32)> {
+        (0..self.known.len()).map(|word| (self.word(word), self.known.get(word)))
     }
 
     /// Where to start reading a word's postings to score the texts from `from` on: its last waypoint before them, or
     /// the start.
     fn start(&self, word: usize, from: usize) -> (usize, u32) {
         let own = self.points_of(word);
+        let own = &own[..];
         let passed = own.partition_point(|&(_, before)| (before as usize) < from);
         passed.checked_sub(1).map_or((0, 0), |at| (place(u64::from(own[at].0)), own[at].1))
     }
@@ -429,11 +508,11 @@ impl Bm25 {
     }
 
     /// A word's waypoints: none when few texts say it.
-    fn points_of(&self, word: usize) -> &[(u32, u32)] {
+    fn points_of(&self, word: usize) -> Cow<'_, [(u32, u32)]> {
         let Waypoints { words, points, .. } = &self.waypoints;
-        self.long(word).map_or(&[], |long| {
+        self.long(word).map_or(Cow::Borrowed(&[]), |long| {
             let end = words.get(long + 1).map_or(points.len(), |&(_, start)| start as usize);
-            &points[words[long].1 as usize..end]
+            points.slice(words[long].1 as usize..end)
         })
     }
 
@@ -447,23 +526,46 @@ impl Bm25 {
         Postings { list: self.postings_of(word), at: 0, text: 0 }
     }
 
-    /// The number of a word, found by halving the words in order.
+    /// The first word of every [`BLOCK`] words.
+    fn every(&self) -> &[String] {
+        self.every
+            .get_or_init(|| (0..self.known.len()).step_by(BLOCK).map(|word| self.word(word).into_owned()).collect())
+    }
+
+    /// The number of a word: its block found by halving the first words of the blocks, and it by halving its block.
     fn find(&self, term: &str) -> Option<usize> {
-        let (mut low, mut high) = (0, self.known.len());
+        let block = self.every().partition_point(|first| first.as_str() <= term).checked_sub(1)?;
+        let first = block * BLOCK;
+        let bounds = self.bounds.slice(first..(first + BLOCK).min(self.known.len()) + 1);
+        let base = bounds[0] as usize;
+        let words = self.vocabulary.run(base..bounds[bounds.len() - 1] as usize);
+        let (mut low, mut high) = (0, bounds.len() - 1);
         while low < high {
             let middle = low + (high - low) / 2;
-            let word = &self.vocabulary[self.bounds[middle] as usize..self.bounds[middle + 1] as usize];
-            match word.cmp(term) {
+            let word = &words[bounds[middle] as usize - base..bounds[middle + 1] as usize - base];
+            match word.cmp(term.as_bytes()) {
                 std::cmp::Ordering::Less => low = middle + 1,
                 std::cmp::Ordering::Greater => high = middle,
-                std::cmp::Ordering::Equal => return Some(middle),
+                std::cmp::Ordering::Equal => return Some(first + middle),
             }
         }
         None
     }
 
-    fn postings_of(&self, word: usize) -> &[u8] {
-        &self.postings[place(self.starts[word])..place(self.starts[word + 1])]
+    /// A word of the index as it is written there.
+    pub(super) fn word(&self, word: usize) -> Cow<'_, str> {
+        let bounds = self.bounds.slice(word..word + 2);
+        self.vocabulary.text(bounds[0] as usize..bounds[1] as usize)
+    }
+
+    /// Where a word's postings are in `postings`.
+    fn postings_place(&self, word: usize) -> std::ops::Range<usize> {
+        let starts = self.starts.slice(word..word + 2);
+        place(starts[0])..place(starts[1])
+    }
+
+    fn postings_of(&self, word: usize) -> Cow<'_, [u8]> {
+        self.postings.run(self.postings_place(word))
     }
 
     /// The best matches for a query, best first; equal scores keep the order they were indexed in.
@@ -480,8 +582,8 @@ impl Bm25 {
     pub(crate) fn matches(&self, query: &str) -> Matches<'_> {
         let mut terms = self.terms(query);
         let (open, unread) = (std::mem::take(&mut terms.open), terms.unread);
-        let bytes: usize = terms.terms.iter().map(|term| self.postings_of(term.word).len()).sum();
-        let postings: usize = terms.terms.iter().map(|term| self.known[term.word] as usize).sum();
+        let bytes: usize = terms.terms.iter().map(|term| self.postings_place(term.word).len()).sum();
+        let postings: usize = terms.terms.iter().map(|term| self.known.get(term.word) as usize).sum();
         let threads = if bytes < THREADS_FROM {
             1
         } else {
@@ -502,7 +604,7 @@ impl Bm25 {
     fn terms(&self, query: &str) -> Query {
         let total = self.lengths.len() as f64;
         let rarity = |word: usize| {
-            let known = f64::from(self.known[word]);
+            let known = f64::from(self.known.get(word));
             ln(1.0 + (total - known + 0.5) / (known + 0.5))
         };
         let mut whole = true;
@@ -515,7 +617,7 @@ impl Bm25 {
         let terms: Vec<String> = words(query).into_iter().filter(|term| seen.insert(term.clone())).collect();
         // a word one letter away from a missing one is read in its place only beside the rarest words the index has
         let mut beside: Vec<usize> = terms.iter().filter_map(|term| self.find(term)).collect();
-        beside.sort_unstable_by_key(|&word| (self.known[word], word));
+        beside.sort_unstable_by_key(|&word| (self.known.get(word), word));
         // the words the table has, to be read by meaning after the scoring if they are out of place
         let mut open = Vec::new();
         let mut unread = 0;
@@ -525,7 +627,7 @@ impl Bm25 {
                 || {
                     let near = self.near(&term, &beside);
                     if !near.is_empty() {
-                        let read = near.iter().map(|&word| self.word(word).to_owned()).collect();
+                        let read = near.iter().map(|&word| self.word(word).into_owned()).collect();
                         mended.push(Mended { said: term.clone(), read });
                     }
                     near
@@ -592,9 +694,12 @@ impl Bm25 {
         let (mut scores, mut said) = self.tables();
         let step = count.div_ceil(threads.max(1)).next_multiple_of(64).max(64);
         let (terms, words) = (&query.terms[..], query.words);
+        // each word's postings are read once, and every thread reads its own part of them
+        let lists: Vec<Cow<'_, [u8]>> = terms.iter().map(|term| self.postings_of(term.word)).collect();
+        let lists = &lists[..];
         let mut rows: Vec<&mut [u64]> = said.chunks_mut(runs_of(count)).collect();
         let texts = if step >= count {
-            self.score(terms, 0, &mut scores, &mut rows)
+            self.score(terms, lists, 0, &mut scores, &mut rows)
         } else {
             std::thread::scope(|scope| {
                 let mut parts = Vec::new();
@@ -610,7 +715,7 @@ impl Bm25 {
                             own_row
                         })
                         .collect();
-                    parts.push(scope.spawn(move || self.score(terms, from, own, &mut own_rows)));
+                    parts.push(scope.spawn(move || self.score(terms, lists, from, own, &mut own_rows)));
                     (rest, from) = (after, from + step);
                 }
                 let mut texts = Vec::new();
@@ -627,12 +732,19 @@ impl Bm25 {
     /// Scores the texts from `from` on, as many as `scores` has, marks in each word's row of `said` the texts that say
     /// it, and gives the ones that match, in order. A bit per text marks the ones touched, so they come out in order
     /// without sorting them.
-    fn score(&self, terms: &[Term], from: usize, scores: &mut [f64], said: &mut [&mut [u64]]) -> Vec<u32> {
+    fn score(
+        &self,
+        terms: &[Term],
+        lists: &[Cow<'_, [u8]>],
+        from: usize,
+        scores: &mut [f64],
+        said: &mut [&mut [u64]],
+    ) -> Vec<u32> {
         let to = from + scores.len();
         let mut marks = vec![0u64; scores.len().div_ceil(64)];
-        for &Term { word, rarity, told, .. } in terms {
+        for (&Term { word, rarity, told, .. }, list) in terms.iter().zip(lists) {
             let mut row = told.and_then(|place| said.get_mut(usize::from(place)));
-            let list = self.postings_of(word);
+            let list = &list[..];
             let (mut at, mut text) = self.start(word, from);
             while at < list.len() {
                 let head = take(list, &mut at);
@@ -704,6 +816,7 @@ impl Matches<'_> {
         let mut best: Option<Hit> = None;
         for &word in self.read_as.get(told)? {
             let list = self.search.postings_of(word);
+            let list = &list[..];
             let (mut at, mut text) = (0, 0usize);
             while at < list.len() {
                 let head = take(list, &mut at);

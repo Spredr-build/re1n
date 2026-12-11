@@ -28,7 +28,7 @@ const MEANING_MOST: usize = 4;
 const NEAR_KEPT: usize = 2 * MEANING_MOST;
 
 /// The table of meaning as the index keeps it.
-#[derive(Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Meaning {
     /// The words of the index the table has, by number and in order, each with where its near words start in `near`;
     /// the next one says where they end.
@@ -134,7 +134,7 @@ impl Bm25 {
     }
 
     fn rarity(&self, word: usize) -> f64 {
-        let (total, known) = (self.lengths.len() as f64, f64::from(self.known[word]));
+        let (total, known) = (self.lengths.len() as f64, f64::from(self.known.get(word)));
         crate::log::ln(1.0 + (total - known + 0.5) / (known + 0.5))
     }
 }
@@ -196,7 +196,7 @@ impl Matches<'_> {
                     self.rarities.push(0.0);
                     self.read_as.push(Vec::new());
                     unread -= 1;
-                    let words = read.iter().map(|&(word, _)| self.search.word(word).to_owned()).collect();
+                    let words = read.iter().map(|&(word, _)| self.search.word(word).into_owned()).collect();
                     self.mended.push(Mended { said: term, read: words });
                     self.rarities.len() - 1
                 }
@@ -215,7 +215,7 @@ impl Matches<'_> {
     /// than the runs, else every run.
     fn runs_of_rarest(&self, runs: usize, rows: usize) -> Vec<usize> {
         let words = self.read_as.iter().take(rows.min(2)).flatten().copied();
-        let postings: usize = words.clone().map(|word| self.search.known[word] as usize).sum();
+        let postings: usize = words.clone().map(|word| self.search.known.get(word) as usize).sum();
         if postings >= runs {
             return (0..runs).filter(|&run| self.said[run] | self.said[(rows - 1).min(1) * runs + run] != 0).collect();
         }
