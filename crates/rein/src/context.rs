@@ -71,6 +71,15 @@ pub struct Options {
     pub twins: bool,
     /// How a pick finds its matches: every text that says a word of the request, or only some (`search/prune.rs`).
     pub search: Search,
+    /// How much a voice weighs in the ranking ([`crate::Store::voices`]), by name: a voice not named here, and text of
+    /// no voice, weigh 1. A piece weighs as the heaviest voice it holds, so a short question that travels with its
+    /// answer keeps its weight. A weight below 1 puts that voice's pieces after others that say the request as well,
+    /// without leaving them out: they still answer what only they say. Empty: every piece weighs 1.
+    pub voices: Vec<(String, f64)>,
+    /// The files of a pick shown in the order they were written, oldest first: the ranking chooses the pieces, the
+    /// dates order the files, so the last thing said is read last. Files with no date keep the place the ranking gave
+    /// them. Off: the file with the best piece first.
+    pub in_time: bool,
 }
 
 impl Default for Options {
@@ -92,6 +101,8 @@ impl Default for Options {
             cover: 0.15,
             twins: true,
             search: Search::Every,
+            voices: Vec::new(),
+            in_time: false,
         }
     }
 }
@@ -174,6 +185,9 @@ pub struct Rein {
     numbers: HashMap<String, usize>,
     /// Whether any file says when it was written: only then do equal scores look at it.
     dated: bool,
+    /// What each piece weighs by the voices it holds, when the task weighs any voice the store names
+    /// (`Options::voices`); empty, every piece weighs 1.
+    piece_weights: Vec<f32>,
     everything: usize,
     prefix: String,
     tools: Vec<Tool>,
@@ -250,6 +264,7 @@ impl Rein {
         drop(files);
         let numbers = store.rules.iter().enumerate().map(|(at, rule)| (rule.id.clone(), at + 1)).collect();
         let dated = store.docs.iter().any(|doc| !doc.date.is_empty());
+        let piece_weights = pieces.weights_by_piece(&weights_of(pieces.voices(), &options.voices));
         let prefix = prefix(&store, &options, say);
         let mut tools =
             if options.one_tool { tools::knowledge(say) } else { tools::search_and_read(say, options.compact_tools) };
@@ -268,6 +283,7 @@ impl Rein {
             piece_files,
             numbers,
             dated,
+            piece_weights,
             everything,
             prefix,
             tools,
@@ -412,6 +428,9 @@ impl Rein {
             // that fit in what is left of the budget, since what is used only grows and a piece that does not fit now
             // never will. The pieces taken are the ones reading the whole ranking in order takes.
             let mut matches = self.index.matches_by(query, self.options.search, skip, self.options.cover);
+            if !self.piece_weights.is_empty() {
+                matches.weigh(|at| self.weight(at));
+            }
             let alike = self.saying_all(matches.every());
             let mended = std::mem::take(&mut matches.mended);
             matches.without(skip);
@@ -453,12 +472,31 @@ impl Rein {
                 local.rank(query, usize::MAX).into_iter().map(|hit| Hit { index: subset[hit.index], ..hit }).collect()
             }
         };
+        let ranked = self.weighed(ranked);
         for at in self.spread_out(ranked.into_iter().filter(|hit| !skip.contains(&hit.index)).collect()) {
             if !taking.offer(at) {
                 break;
             }
         }
         taking.picked()
+    }
+
+    /// What a piece weighs by the voices it holds (`Options::voices`).
+    fn weight(&self, at: usize) -> f64 {
+        f64::from(self.piece_weights[at])
+    }
+
+    /// A ranking weighed by the voice of each piece, best first again; equal scores keep the order they were indexed
+    /// in. As it is when the task weighs no voice.
+    fn weighed(&self, mut hits: Vec<Hit>) -> Vec<Hit> {
+        if self.piece_weights.is_empty() {
+            return hits;
+        }
+        for hit in &mut hits {
+            hit.score *= self.weight(hit.index).max(f64::MIN_POSITIVE);
+        }
+        hits.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.index.cmp(&b.index)));
+        hits
     }
 
     /// Equal scores, the newer file first: two versions of a file answer alike, and the one written last is the one that
@@ -622,6 +660,9 @@ impl Rein {
                 None => files.push((path, vec![at])),
             }
         }
+        if self.options.in_time {
+            self.in_time(&mut files);
+        }
         let say = self.lang.texts();
         let named = |at: &usize| others.get(at).filter(|list| !list.is_empty());
         files
@@ -653,6 +694,18 @@ impl Rein {
             })
             .collect::<Vec<_>>()
             .join("\n\n")
+    }
+
+    /// The files that say when they were written put in that order, oldest first, in the places such files had: files
+    /// with no date stay where the ranking put them, and files of the same day keep the ranking's order.
+    fn in_time(&self, files: &mut [(&str, Vec<usize>)]) {
+        let date = |path: &str| self.doc(path).date.as_str();
+        let places: Vec<usize> = (0..files.len()).filter(|&at| !date(files[at].0).is_empty()).collect();
+        let mut dated: Vec<(&str, Vec<usize>)> = places.iter().map(|&at| std::mem::take(&mut files[at])).collect();
+        dated.sort_by(|a, b| date(a.0).cmp(date(b.0)));
+        for (at, file) in places.into_iter().zip(dated) {
+            files[at] = file;
+        }
     }
 
     /// Every file whole; a file with the very text of one before it says which one, instead of saying it again.
@@ -707,6 +760,19 @@ impl FileTexts for Rein {
     fn span(&self, file: usize, from: usize, to: usize) -> Cow<'_, str> {
         self.shelf.span(file, from, to)
     }
+}
+
+/// What each of the store's voices weighs, by its number (0: no voice, which weighs 1): the weight the task gives its
+/// name, or 1. Empty when no voice weighs other than 1, so a task that weighs none reads no voice.
+fn weights_of(voices: &[String], weighed: &[(String, f64)]) -> Vec<f64> {
+    let weights: Vec<f64> = std::iter::once(1.0)
+        .chain(
+            voices
+                .iter()
+                .map(|voice| weighed.iter().find(|(name, _)| name == voice).map_or(1.0, |&(_, weight)| weight)),
+        )
+        .collect();
+    if weights.iter().all(|&weight| (weight - 1.0).abs() < f64::EPSILON) { Vec::new() } else { weights }
 }
 
 fn header(doc: &Doc) -> String {

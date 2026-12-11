@@ -102,6 +102,9 @@ words near in meaning.
 **The pieces** are at most about 900 characters whatever the text's shape: rows (markdown, CSV, TSV, aligned
 columns) in runs that repeat the header, code and dialogue in whole lines, prose in sentences, and anything still too
 long cut at the last comma, brace or space. Nothing is ever cut off when shown. Words are read in any script.
+A store that names the voices its files speak in (`Store::with_voices`, say `user` and `assistant`) is cut a turn at a
+time: a line that opens with a voice and «: » starts a turn, a turn shorter than half a piece goes on with the start of
+the next one, and a piece cut past a turn's first line says whose it is. Rein reads no name as a voice by itself.
 
 **Compiling again** only asks about what changed. Compiling 489 KB of files costs about $0.07 with Claude Haiku 5.5.
 
@@ -315,7 +318,9 @@ from a file lowers that file's next ones; 1, the plain order of the search, by d
 0), `trim_tables` (off), `cover` (a piece that says a part of the request the ones before it do not is brought ahead
 when it scores this share of the best, 0.15), `twins` (a piece whose very text was already taken is named, not shown
 again; on), `alike` (from how many files that say every word of a request the task is told they answer alike, 3),
-`search` (`Search::Every`, or `Search::Adaptive` for large stores), and `list_paths`, `one_tool` and
+`search` (`Search::Every`, or `Search::Adaptive` for large stores), `voices` (what a voice the store names weighs in
+the ranking, as `("assistant", 0.5)`: lower, never left out; a piece weighs as the heaviest voice it holds; none by
+default), `in_time` (the files of a context shown oldest first; off), and `list_paths`, `one_tool` and
 `rules_by_number`. `Options::horse_6()` is the form measured on the store: five pieces, no budget, never whole, tables
 trimmed. To continue a task in another call: `rein.resume(recalled).with_shown(shown)`.
 

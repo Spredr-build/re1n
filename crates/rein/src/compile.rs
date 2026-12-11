@@ -130,6 +130,7 @@ impl<'a> Compile<'a> {
             docs,
             rules,
             meaning: std::collections::BTreeMap::new(),
+            voices: Vec::new(),
         })
     }
 }

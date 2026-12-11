@@ -227,3 +227,92 @@ actualización acierta igual o más, porque cada cosa lleva sus acciones con fec
 
 Prueba: McNemar pareado. Si P12 se cumple con p < 0,05, la idea se puede plantear con la cifra de este examen, al lado
 de lo que cuesta guardar.
+
+## Motor: las voces de una conversación (gratis, sin modelo)
+
+Escrito el 11 de diciembre de 2026, después de medir en las 218 preguntas ya usadas y antes de mirar las 282 nunca
+vistas.
+
+**Qué cambió en el motor.**
+- `Store::voices`: quien arma la tienda nombra las voces de sus archivos (`user`, `assistant`). Cada turno se corta
+  aparte, un trozo tiene una sola voz, y un trozo que empieza a mitad de un turno dice de quién es.
+- `Options::voices`: el peso de cada voz en el ranking. Baja esos trozos sin sacarlos.
+- `Options::in_time`: los archivos se muestran del más viejo al más nuevo. No cambia qué entra, así que no se puede
+  medir gratis. Queda apagado.
+- Sin voces, el motor da lo mismo que antes: la paridad con el motor medido pasa.
+
+**Lo medido en las 218 ya usadas** (199 sin abstención; toda la evidencia en el contexto / turnos con evidencia):
+
+| Presupuesto | Motor de hoy | Voces | Voces y asistente 0,5 | Voces y asistente 0,25 |
+|---|---|---|---|---|
+| 2000 | 82,9 % / 75,4 % | 84,9 % / 78,2 % | 91,0 % / 88,4 % | 90,5 % / 89,4 % |
+| 7000 | 93,0 % / 90,3 % | 97,0 % / 89,7 % | 97,5 % / 93,3 % | 99,5 % / 96,4 % |
+
+**Elección:** voces y asistente 0,25, la mejor en 7000 y empatada en 2000. Las preguntas sobre lo que dijo el asistente
+son las que un peso bajo puede romper, y en las 218 solo hay 6.
+
+**Confirmación en las 282 nunca vistas, con los cuatro brazos:**
+- **P14:** con 0,25, toda la evidencia llega 5 puntos o más que con el motor de hoy en 2000.
+- **P15:** en las preguntas sobre lo que dijo el asistente, 0,25 no pierde más de 2 puntos contra el motor de hoy, en
+  ningún presupuesto. Si pierde más, queda 0,5, si 0,5 cumple esto mismo.
+- **P16:** armar el índice cuesta menos de 10 % más y el contexto menos de 0,2 ms más.
+
+Solo se mide qué llega al contexto: ninguna respuesta de estas 282 se mira, así que siguen limpias para una prueba con
+modelo.
+
+**Resultado en las 282 nunca vistas** (271 sin abstención; toda la evidencia / turnos con evidencia, en 2000):
+
+| | Motor de hoy | Voces | Voces y 0,5 | Voces y 0,25 |
+|---|---|---|---|---|
+| Todas | 92,3 % / 85,3 % | 94,5 % / 85,7 % | 94,5 % / 90,3 % | 95,9 % / 89,3 % |
+| Lo que dijo el asistente (50) | 100 % / 92 % | 100 % / 86 % | 100 % / 86 % | 100 % / 78 % |
+
+- **P14 falla:** 0,25 sube 3,6 puntos, no 5. Las 282 casi no tienen preguntas de varias sesiones (1), que es donde las 218
+  ganaban más.
+- **P15 falla:** lo que dijo el asistente pierde 14 puntos con 0,25 y 6 con 0,5 (en 7000: 6 y 2). Cortar en cada turno
+  separa la pregunta del usuario del comienzo de la respuesta: sin peso ya pierde 6.
+- **P16 se cumple:** armar el índice cuesta 4 % más (13,1 a 13,6 ms) y el contexto 0,06 ms más.
+
+## Motor: las voces, segunda y tercera forma (diseñadas después de ver el alcance de las 282)
+
+Desde aquí, el alcance de las 282 ya no confirma nada limpio: las formas nuevas se diseñaron mirándolo. Sus respuestas
+siguen sin mirarse. La confirmación de verdad tiene que ser con modelo o en otro benchmark, y la decide el usuario.
+
+**V2: los cortes de siempre y solo la etiqueta.** Cada trozo dice la voz en que empieza, y pesa por ella. Resultado
+(todas, 2000, toda la evidencia / turnos): en las 218, 0,5 da 85,9 % / 81,5 % (V1: 91,0 % / 88,4 %); en las 282, 93,7 % /
+85,7 %, con lo del asistente en 90 % (−2). Cumple P15 y gana poco. Además, con 0,25 lo que dijo el usuario pierde 21
+puntos en las 282: un trozo que empieza al final de una respuesta y trae un turno del usuario pesa como el asistente.
+
+**V3, fijada antes de medirla** (11 de diciembre de 2026):
+- Cada turno empieza su trozo. Un turno de menos de medio trozo (450 caracteres) viaja con el comienzo del turno
+  siguiente: la pregunta corta sigue con su respuesta.
+- Un trozo pesa como la voz de más peso que contiene. Un peso bajo nunca arrastra las palabras de otra voz.
+- La etiqueta, como en V2: un trozo que empieza a mitad de un turno dice de quién es.
+
+Criterios, con los cuatro brazos (hoy, V3, V3 y 0,5, V3 y 0,25):
+- **G1:** lo que dijo el asistente (50 en las 282) no pierde más de 2 puntos de turnos contra el motor de hoy, en 2000 ni
+  en 7000.
+- **G2:** ningún tipo con 20 preguntas o más pierde más de 2 puntos de turnos, en ninguno de los dos grupos.
+- **G3:** en las 218, toda la evidencia en 2000 sube al menos 5,4 puntos (dos tercios de lo que subía V1 con 0,5).
+- Queda el peso más bajo que cumple G1 y G2; si ninguno cumple G3, queda V3 sin peso solo si no pierde nada, y si no,
+  la forma de hoy.
+
+**Resultado de V3** (toda la evidencia / turnos con evidencia):
+
+| | Hoy | V3 | V3 y 0,5 | V3 y 0,25 |
+|---|---|---|---|---|
+| 218 usadas, 2000 | 82,9 % / 75,4 % | 81,9 % / 76,1 % | 85,9 % / 84,2 % | 85,4 % / 85,0 % |
+| 218 usadas, 7000 | 93,0 % / 90,3 % | 93,5 % / 90,4 % | 94,5 % / 92,0 % | 95,0 % / 92,6 % |
+| 282 nunca vistas, 2000 | 92,3 % / 85,3 % | 93,0 % / 84,6 % | 93,0 % / 88,1 % | 93,0 % / 87,7 % |
+| 282 nunca vistas, 7000 | 97,0 % / 92,9 % | 96,3 % / 92,4 % | 97,0 % / 93,4 % | 97,4 % / 93,4 % |
+| Lo que dijo el asistente, 2000 / 7000 (turnos) | 92 % / 96 % | 90 % / 96 % | 92 % / 94 % | 90 % / 94 % |
+
+- **G1 se cumple** con 0,5 y con 0,25: lo del asistente pierde 2 puntos como mucho.
+- **G2 se cumple** con 0,5 y con 0,25: ningún tipo de 20 preguntas o más pierde más de 2 puntos. V3 sin peso no lo cumple
+  (preferencias −4,2 y actualizaciones −2,3 en 2000).
+- **G3 falla:** en las 218, toda la evidencia en 2000 sube 3,0 puntos con 0,5 y 2,5 con 0,25, no 5,4.
+- **Por la regla escrita antes:** ninguno cumple G3 y V3 sin peso pierde, así que la prueba de producto sigue con la forma
+  de hoy. Las voces y su peso quedan en el motor como opciones apagadas: sin voces nombradas, el motor da lo mismo que
+  antes (la paridad pasa), y armar el índice cuesta 0,5 ms más (4 %).
+- Lo que el alcance no mide: con voces, 0 % de los trozos llegan sin decir quién habla (hoy, 80 %). Si eso ayuda al
+  modelo a responder, solo lo dice una prueba con modelo, y esa la decide el usuario.

@@ -55,7 +55,7 @@ impl Index {
     pub(crate) fn built<T: FileTexts + ?Sized>(store: &Store, texts: &T) -> Self {
         let docs = &store.docs;
         let by_path: HashMap<&str, usize> = docs.iter().enumerate().map(|(at, doc)| (doc.path.as_str(), at)).collect();
-        let (mut pieces, mut cost, mut everything) = (Pieces::default(), Vec::new(), 0);
+        let (mut pieces, mut cost, mut everything) = (Pieces::speaking(&store.voices), Vec::new(), 0);
         // each piece's text is put together once, for what it costs and for the search
         let search = Bm25::new((0..docs.len()).flat_map(|file| {
             let (path, whole) = (texts.path(file), texts.whole(file));
@@ -160,6 +160,10 @@ fn source(store: &Store) -> String {
     // the table of meaning is part of what the index is built from: another table, another index
     for (word, near) in &store.meaning {
         let _ = write!(all, "{word}\u{1}{}\u{1}", near.join("\u{2}"));
+    }
+    // so are the voices, which cut the files otherwise; a store with none keeps the digest it always had
+    for voice in &store.voices {
+        let _ = write!(all, "{voice}\u{3}");
     }
     digest(&all)
 }

@@ -900,6 +900,15 @@ impl Matches<'_> {
         hits
     }
 
+    /// Every match's score times its weight, what the task weighs its text by beside its words: every way of reading the
+    /// matches reads the weighed scores. A weight is above 0, so a match weighed down still matches.
+    pub(crate) fn weigh(&mut self, weight: impl Fn(usize) -> f64) {
+        for &text in &self.texts {
+            let text = text as usize;
+            self.scores[text] *= weight(text).max(f64::MIN_POSITIVE);
+        }
+    }
+
     pub(crate) fn any(&self, mut found: impl FnMut(usize) -> bool) -> bool {
         self.texts.iter().any(|&text| found(text as usize))
     }

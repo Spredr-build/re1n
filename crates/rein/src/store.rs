@@ -100,6 +100,12 @@ pub struct Store {
     /// search reads every word as itself.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub meaning: BTreeMap<String, Vec<String>>,
+    /// Who speaks in the store's files, when they hold conversations: a line that starts with one of these and «: »
+    /// starts that voice's turn, each turn starts a piece, and a piece says whose it is (`voice.rs`). Named
+    /// by whoever makes the store, who knows how its files write who speaks; Rein reads no name as a voice by itself.
+    /// Empty: no file is read as a conversation.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub voices: Vec<String>,
 }
 
 impl Store {
@@ -135,6 +141,7 @@ impl Store {
                 })
                 .collect(),
             meaning: BTreeMap::new(),
+            voices: Vec::new(),
         }
     }
 
@@ -142,6 +149,13 @@ impl Store {
     #[must_use]
     pub fn with_meaning(mut self, meaning: BTreeMap<String, Vec<String>>) -> Self {
         self.meaning = meaning;
+        self
+    }
+
+    /// The store with the voices its files are written in, as [`Store::voices`].
+    #[must_use]
+    pub fn with_voices(mut self, voices: Vec<String>) -> Self {
+        self.voices = voices;
         self
     }
 }

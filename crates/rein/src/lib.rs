@@ -20,6 +20,7 @@ mod store;
 mod tables;
 mod text;
 mod tools;
+mod voice;
 
 pub use ask::{Ask, AskError};
 pub use chunk::{PIECE_MOST, Piece, chunk};

@@ -4,10 +4,14 @@
 //! A file with `## ` sections is cut by them first. Inside, a block of rows (a markdown table, CSV, TSV, columns lined
 //! up with spaces) goes in runs of rows that repeat its header; a block of many lines (code, a dialogue, a log) goes in
 //! runs of whole lines; prose goes in sentences. Anything still too long is cut at the last comma, brace or space.
+//!
+//! In a store that names its voices (`voice.rs`), each turn starts a piece, and a piece that starts past the first line
+//! of a turn says whose it is.
 
 use crate::column::{Column, Fixed, Place, as_text, write_slice};
 use crate::store::Source;
 use crate::text::{SPACE_CLASS, is_space, length, trim};
+use crate::voice;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
@@ -161,10 +165,17 @@ struct Part {
     /// Whether its text starts with its heading, as the line «## heading».
     marked: bool,
     body: Text,
+    /// The voice that says it, by its place among the store's voices plus 1; 0: none (`voice.rs`).
+    voice: u8,
+    /// Whether it was cut from its voice's turn past the turn's first line: its text is then said to be that voice's.
+    carried: bool,
+    /// The voices it holds, a bit each by their place among the store's voices, for the first
+    /// [`voice::HELD_VOICES`].
+    held: u16,
 }
 
-/// A piece as a record of seven numbers: its file, its place, which kinds its heading and body are and whether it is
-/// marked, then the heading's two numbers and the body's.
+/// A piece as a record of seven numbers: its file, its place, which kinds its heading and body are, whether it is
+/// marked and carries its voice, and its voice, then the heading's two numbers and the body's.
 impl Fixed for Part {
     const SIZE: usize = 28;
     fn read(bytes: &[u8]) -> Self {
@@ -177,12 +188,20 @@ impl Fixed for Part {
             heading: text_from(flags & 3, number(3), number(4)),
             marked: flags & 16 != 0,
             body,
+            voice: (flags >> 8 & 0xFF) as u8,
+            carried: flags & 32 != 0,
+            held: (flags >> 16) as u16,
         }
     }
     fn write(self, out: &mut Vec<u8>) {
         let (heading_kind, heading_first, heading_second) = text_fields(self.heading);
         let (body_kind, body_first, body_second) = text_fields(Some(self.body));
-        let flags = heading_kind | body_kind << 2 | u32::from(self.marked) << 4;
+        let flags = heading_kind
+            | body_kind << 2
+            | u32::from(self.marked) << 4
+            | u32::from(self.carried) << 5
+            | u32::from(self.voice) << 8
+            | u32::from(self.held) << 16;
         for value in [self.file, self.index, flags, heading_first, heading_second, body_first, body_second] {
             value.write(out);
         }
@@ -204,16 +223,21 @@ pub(crate) struct Pieces {
     /// Each piece's file, when the pieces are on disk: read in one go instead of a record at a time.
     #[serde(skip)]
     files: Option<Column<u32>>,
+    /// The voices the files are written in ([`crate::Store::voices`]): a piece keeps its voice by its place here.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    voices: Vec<String>,
 }
 
-/// Where a store's pieces were written in an index's file.
-#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
+/// Where a store's pieces were written in an index's file, and the voices they keep by number.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub(crate) struct PiecesPlaces {
     parts: Place,
     titles: Place,
     own: Place,
     own_starts: Place,
     files: Place,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    voices: Vec<String>,
 }
 
 impl Pieces {
@@ -224,6 +248,11 @@ impl Pieces {
             pieces.push(doc.path(), doc.text());
         }
         pieces
+    }
+
+    /// No pieces yet, of files written in these voices ([`crate::Store::voices`]).
+    pub(crate) fn speaking(voices: &[String]) -> Self {
+        Self { voices: voice::kept(voices), ..Self::default() }
     }
 
     /// Cuts the next file and adds its pieces: their places, one after another.
@@ -239,6 +268,7 @@ impl Pieces {
         self.titles.held().push(title_text);
         let title = found.map_or_else(|| path.to_owned(), |title| title.as_str().to_owned());
         let body = TITLE_LINE.replace(text, "");
+        let turns = voice::turns(text, &self.voices);
         let mut cursor = 0;
         let mut index = 0u32;
         for section in sections(&body, &title) {
@@ -247,12 +277,30 @@ impl Pieces {
             }
             let marked = !section.mark.is_empty();
             let heading = marked.then(|| locate(text, &mut cursor, &section.heading)).map(|spot| self.keep(spot));
-            let bodies =
-                if length(&section.text) <= PIECE_MOST { vec![section.text.clone()] } else { by_blocks(&section.text) };
-            for part in bodies {
-                index += 1;
-                let body = self.keep(locate(text, &mut cursor, &part));
-                self.parts.held().push(Part { file, index, heading, marked, body });
+            let runs = if turns.is_empty() {
+                vec![section.text.as_str()]
+            } else {
+                let section_turns = voice::turns(&section.text, &self.voices);
+                voice::runs(&section.text, &section_turns, PIECE_MOST / 2).into_iter().map(str::trim_end).collect()
+            };
+            for run in runs {
+                let bodies = if length(run) <= PIECE_MOST { vec![run.to_owned()] } else { by_blocks(run) };
+                for part in bodies {
+                    index += 1;
+                    let before = cursor;
+                    let spot = locate(text, &mut cursor, &part);
+                    // the turns a piece holds are where its words are; a copy of them starts past the words before
+                    let start = match spot {
+                        Spot::Span(from, _) => from as usize,
+                        Spot::Own(_) => before,
+                    };
+                    let (voice, carried) = voice::at(&turns, start).map_or((0, false), |at| {
+                        (u8::try_from(at + 1).unwrap_or(0), !voice::opens(&part, &self.voices[at]))
+                    });
+                    let held = voice::held(&turns, start, start + part.len());
+                    let body = self.keep(spot);
+                    self.parts.held().push(Part { file, index, heading, marked, body, voice, carried, held });
+                }
             }
         }
         first..self.parts.len()
@@ -305,6 +353,8 @@ impl Pieces {
     pub(crate) fn text<'a, T: FileTexts + ?Sized>(&'a self, texts: &'a T, at: usize) -> Cow<'a, str> {
         let part = self.parts.get(at);
         let file = part.file as usize;
+        // a piece cut from a turn past its first line says whose words they are, as the turn's first line does
+        let said = self.carried(part).map(|voice| format!("{voice}: ")).unwrap_or_default();
         if part.marked
             && let Some(heading) = part.heading
         {
@@ -314,15 +364,43 @@ impl Pieces {
             {
                 let both = texts.span(file, head_from as usize, to as usize);
                 let (heading, body) = (&both[..(head_to - head_from) as usize], &both[(from - head_from) as usize..]);
-                return Cow::Owned(format!("## {heading}\n{body}"));
+                return Cow::Owned(format!("## {heading}\n{said}{body}"));
             }
             return Cow::Owned(format!(
-                "## {}\n{}",
+                "## {}\n{said}{}",
                 self.read(heading, texts, file),
                 self.read(part.body, texts, file)
             ));
         }
-        self.read(part.body, texts, file)
+        let body = self.read(part.body, texts, file);
+        if said.is_empty() { body } else { Cow::Owned(format!("{said}{body}")) }
+    }
+
+    /// The voice a piece carries: the one whose turn it was cut from past the turn's first line.
+    fn carried(&self, part: Part) -> Option<&str> {
+        part.carried.then(|| self.voices.get(usize::from(part.voice).checked_sub(1)?)).flatten().map(String::as_str)
+    }
+
+    /// What each piece weighs, in one read, by what each voice weighs (`weights`, by voice number, 0: none): the
+    /// heaviest voice it holds. Empty when the store names no voices or no voice is weighed.
+    pub(crate) fn weights_by_piece(&self, weights: &[f64]) -> Vec<f32> {
+        if self.voices.is_empty() || weights.is_empty() {
+            return Vec::new();
+        }
+        let weight = |part: &Part| {
+            let start = weights[usize::from(part.voice)];
+            (0..voice::HELD_VOICES)
+                .filter(|&at| part.held >> at & 1 == 1)
+                .filter_map(|at| weights.get(at + 1))
+                .fold(start, |heaviest, &weight| heaviest.max(weight))
+        };
+        #[expect(clippy::cast_possible_truncation, reason = "a weight is a factor near 1; a float keeps it")]
+        self.parts.slice(0..self.parts.len()).iter().map(|part| weight(part) as f32).collect()
+    }
+
+    /// The voices the pieces keep by number, as [`crate::Store::voices`] named them.
+    pub(crate) fn voices(&self) -> &[String] {
+        &self.voices
     }
 
     /// The words of a text of a file: from the file, or their copy.
@@ -366,6 +444,7 @@ impl Pieces {
             own: self.own.write_to(out, at)?,
             own_starts: self.own_starts.write_to(out, at)?,
             files: write_slice(&self.files(), out, at)?,
+            voices: self.voices.clone(),
         })
     }
 
@@ -377,6 +456,7 @@ impl Pieces {
             own: Column::on_disk(file, places.own),
             own_starts: Column::on_disk(file, places.own_starts),
             files: Some(Column::on_disk(file, places.files)),
+            voices: places.voices,
         }
     }
 
