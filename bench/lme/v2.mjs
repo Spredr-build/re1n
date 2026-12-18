@@ -41,14 +41,14 @@ export const ask = (item) => `Current date: ${item.question_date}\nQuestion: ${i
 const sortable = (date) => date.replace(/ \(\w+\)/, '');
 
 /** Sessions oldest first: their place in time, 0 for the first, 1 for the last. */
-function timeline(item) {
+export function timeline(item) {
   const order = item.haystack_dates.map((date, index) => ({ index, key: sortable(date) })).sort((a, b) => a.key.localeCompare(b.key) || a.index - b.index);
   const place = new Map(order.map((one, at) => [one.index, order.length > 1 ? at / (order.length - 1) : 1]));
   return { place, rank: new Map(order.map((one, at) => [one.index, at])) };
 }
 
 /** Cuts a text at the last line, stop or space before `most`. */
-function cut(text, most) {
+export function cut(text, most) {
   const out = [];
   let rest = text.trim();
   while (rest.length > most) {
@@ -209,9 +209,8 @@ function scorer(arm, { pieces, lowered, search }, item, tuned) {
 
 // ── the context ──
 
-/** The context of one task in one arm: { system, first, tools, run }. */
-export function buildContext(armName, item, tuned = TUNED) {
-  const arm = ARMS[armName];
+/** The context of one task in one arm (another budget: `arm` with it): { system, first, tools, run }. */
+export function buildContext(armName, item, tuned = TUNED, arm = ARMS[armName]) {
   if (arm.engine) {
     const store = { lang: 'en', docs: docsOf(item), rules: [] };
     const context = createRein(store, { purpose: INSTRUCTION, budget: arm.budget, pieces: arm.pieces }).context({ request: ask(item), query: item.question });
@@ -251,27 +250,4 @@ export function buildContext(armName, item, tuned = TUNED) {
     return more.length ? show(more) : 'Nothing new like that. Try other words.';
   };
   return { system: [{ type: 'text', text: prefix, cache_control: { type: 'ephemeral' } }], first, tools, run };
-}
-
-// ── what the free measure reads: did the evidence reach the first message? ──
-
-const SEGMENT = 120;
-const shownIn = (haystack) => (turn) => {
-  const content = turn.content.replace(/\s+/g, ' ').trim();
-  return cut(content, SEGMENT).filter((one) => one.length >= Math.min(40, content.length)).some((one) => haystack.includes(one));
-};
-
-/** Of the turns the dataset marks as evidence, the share with any 120-character stretch in `text`; null if none. */
-export function evidenceRecall(item, text) {
-  const marked = item.haystack_sessions.flatMap((session) => session.filter((turn) => turn.has_answer));
-  return marked.length ? marked.filter(shownIn(text.replace(/\s+/g, ' '))).length / marked.length : null;
-}
-
-/** Whether the evidence of the latest session that has any reached `text` (what an update question needs); null if none. */
-export function latestShown(item, text) {
-  const { rank: chronological } = timeline(item);
-  const sessions = item.haystack_sessions.map((session, index) => ({ index, marked: session.filter((turn) => turn.has_answer) })).filter((one) => one.marked.length);
-  if (!sessions.length) return null;
-  const last = sessions.sort((a, b) => chronological.get(b.index) - chronological.get(a.index))[0];
-  return last.marked.some(shownIn(text.replace(/\s+/g, ' ')));
 }

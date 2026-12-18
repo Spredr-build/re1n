@@ -12,7 +12,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tokensOf } from '../engine-js/src/text.mjs';
 import { grade } from './grading.mjs';
-import { ARMS, TUNED, buildContext, evidenceRecall, forget, latestShown } from './v2.mjs';
+import { evidenceIn, latestShown } from './evidence.mjs';
+import { ARMS, TUNED, buildContext, forget } from './v2.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
 const arg = (name, fallback) => process.argv.find((one) => one.startsWith(`--${name}=`))?.split('=')[1] ?? fallback;
@@ -50,7 +51,7 @@ function measure(items, armList, settings) {
   for (const item of items) {
     for (const tuned of settings) for (const name of armList) {
       const context = buildContext(name, item, tuned);
-      rows.push({ arm: name, setting: `${tuned.entity}/${tuned.recency}`, type: item.question_type, recall: evidenceRecall(item, context.first), latest: latestShown(item, context.first), tokens: tokensOf(context.first) });
+      rows.push({ arm: name, setting: `${tuned.entity}/${tuned.recency}`, type: item.question_type, recall: evidenceIn(item, context.first)?.turns ?? null, latest: latestShown(item, context.first), tokens: tokensOf(context.first) });
     }
     forget(item);
   }
@@ -121,7 +122,7 @@ async function answer(name, item) {
     messages.push({ role: 'user', content: uses.map((use) => { calls.push({ name: use.name, input: use.input }); return { type: 'tool_result', tool_use_id: use.id, content: built.run(use.name, use.input ?? {}) ?? `No tool ${use.name}.` }; }) });
   }
   spent += cost;
-  return { text, stop, usage, start, cost, turns: turns + 1, calls, recall: evidenceRecall(item, built.first) };
+  return { text, stop, usage, start, cost, turns: turns + 1, calls, recall: evidenceIn(item, built.first)?.turns ?? null };
 }
 
 async function judged(item, response) {
