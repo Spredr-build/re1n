@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { bm25, chunk, compile, createRein } from '../engine-js/src/index.mjs';
 import { grade } from './grading.mjs';
+import { SESSION_FORMAT, previousRows, docsOf } from './sessions.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
 const arg = (name, fallback) => process.argv.find((one) => one.startsWith(`--${name}=`))?.split('=')[1] ?? fallback;
@@ -16,7 +17,7 @@ const pilot = process.argv.includes('--pilot');
 const conds = arg('conds', 'todo,rag,rein').split(',');
 const budget = Number(arg('budget', '1'));
 const parallel = Number(arg('parallel', '6'));
-const out = `${HERE}${arg('out', pilot ? 'runs-pilot' : 'runs')}`;
+const out = `${HERE}${arg('out', pilot ? 'runs-neutral-pilot' : 'runs-neutral')}`;
 const PER_TYPE = 20;
 const PIECES = 8;
 const TURNS = 8;
@@ -45,8 +46,6 @@ const questions = pilot ? pilotSet : sample;
 
 // ── what each condition reads ──
 const INSTRUCTION = 'Answer the question using the chat history. Be concise. If the history does not contain what is needed, say that you do not know.';
-const sessionText = (session) => session.map((turn) => `${turn.role}: ${turn.content}`).join('\n');
-const docsOf = (item) => item.haystack_sessions.map((session, index) => ({ path: `sessions/${item.haystack_dates[index]} · ${item.haystack_session_ids[index]}`, text: `# Session of ${item.haystack_dates[index]}\n\n${sessionText(session)}` }));
 const ask = (item) => `Current date: ${item.question_date}\nQuestion: ${item.question}`;
 
 // the compiler's answers kept by content, so a session shared by several questions is compiled once
@@ -125,7 +124,7 @@ async function pool(jobs, width) {
 
 mkdirSync(out, { recursive: true });
 const file = `${out}/runs.jsonl`;
-const done = new Set(existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((row) => !row.error).map((row) => `${row.cond} ${row.qid}`) : []);
+const done = new Set(existsSync(file) ? previousRows(readFileSync(file, 'utf8')).map((row) => `${row.cond} ${row.qid}`) : []);
 const jobs = [];
 // rein first, so its compile is paid before the budget runs out on the whole-history condition
 for (const cond of ['rein', 'rag', 'todo'].filter((one) => conds.includes(one))) for (const item of questions) {
@@ -135,12 +134,12 @@ for (const cond of ['rein', 'rag', 'todo'].filter((one) => conds.includes(one)))
     try {
       const got = await answer(cond, item);
       const graded = await judged(item, got.text);
-      const row = { qid: item.question_id, type: item.question_type, abstention: item.question_id.endsWith('_abs'), cond, label: graded.label, judge: graded.said, answer: got.text, start: got.start, usage: got.usage, cost: got.cost, judgeCost: graded.cost, turns: got.turns, calls: got.calls };
+      const row = { sessionFormat: SESSION_FORMAT, qid: item.question_id, type: item.question_type, abstention: item.question_id.endsWith('_abs'), cond, label: graded.label, judge: graded.said, answer: got.text, start: got.start, usage: got.usage, cost: got.cost, judgeCost: graded.cost, turns: got.turns, calls: got.calls };
       appendFileSync(file, `${JSON.stringify(row)}\n`);
       console.log(`${graded.label ? '✓' : '✗'} ${cond.padEnd(4)} ${item.question_type.padEnd(26)} ${item.question_id.padEnd(16)} start ${String(got.start).padStart(7)} · $${got.cost.toFixed(4)} · ${got.turns}t · total $${spent.toFixed(2)}`);
     } catch (error) {
       console.log(`! ${cond} ${item.question_id}: ${error.status ?? ''} ${String(error.message).slice(0, 160)}`);
-      appendFileSync(file, `${JSON.stringify({ qid: item.question_id, cond, error: String(error.message) })}\n`);
+      appendFileSync(file, `${JSON.stringify({ sessionFormat: SESSION_FORMAT, qid: item.question_id, cond, error: String(error.message) })}\n`);
       if (/usage limits/.test(String(error.message))) spent = budget;
     }
   });

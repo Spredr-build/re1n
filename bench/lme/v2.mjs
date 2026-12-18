@@ -10,6 +10,7 @@
 
 import { chunk, createRein } from '../engine-js/src/index.mjs';
 import { plain, tokensOf, words } from '../engine-js/src/text.mjs';
+import { docsOf } from './sessions.mjs';
 
 export const INSTRUCTION = 'Answer the question using the chat history. Be concise. If the history does not contain what is needed, say that you do not know.';
 const MORE = 'Ask for more with knowledge if what you have is not enough.';
@@ -35,8 +36,7 @@ export const ARMS = {
 
 // ── the history as documents and pieces ──
 
-const sessionText = (session) => session.map((turn) => `${turn.role}: ${turn.content}`).join('\n');
-export const docsOf = (item) => item.haystack_sessions.map((session, index) => ({ path: `sessions/${item.haystack_dates[index]} · ${item.haystack_session_ids[index]}`, text: `# Session of ${item.haystack_dates[index]}\n\n${sessionText(session)}` }));
+export { docsOf };
 export const ask = (item) => `Current date: ${item.question_date}\nQuestion: ${item.question}`;
 const sortable = (date) => date.replace(/ \(\w+\)/, '');
 
@@ -63,8 +63,9 @@ export function cut(text, most) {
 }
 
 function sessionPieces(item) {
-  const indexOf = new Map(item.haystack_dates.map((date, index) => [`sessions/${date} · ${item.haystack_session_ids[index]}`, index]));
-  return chunk(docsOf(item)).map((part) => ({ id: part.id, session: indexOf.get(part.path), order: part.index, text: part.text }));
+  const docs = docsOf(item);
+  const indexOf = new Map(docs.map((doc, index) => [doc.path, index]));
+  return chunk(docs).map((part) => ({ id: part.id, session: indexOf.get(part.path), order: part.index, text: part.text }));
 }
 
 /** One piece per message; an assistant reply longer than a piece is cut, each part opening with what was asked. */

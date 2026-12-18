@@ -6,12 +6,13 @@
 //   node --env-file-if-exists=../.env lme/run-lme2.mjs --pilot --budget=1
 //   node --env-file-if-exists=../.env lme/run-lme2.mjs --budget=3
 //   node --env-file-if-exists=../.env lme/run-lme2.mjs --arms=budget --set=full --budget=2              the 500
-//   node --env-file-if-exists=../.env lme/run-lme2.mjs --arms=all --model=claude-sonnet-5-5 --out=runs2-sonnet --budget=4.6
+//   node --env-file-if-exists=../.env lme/run-lme2.mjs --arms=all --model=claude-sonnet-5-5 --out=runs2-neutral-sonnet --budget=4.6
 
 import Anthropic from '@anthropic-ai/sdk';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tokensOf } from '../engine-js/src/text.mjs';
 import { grade } from './grading.mjs';
+import { SESSION_FORMAT, previousRows } from './sessions.mjs';
 import { evidenceIn, latestShown } from './evidence.mjs';
 import { ARMS, TUNED, buildContext, forget } from './v2.mjs';
 
@@ -23,7 +24,7 @@ const pilot = flag('pilot');
 const arms = arg('arms', flag('dry') ? Object.keys(ARMS).join(',') : 'bare,budget,all,all15k').split(',');
 const budget = Number(arg('budget', '1'));
 const parallel = Number(arg('parallel', '6'));
-const out = `${HERE}${arg('out', pilot ? 'runs2-pilot' : 'runs2')}`;
+const out = `${HERE}${arg('out', pilot ? 'runs2-neutral-pilot' : 'runs2-neutral')}`;
 const TURNS = 8;
 // the model that answers: Haiku 5.5 by default; Sonnet 5.5 for the same-class comparison with mem0's GPT-5
 const MODEL = arg('model', 'claude-haiku-5-5');
@@ -140,7 +141,7 @@ async function pool(jobs, width) {
 const questions = SETS[pilot ? 'pilot' : arg('set', 'sample')]();
 mkdirSync(out, { recursive: true });
 const file = `${out}/runs.jsonl`;
-const done = new Set(existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((row) => !row.error).map((row) => `${row.arm} ${row.qid}`) : []);
+const done = new Set(existsSync(file) ? previousRows(readFileSync(file, 'utf8')).map((row) => `${row.arm} ${row.qid}`) : []);
 const jobs = [];
 for (const name of arms) for (const item of questions) {
   if (done.has(`${name} ${item.question_id}`)) continue;
@@ -149,12 +150,12 @@ for (const name of arms) for (const item of questions) {
     try {
       const got = await answer(name, item);
       const graded = await judged(item, got.text);
-      const row = { qid: item.question_id, type: item.question_type, abstention: item.question_id.endsWith('_abs'), arm: name, model: MODEL, stop: got.stop, label: graded.label, judge: graded.said, verdict: graded.verdict, last: graded.last, answer: got.text, start: got.start, recall: got.recall, usage: got.usage, cost: got.cost, judgeCost: graded.cost, turns: got.turns, calls: got.calls };
+      const row = { sessionFormat: SESSION_FORMAT, qid: item.question_id, type: item.question_type, abstention: item.question_id.endsWith('_abs'), arm: name, model: MODEL, stop: got.stop, label: graded.label, judge: graded.said, verdict: graded.verdict, last: graded.last, answer: got.text, start: got.start, recall: got.recall, usage: got.usage, cost: got.cost, judgeCost: graded.cost, turns: got.turns, calls: got.calls };
       appendFileSync(file, `${JSON.stringify(row)}\n`);
       console.log(`${graded.label ? '✓' : '✗'} ${name.padEnd(7)} ${item.question_type.padEnd(26)} ${item.question_id.padEnd(16)} start ${String(got.start).padStart(6)} · $${got.cost.toFixed(4)} · ${got.turns}t · total $${spent.toFixed(2)}`);
     } catch (error) {
       console.log(`! ${name} ${item.question_id}: ${error.status ?? ''} ${String(error.message).slice(0, 160)}`);
-      appendFileSync(file, `${JSON.stringify({ qid: item.question_id, arm: name, error: String(error.message) })}\n`);
+      appendFileSync(file, `${JSON.stringify({ sessionFormat: SESSION_FORMAT, qid: item.question_id, arm: name, error: String(error.message) })}\n`);
       if (/usage limits/.test(String(error.message))) spent = budget;
     }
   });

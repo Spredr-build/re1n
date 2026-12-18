@@ -1,5 +1,5 @@
 // What a text holds of the evidence LongMemEval marks, read three ways, from the loosest to the strict one:
-//   sessions  every session with evidence is named in the text: the engine heads it `[… · id]`, lme/v2.mjs's own arms
+//   sessions  every session with evidence is named in the text: the engine heads it `[… · session-NNNN]`, lme/v2.mjs's own arms
 //             `[Session of date]`
 //   touched   every turn marked `has_answer` shows some 120-character stretch of itself
 //   whole     every marked turn shows at least 90 % of its runs of eight words
@@ -7,6 +7,7 @@
 // with the answer; `touched` can leave out most of it; `whole` asks for all of a long reply when one line may answer.
 // `turns`, the share of marked turns touched, is the measure PREREGISTRO-lme-v2.md was run on.
 
+import { sessionLabel } from './sessions.mjs';
 import { cut, timeline } from './v2.mjs';
 
 const SEGMENT = 120;
@@ -43,8 +44,11 @@ export function evidenceIn(item, text) {
   const seen = flat(text);
   const touched = marked.map(touchedIn(seen));
   const cover = marked.map(coverIn(seen));
-  const dateOf = new Map(item.haystack_session_ids.map((id, at) => [id, item.haystack_dates[at]]));
-  const named = (id) => text.includes(` · ${id}]`) || text.includes(`[Session of ${dateOf.get(id)}]`);
+  const positions = new Map(item.haystack_session_ids.map((id, at) => [id, at]));
+  const named = (id) => {
+    const at = positions.get(id);
+    return at !== undefined && (text.includes(` · ${sessionLabel(at)}]`) || text.includes(`[Session of ${item.haystack_dates[at]}]`));
+  };
   return {
     sessions: ids.length > 0 && ids.every(named),
     touched: marked.length > 0 && touched.every(Boolean),
