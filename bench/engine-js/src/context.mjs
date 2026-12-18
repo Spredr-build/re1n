@@ -43,7 +43,7 @@ function trimRows(text, query, path, say, most = 6) {
  * A task's searches leave out the pieces it was already shown (DIAGNOSTICO.md §3).
  */
 export function createRein(store, { purpose = '', budget = 2000, whole = budget, pieces = null, extraTools = [], listPaths = false, compactTools = false, trimTables = false, oneTool = true, rulesByNumber = true, spread = 1 } = {}) {
-  const say = WORDS[store.lang] ?? WORDS.es;
+  const say = WORDS[store.lang] ?? WORDS.en;
   const byPath = new Map(store.docs.map((doc) => [doc.path, doc]));
   const parts = chunk(store.docs);
   const cost = new Map(parts.map((part) => [part.id, tokensOf(part.text)]));

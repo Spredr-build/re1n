@@ -10,8 +10,8 @@ import { compile, saveStore } from '../src/index.mjs';
 test('serves a store over stdio and keeps memory on disk', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'rein-'));
   const docs = [{ path: 'envios.md', text: '# Envíos\n\nQuito: $ 41.000 COP. Lima: $ 38.000 COP.' }];
-  const ask = async (system, content, { schema } = {}) => (schema ? { rules: [{ id: 'R1', topics: ['envio', 'impuestos'] }] } : system.includes('Escribe de 5') ? '¿Cuánto cuesta mandar a Quito?' : 'Tarifas de envío por ciudad.');
-  saveStore(await compile({ docs, rules: [{ id: 'R1', text: 'Para envíos fuera de Colombia, aclara los impuestos.' }], ask }), dir);
+  const ask = async (system, content, { schema } = {}) => (schema ? { rules: [{ id: 'R1', topics: ['envío', 'impuestos'] }] } : system.includes('Escribe de 5') ? '¿Cuánto cuesta mandar a Quito?' : 'Tarifas de envío por ciudad.');
+  saveStore(await compile({ docs, rules: [{ id: 'R1', text: 'Para envíos fuera de Colombia, aclara los impuestos.' }], ask, lang: 'es' }), dir);
   const child = spawn(process.execPath, [new URL('../bin/rein.mjs', import.meta.url).pathname, 'mcp', '--store', dir], { env: { ...process.env, ANTHROPIC_API_KEY: '' } });
   const replies = new Map();
   let buffer = '';

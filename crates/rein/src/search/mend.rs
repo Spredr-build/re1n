@@ -1,19 +1,14 @@
-//! A word of a query the index does not have is read as the words it has one letter away, as a hurried hand types
-//! them: one left out, one put in beside the same key or one next to it, one changed for a key next to it, or two side
-//! by side swapped. «tpye» finds «type» instead of being dropped, and the task is told; «paso» does not find «caso»,
-//! since «p» and «c» are far apart.
+//! A word of a query the index does not have is read as the words it has one letter away: one left out, one put in,
+//! one changed for another, or two side by side swapped. «tpye» finds «type» instead of being dropped, and the task is
+//! told. Rein knows no keyboard and no alphabet: a word is mended with the letters the index's own words are written
+//! with, in the same stretches of Unicode as its own (Latin, Cyrillic, Greek, Arabic alike).
 //!
 //! Only a word some text says beside the rarest words of the query the index has, as many of them as it takes for
 //! chance alone not to put them all in one text: a mistyped word of a request is one of the files' own, said with the
-//! rest of the request. A real word the files do not have is one letter from others by chance («alta» from «atla»),
+//! rest of the request. A real word the files do not have is one letter from others by chance («paso» from «caso»),
 //! and those are seldom said beside it; read in its place, they would tell the task something false and pull up texts
 //! about something else. When the rarest word is common too («annual», for «pzrameterized»), the next rarest is
 //! asked for as well, and the next, until chance could not explain them all together.
-//!
-//! The keys are known only for the letters of a Latin keyboard. A word in other letters (Cyrillic, Greek, Arabic) is
-//! mended with the letters the index's own words are written with in the same stretch of Unicode as it, a change or a
-//! letter left out at any key: Rein knows no other keyboard, and the rule of the words beside it is what keeps a real
-//! word from being read as another.
 
 use std::borrow::Cow;
 use std::collections::BTreeSet;
@@ -27,45 +22,9 @@ const MEND_MOST: usize = 4;
 /// From this many texts on, two words said together by chance are told apart from two said together by meaning. In a
 /// store of a few files every two words meet by chance, and a reading stands on the slip alone.
 const CHANCE_FROM: usize = 1_000;
-/// The letters a word of the Latin alphabet is mended with: the index keeps those words folded to these.
-const LETTERS: &str = "abcdefghijklmnopqrstuvwxyz0123456789";
-/// The keys of a keyboard, row by row; each row sits half a key to the right of the one above.
-const ROWS: [&str; 4] = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"];
 /// A letter is mended with the letters of the index in its stretch of Unicode: the code points that share all but the
 /// last eight bits (Cyrillic is 0x400 to 0x4FF, Greek 0x370 to 0x3FF, Arabic 0x600 to 0x6FF).
 const STRETCH_BITS: u32 = 8;
-
-/// Where a key is: its row, and its place in the row; none for a letter no keyboard Rein knows has.
-fn key(letter: char) -> Option<(usize, usize)> {
-    ROWS.iter().enumerate().find_map(|(row, keys)| keys.chars().position(|key| key == letter).map(|place| (row, place)))
-}
-
-/// Whether two keys touch: side by side on a row, or on the row above or below, which sit half a key off. Two letters
-/// whose keys Rein does not know might touch.
-fn touching(one: char, other: char) -> bool {
-    let (Some((row, place)), Some((other_row, other_place))) = (key(one), key(other)) else {
-        return key(one).is_none() || key(other).is_none();
-    };
-    if other_row == row {
-        place.abs_diff(other_place) == 1
-    } else if other_row + 1 == row {
-        other_place == place || other_place == place + 1
-    } else if row + 1 == other_row {
-        other_place + 1 == place || other_place == place
-    } else {
-        false
-    }
-}
-
-/// Whether the letter at `at` of a typed word is one a hurried hand puts in: the same key as a letter beside it
-/// pressed twice, or one next to it.
-fn put_in(typed: &[char], at: usize) -> bool {
-    [at.checked_sub(1), Some(at + 1)]
-        .into_iter()
-        .flatten()
-        .filter_map(|other| typed.get(other))
-        .any(|&other| other == typed[at] || touching(other, typed[at]))
-}
 
 /// Where the reading of a word's postings stands: how far into them, and the last text read there.
 pub(super) struct Reading<'a> {
@@ -87,14 +46,14 @@ pub struct Mended {
 
 impl Bm25 {
     /// The words the index has one letter away from `term`, which it does not have, and that some text says beside
-    /// enough of the words `beside`, the query's others rarest first; none for a short word, or one with a letter no
-    /// word of the index has.
+    /// enough of the words `beside`, the query's others rarest first; none for a short word. A letter no word of the
+    /// index has can still be the one put in.
     pub(super) fn near(&self, term: &str, beside: &[usize]) -> Vec<usize> {
         let typed: Vec<char> = term.chars().collect();
-        let letters = self.letters_for(&typed);
-        if typed.len() < MEND_FROM || !typed.iter().all(|letter| letters.contains(letter)) {
+        if typed.len() < MEND_FROM {
             return Vec::new();
         }
+        let letters = self.letters_for(&typed);
         let mut found: Vec<usize> = Vec::new();
         let mut candidate: Vec<char> = Vec::with_capacity(typed.len() + 1);
         let mut spelled = String::with_capacity(term.len() + 4);
@@ -114,14 +73,12 @@ impl Bm25 {
                 candidate.swap(at, at + 1);
                 look(&candidate);
             }
-            if put_in(&typed, at) {
-                candidate.clear();
-                candidate.extend_from_slice(&typed[..at]);
-                candidate.extend_from_slice(&typed[at + 1..]);
-                look(&candidate);
-            }
+            candidate.clear();
+            candidate.extend_from_slice(&typed[..at]);
+            candidate.extend_from_slice(&typed[at + 1..]);
+            look(&candidate);
             for &letter in &letters {
-                if letter != typed[at] && touching(letter, typed[at]) {
+                if letter != typed[at] {
                     candidate.clear();
                     candidate.extend_from_slice(&typed);
                     candidate[at] = letter;
@@ -146,23 +103,16 @@ impl Bm25 {
             .collect()
     }
 
-    /// The letters a typed word is mended with: a word of the Latin alphabet with that alphabet's, as the index folds
-    /// it; any other with the letters of the index's words in the stretches of Unicode of its own letters, and the
-    /// digits.
+    /// The letters a typed word is mended with: the ones the index's words are written with, in the stretches of
+    /// Unicode of its own letters.
     fn letters_for(&self, typed: &[char]) -> Vec<char> {
-        if typed.iter().all(|letter| LETTERS.contains(*letter)) {
-            return LETTERS.chars().collect();
-        }
         let stretch = |letter: char| u32::from(letter) >> STRETCH_BITS;
         let index = self.letters.get_or_init(|| {
             let vocabulary = self.vocabulary.text(0..self.vocabulary.len());
-            let letters: BTreeSet<char> = vocabulary.chars().filter(|letter| !letter.is_ascii()).collect();
+            let letters: BTreeSet<char> = vocabulary.chars().collect();
             letters.into_iter().collect()
         });
-        let mut letters: Vec<char> = LETTERS.chars().filter(char::is_ascii_digit).collect();
-        letters
-            .extend(index.iter().copied().filter(|&letter| typed.iter().any(|&own| stretch(own) == stretch(letter))));
-        letters
+        index.iter().copied().filter(|&letter| typed.iter().any(|&own| stretch(own) == stretch(letter))).collect()
     }
 
     /// The words of the request a word one letter away must be said beside: the rarest first, as many as it takes for
@@ -266,20 +216,19 @@ mod tests {
     }
 
     #[test]
-    fn reads_only_the_slips_of_a_hurried_hand() {
-        let search = Bm25::new(["a cart of the thing", "the step to walk"]);
+    fn reads_any_slip_of_one_letter_in_any_alphabet() {
+        let search = Bm25::new(["a cart of the thing", "the step to walk", "ёлка и собака"]);
         let words = |term: &str| {
             search.near(term, &[]).into_iter().map(|word| search.word(word).into_owned()).collect::<Vec<_>>()
         };
-        // «p» and «c» are far apart: «part» is not «cart» mistyped
-        assert_eq!(words("part"), Vec::<String>::new());
-        // «x» is next to «c», and «ccart» presses it twice
-        assert_eq!(words("xart"), ["cart"]);
+        // no keyboard: any letter changed, put in or left out
+        assert_eq!(words("part"), ["cart"]);
         assert_eq!(words("ccart"), ["cart"]);
-        // a letter left out may be any
         assert_eq!(words("thng"), ["thing"]);
-        // a letter put in far from its neighbours is not a slip
-        assert_eq!(words("stepq"), Vec::<String>::new());
+        assert_eq!(words("stepq"), ["step"]);
+        // any alphabet, and a mark is a letter of its own: «елка» is «ёлка» one letter away
+        assert_eq!(words("собвка"), ["собака"]);
+        assert_eq!(words("елка"), ["ёлка"]);
     }
 
     #[test]

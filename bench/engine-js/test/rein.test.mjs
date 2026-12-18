@@ -32,25 +32,25 @@ test('cuts tables keeping their header, and prose in paragraphs', () => {
 
 test('compiles notes, questions and rule topics; compiling again only asks about what changed', async () => {
   const { ask, log } = fakeAsk();
-  const store = await compile({ docs: DOCS, rules: RULES, ask });
+  const store = await compile({ docs: DOCS, rules: RULES, ask, lang: 'es' });
   assert.equal(store.docs.length, 3);
   assert.deepEqual(store.rules.find((rule) => rule.id === 'R1').topics, ['stock', 'unidades']);
   assert.deepEqual(store.rules.find((rule) => rule.id === 'R2').topics, []);
   const before = log.length;
   const changed = [...DOCS.slice(0, 2), { ...DOCS[2], text: `${DOCS[2].text}\n| AH-2 | Lijadora | $ 1 COP | 3 |` }];
-  const again = await compile({ docs: changed, rules: RULES, ask, previous: store });
+  const again = await compile({ docs: changed, rules: RULES, ask, previous: store, lang: 'es' });
   assert.equal(log.length - before, 2, 'only the changed file is asked about: its note and its questions');
   assert.equal(again.docs[0].note, store.docs[0].note);
 });
 
 test('the search finds a file by the questions it answers, in other words', async () => {
-  const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask });
+  const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask, lang: 'es' });
   const found = createRein(store).search('¿cuándo me devuelven la plata?', 1);
   assert.equal(found[0].path, 'politicas/devoluciones.md');
 });
 
 test('the context groups pieces under their file note and recalls the rule the data touches', async () => {
-  const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask });
+  const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask, lang: 'es' });
   const built = createRein(store, { purpose: 'Eres el agente.', listPaths: true, trimTables: false, oneTool: false, rulesByNumber: false }).context({ request: '¿Precio del taladro TX-405?' });
   assert.match(built.prefix, /Nunca digas cuántas unidades/);
   assert.match(built.prefix, /catalogo\/herramientas\.md/);
@@ -63,19 +63,19 @@ test('memory: notes with their days until consolidated, then what is true today'
   const memory = emptyMemory();
   remember(memory, 'Ana', 'Vive en Lima.', '2025-03-02');
   remember(memory, 'Ana', 'Se mudó a Quito.', '2026-09-15');
-  assert.match(recallSubject(memory, 'Ana'), /\(2026-09-15\) Se mudó a Quito/);
+  assert.match(recallSubject(memory, 'Ana', 'es'), /\(2026-09-15\) Se mudó a Quito/);
   let asked = 0;
   const ask = async () => { asked += 1; return '- Vive en Quito. (desde 2026-09-15)'; };
-  await consolidate(memory, 'Ana', { ask, today: '2026-12-03' });
-  await consolidate(memory, 'Ana', { ask, today: '2026-12-03' });
+  await consolidate(memory, 'Ana', { ask, today: '2026-12-03', lang: 'es' });
+  await consolidate(memory, 'Ana', { ask, today: '2026-12-03', lang: 'es' });
   assert.equal(asked, 1, 'unchanged notes are not consolidated again');
-  assert.match(recallSubject(memory, 'Ana'), /compilado de tus notas/);
+  assert.match(recallSubject(memory, 'Ana', 'es'), /compilado de tus notas/);
   remember(memory, 'Ana', 'Prefiere WhatsApp.', '2026-12-03');
-  assert.match(recallSubject(memory, 'Ana'), /Tus notas/, 'a new note makes the consolidated text stale');
+  assert.match(recallSubject(memory, 'Ana', 'es'), /Tus notas/, 'a new note makes the consolidated text stale');
 });
 
 test('the MCP server answers initialize, lists its tools and calls them', async () => {
-  const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask });
+  const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask, lang: 'es' });
   const server = createServer({ store, memory: emptyMemory() });
   const init = await server.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } });
   assert.equal(init.result.serverInfo.name, 'rein');
@@ -88,7 +88,7 @@ test('the MCP server answers initialize, lists its tools and calls them', async 
 
 test('v5 options: no paths in the prefix, compact tools, and tables trimmed to the rows that touch the query', async () => {
   const table = ['# Catálogo', '', '| SKU | Producto | Precio |', '|---|---|---|', ...Array.from({ length: 8 }, (_, index) => `| AH-${index} | Lijadora ${index} | $ ${index}0.000 COP |`), '| AH-9 | Taladro TX-405 | $ 319.900 COP |'].join('\n');
-  const store = await compile({ docs: [{ path: 'catalogo.md', text: table }], rules: RULES, ask: fakeAsk().ask });
+  const store = await compile({ docs: [{ path: 'catalogo.md', text: table }], rules: RULES, ask: fakeAsk().ask, lang: 'es' });
   const horse4Form = createRein(store, { whole: 0, listPaths: true, trimTables: false, oneTool: false, rulesByNumber: false }).context({ request: '¿Precio del taladro TX-405?' });
   const lean = createRein(store, { whole: 0, listPaths: false, compactTools: true, trimTables: true, oneTool: false, rulesByNumber: false }).context({ request: '¿Precio del taladro TX-405?' });
   assert.match(horse4Form.prefix, /catalogo\.md/);
@@ -101,18 +101,19 @@ test('v5 options: no paths in the prefix, compact tools, and tables trimmed to t
 });
 
 test('the defaults keep horse-6\'s tool and rules: one tool that searches or reads, and rules recalled by number', async () => {
-  const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask });
+  const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask, lang: 'es' });
   const built = createRein(store).context({ request: '¿Precio del taladro TX-405?' });
   assert.deepEqual(built.tools.map((tool) => tool.name), ['knowledge']);
   assert.match(built.prefix, /1\. Nunca digas cuántas unidades/);
   assert.match(built.first, /Recuerda tu regla 1 para estos datos\./);
   assert.doesNotMatch(built.first, /Recuerda, para estos datos: Nunca/);
-  assert.match(built.run('knowledge', { query: 'devoluciones reembolso' }), /devoluciones/);
+  // the store fits, so it was read whole: a search finds only what is already above
+  assert.match(built.run('knowledge', { query: 'devoluciones reembolso' }), /ya está más arriba/);
   assert.match(built.run('knowledge', { path: 'politicas/devoluciones.md' }), /45 días/);
 });
 
 test('0.2: a store that fits in the budget is read whole; one that does not, in the best pieces that fit', async () => {
-  const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask });
+  const store = await compile({ docs: DOCS, rules: RULES, ask: fakeAsk().ask, lang: 'es' });
   const small = createRein(store).context({ request: '¿Precio del taladro?' });
   assert.equal(small.whole, true);
   for (const doc of DOCS) assert.ok(small.first.includes(doc.text.split('\n').pop()), `${doc.path} is in whole`);

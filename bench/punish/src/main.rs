@@ -2,7 +2,7 @@
 //! so every miss is told by its cause. With Rein's defaults, as spredr's server opens a store. No model; nothing leaves
 //! the machine.
 //!
-//!   punish <folder> [--budget=N] [--around=N] [--seed=N] [--alike=N] [--cover=share] [--out=results.json] [--dump=cases.jsonl]
+//!   punish <folder> [--budget=N] [--around=N] [--seed=N] [--search=every|adaptive] [--alike=N] [--cover=share] [--out=results.json] [--dump=cases.jsonl]
 //!         [--show=case] [--words=list.txt,other.txt] [--cases=dump.jsonl] [--meaning=near.tsv]
 //!
 //! The store is every Markdown and code file under <folder> (the ambiguity bench's folder left out), plus what the
@@ -170,7 +170,7 @@ fn table(path: String) -> BTreeMap<String, Vec<String>> {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let folder = args.get(1).expect("punish <folder> [--budget=N] [--around=N] [--seed=N] [--out=…] [--dump=…]");
+    let folder = args.get(1).expect("punish <folder> [--budget=N] [--around=N] [--seed=N] [--search=every|adaptive] [--out=…] [--dump=…]");
     let flag = |name: &str| args.iter().find_map(|arg| arg.strip_prefix(name)).map(str::to_owned);
     let number = |name: &str| flag(name).map(|value| value.parse::<usize>().expect("a number"));
 
@@ -186,6 +186,16 @@ fn main() {
         cases = std::fs::read_to_string(path).expect("a dump").lines().map(asked).collect();
     }
     let known: HashSet<String> = files.iter().map(|file| file.path.clone()).collect();
+    // the store is built here, from the words as this Rein reads them: cases dumped by another Rein may name files this
+    // store never made (the dated versions, the copies), and then every one of them would fail without a word
+    let missing: Vec<&String> =
+        cases.iter().flat_map(|case| case.expect.iter().chain(&case.old)).filter(|path| !known.contains(*path)).collect();
+    assert!(
+        missing.is_empty(),
+        "{} files the cases name are not in this store (first: {}): the cases were dumped by a Rein that reads words otherwise",
+        missing.len(),
+        missing[0]
+    );
     let mib = files.iter().map(|file| file.text.len()).sum::<usize>() as f64 / 1_048_576.0;
     let store =
         Store::uncompiled(files, Vec::new(), "es").with_meaning(flag("--meaning=").map(table).unwrap_or_default());
@@ -198,6 +208,7 @@ fn main() {
         around: number("--around=").unwrap_or(base.around),
         alike: number("--alike=").unwrap_or(base.alike),
         cover: flag("--cover=").map_or(base.cover, |value| value.parse().expect("a share")),
+        search: flag("--search=").map_or(base.search, |name| name.parse().expect("every or adaptive")),
         ..base
     };
     let started = Instant::now();

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Rein's command line.
-//   rein compile <folder> [--store .rein] [--rules rules.md] [--lang es] [--model claude-haiku-5-5]
+//   rein compile <folder> [--store .rein] [--rules rules.md] [--lang en|es] [--model claude-haiku-5-5]
 //       compiles every .md and .txt file under <folder> (and the rules, one per line, «!» first = always) into the store;
 //       only what changed is asked again
 //   rein context "<request>" [--subject name] [--store .rein]    prints what a task would read before thinking
@@ -37,7 +37,7 @@ if (command === 'compile') {
   const rules = rulesFile ? readFileSync(rulesFile, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean).map((line, index) => ({ id: `R${index + 1}`, text: line.replace(/^!\s*/, ''), always: line.startsWith('!') })) : [];
   const { anthropicAsk } = await import('../src/anthropic.mjs');
   const { ask, bill } = await anthropicAsk({ model: flag('model', 'claude-haiku-5-5') });
-  const store = await compile({ docs, rules, ask, lang: flag('lang', 'es'), previous: loadStore(dir) });
+  const store = await compile({ docs, rules, ask, lang: flag('lang') ?? undefined, previous: loadStore(dir) });
   saveStore(store, dir);
   console.log(`${docs.length} files, ${rules.length} rules → ${dir}/store.json · ${bill.calls} calls to the model · $${bill.dollars.toFixed(4)}`);
 } else if (command === 'context') {

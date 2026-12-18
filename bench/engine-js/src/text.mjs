@@ -1,34 +1,24 @@
-// Words as the search and the rule triggers read them: no accents, lower case, small words dropped, plurals folded.
-// Any script: words are runs of letters and digits in any alphabet; scripts written without spaces (Chinese, Japanese,
-// Korean, Thai) are read as overlapping pairs of characters; code names are split where their case changes
-// (`getUserName` says get, user, name). Spanish and English stop words, since Rein ships texts in both.
+// Words as the search and the rule triggers read them: lower case, in one Unicode form (NFC). Rein knows no language:
+// it drops no word, folds no ending and keeps every mark a letter carries. Any script: words are runs of letters and
+// digits in any alphabet; scripts written without spaces (Chinese, Japanese, Thai, Lao, Khmer, Myanmar; Korean too) are
+// read as overlapping pairs of characters; code names are split where their case changes (`getUserName` says get,
+// user, name). Until 11 December 2026 this engine dropped Spanish and English stop words, folded plurals and removed
+// accents; every number measured before then is reproduced at commit 0758ed6.
 
-const STOP = new Set(('a al ante con de del el en es la las lo los me mi mis o para por que se si su sus un una uno y yo tu te le les como cual cuanto cuantos hay ya hace '
-  + 'the a an and or of to in on for is are was were be it this that with as at by from my your our their do does how what which').split(' '));
+const UNSPACED_CLASS = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Script=Thai}\\p{Script=Lao}\\p{Script=Khmer}\\p{Script=Myanmar}';
+const UNSPACED = new RegExp(`[${UNSPACED_CLASS}]`, 'u');
+const RUN = new RegExp(`[${UNSPACED_CLASS}]+|[\\p{L}\\p{N}]+`, 'gu');
 
-const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
-const RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]+|[\p{L}\p{N}]+/gu;
-
-export const plain = (text) => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase();
+export const plain = (text) => String(text).normalize('NFC').toLowerCase();
 
 const pairs = (run) => (run.length < 2 ? [run] : Array.from({ length: run.length - 1 }, (_, index) => run.slice(index, index + 2)));
-// One word in the singular, as far as its end says: an «s» goes (not the second of «ss»), then an «e» left after the
-// letters a plural takes «es» after (papeles → papel, matches → match), so cliente and clientes are one word too.
-const AFTER_ES = /(?:[lnrdsxzjy]|ch|sh)e$/;
-const fold = (word) => {
-  const single = (one) => one.length > 3 && one.endsWith('s') && !one.endsWith('ss');
-  const one = single(word) ? word.slice(0, -1) : word;
-  if (!(one.length > 3 && AFTER_ES.test(one))) return one;
-  const stem = one.slice(0, -1);
-  return single(stem) ? stem.slice(0, -1) : stem;
-};
 const runs = (text) => plain(String(text).replace(/(\p{Ll}|\p{N})(\p{Lu})/gu, '$1 $2')).match(RUN) ?? [];
 
-/** The words a text says, as the search compares them. */
-export const words = (text) => runs(text).flatMap((run) => (UNSPACED.test(run) ? pairs(run) : STOP.has(run) ? [] : [fold(run)]));
+/** The words a text says, as the search compares them: every one, as written but in lower case. */
+export const words = (text) => runs(text).flatMap((run) => (UNSPACED.test(run) ? pairs(run) : [run]));
 
-/** Every word as written, small ones too: «¿Hay?» says «hay». */
-export const tokens = (text) => runs(text).flatMap((run) => (UNSPACED.test(run) ? pairs(run) : [run]));
+/** The same as `words`, kept for callers of the measured API. */
+export const tokens = words;
 
 /** About how many tokens a text costs a model: a character each in the unspaced scripts, four characters elsewhere. */
 export function tokensOf(text) {

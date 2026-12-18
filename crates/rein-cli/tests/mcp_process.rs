@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 
 const STORE: &str = r##"{"version":1,"lang":"es","noteWords":12,"compiledAt":"2026-12-03T00:00:00.000Z","asked":3,
 "docs":[{"path":"envios.md","hash":"","text":"# Envíos\n\nQuito: $ 41.000 COP. Lima: $ 38.000 COP.","note":"Tarifas de envío por ciudad.","questions":"¿Cuánto cuesta mandar a Quito?"}],
-"rules":[{"id":"R1","text":"Para envíos fuera de Colombia, aclara los impuestos.","always":false,"hash":"","topics":["envio","impuestos"]}]}"##;
+"rules":[{"id":"R1","text":"Para envíos fuera de Colombia, aclara los impuestos.","always":false,"hash":"","topics":["envío","impuestos"]}]}"##;
 
 struct Scratch(PathBuf);
 

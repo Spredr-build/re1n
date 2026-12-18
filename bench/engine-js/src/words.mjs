@@ -5,7 +5,7 @@ export const WORDS = {
   es: {
     note: (most) => `Escribes el índice de un conjunto de documentos. Para el documento que te dan, escribe UN renglón de máximo ${most} palabras que diga qué contiene y qué preguntas responde. Si es una lista, una tabla o datos, nombra qué clase de registros tiene. Si el documento dice o deja ver que algo ya no vale, dilo. Responde solo el renglón.`,
     questions: 'Te dan un documento. Escribe de 5 a 10 preguntas cortas que alguien que lo usa haría y que este documento responde, con otras palabras, no con las del documento. Una por línea, sin numerar.',
-    topics: 'Te dan las reglas que alguien le puso a su agente. Para cada regla, escribe de 3 a 8 palabras sueltas, en minúsculas y sin tildes, que nombren los datos o temas a los que se aplica, tal como aparecerían en un documento o en un dato. Usa solo el texto de la regla.',
+    topics: 'Te dan las reglas que alguien le puso a su agente. Para cada regla, escribe de 3 a 8 palabras sueltas, en minúsculas, que nombren los datos o temas a los que se aplica, tal como aparecerían en un documento o en un dato. Usa solo el texto de la regla.',
     consolidate: (today) => `Te dan las notas que un agente guardó sobre alguien, cada una con el día en que se anotó. Escribe lo que es cierto hoy (${today}): una línea por dato, empezando con «- », con «(desde AAAA-MM-DD)» al final. Si una nota más nueva reemplaza a una vieja, quédate solo con la nueva. No inventes nada.`,
     file: 'Archivo',
     rules: 'Reglas que tu dueño te dio (síguelas siempre):',

@@ -973,7 +973,7 @@ pub fn build(files: &mut Vec<File>, seed: u64, pools: &[Vec<String>]) -> Vec<Cas
     // the words as the files write them, to say a word in the other number only as the store itself does
     let written: HashSet<String> = files
         .iter()
-        .flat_map(|file| rein::tokens(&file.text))
+        .flat_map(|file| rein::words(&file.text))
         .filter(|token| token.chars().count() >= 3 && token.chars().all(char::is_alphabetic))
         .collect();
     let mut numbers = 0;

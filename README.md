@@ -95,9 +95,11 @@ reading 2.9 % of it.
 ```
 
 **The search** is BM25 over each piece. It also reads, alongside the piece, its file's compiled note and the questions
-the file answers. That is how «when do I get my money back?» finds «refund» without embeddings. A mistyped word is
-read as the word one letter away when a text says it with the rest of the request, and a store can carry a table of
-words near in meaning.
+the file answers. That is how «when do I get my money back?» finds «refund» without embeddings. Rein knows no
+language: it drops no word, folds no plural and keeps every accent, so any language and any alphabet is read the same
+way. A mistyped word is read as the word one letter away when a text says it with the rest of the request, with the
+letters the store's own words use and no keyboard assumed. A store that wants a word read as another (a plural, a
+synonym, a word without its accent) carries a table of words near in meaning.
 
 **The pieces** are at most about 900 characters whatever the text's shape: rows (markdown, CSV, TSV, aligned
 columns) in runs that repeat the header, code and dialogue in whole lines, prose in sentences, and anything still too
@@ -276,7 +278,7 @@ as the texts in memory. 16 GiB of generated support tickets run in a 7.8 GiB pea
 tickets, 48.0 ms. Every text that says a word of the request is scored, and those texts grow with the store.
 `search: Search::Adaptive` scores only the texts the request's rare words find (said by 1 % of the texts or fewer),
 plus the words none of those say, and scores them exactly as reading every word does: the same requests found their
-answer (Wikipedia: 96 % by a phrase of the article, 82.5 % by its topic), at 6.6 ms on Wikipedia and 2.0 ms on tickets.
+article (Wikipedia: 96 % asked by a phrase of it, 82.5 % by its topic), at 6.6 ms on Wikipedia and 2.0 ms on tickets.
 A request with no rare word is read whole, so the slowest requests barely change (p95 on Wikipedia 39 → 29 ms). It is
 an option, not the default. Measured without a model, on one machine (AMD Ryzen 7 7700X, 29 GB).
 
@@ -343,7 +345,9 @@ the Rust tests hold Rein to it where the two still agree. Matching took two thin
 JavaScript counts them, and V8's logarithm instead of the system's, which differs in the last bit often enough to swap
 two pieces with the same score. Rein in Rust has since gone further: mistyped words, a table of words near in meaning,
 `cover`, `twins` and `alike`. On the full parity set (the 135 LongBench v2 contexts and the 55 store tasks at three
-sizes, 662 contexts), 417 now differ. The figures in this README come from Rein in Rust.
+sizes, 662 contexts), 417 now differ. The figures in this README come from Rein in Rust, measured before 11 December
+2026, when both engines stopped dropping Spanish and English stop words, folding plurals and removing accents: they are
+reproduced at commit 0758ed6.
 
 ## Repository
 

@@ -6,10 +6,9 @@ use crate::ask::{Ask, AskError};
 use crate::clock;
 use crate::lang::Lang;
 use crate::store::{Doc, File, Rule, RuleSource, STORE_VERSION, Store, digest};
-use crate::text::{is_space, trim};
+use crate::text::{is_space, plain, trim};
 use serde_json::{Value, json};
 use std::collections::HashMap;
-use unicode_normalization::UnicodeNormalization;
 
 const CONTENT_MOST: usize = 60_000;
 /// How many words a note is asked to have.
@@ -29,7 +28,7 @@ pub struct Compile<'a> {
 
 impl<'a> Compile<'a> {
     pub fn new(docs: &'a [File]) -> Self {
-        Self { docs, rules: &[], lang: Lang::Es, note_words: NOTE_WORDS, previous: None }
+        Self { docs, rules: &[], lang: Lang::En, note_words: NOTE_WORDS, previous: None }
     }
 
     #[must_use]
@@ -98,7 +97,7 @@ impl<'a> Compile<'a> {
             asked += 1;
             for one in answer["rules"].as_array().into_iter().flatten() {
                 let (Some(id), Some(words)) = (one["id"].as_str(), one["topics"].as_array()) else { continue };
-                topics.insert(id.to_owned(), words.iter().filter_map(Value::as_str).map(bare).collect());
+                topics.insert(id.to_owned(), words.iter().filter_map(Value::as_str).map(plain).collect());
             }
         }
         let rules = self
@@ -186,10 +185,6 @@ fn one_line(text: &str) -> String {
         }
     }
     trim(&out).to_owned()
-}
-
-fn bare(word: &str) -> String {
-    word.to_lowercase().nfd().filter(|c| !('\u{300}'..='\u{36F}').contains(c)).collect()
 }
 
 fn topics_schema() -> Value {

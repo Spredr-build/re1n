@@ -56,7 +56,7 @@ impl Ask for Fake {
 }
 
 fn compiled() -> Store {
-    Compile::new(&docs()).rules(&rules()).run(&mut Fake::default()).expect("the fake never fails")
+    Compile::new(&docs()).rules(&rules()).lang(Lang::Es).run(&mut Fake::default()).expect("the fake never fails")
 }
 
 #[test]
@@ -70,7 +70,7 @@ fn cuts_tables_keeping_their_header() {
 #[test]
 fn compiling_again_asks_only_about_what_changed() {
     let mut fake = Fake::default();
-    let store = Compile::new(&docs()).rules(&rules()).run(&mut fake).unwrap();
+    let store = Compile::new(&docs()).rules(&rules()).lang(Lang::Es).run(&mut fake).unwrap();
     assert_eq!(store.docs.len(), 3);
     assert_eq!(store.rules[0].topics, ["stock", "unidades"]);
     assert_eq!(store.rules[1].topics, Vec::<String>::new());
@@ -78,7 +78,7 @@ fn compiling_again_asks_only_about_what_changed() {
     let before = fake.asked;
     let mut changed = docs();
     changed[2].text.push_str("\n| AH-2 | Lijadora | $ 1 COP | 3 |");
-    let again = Compile::new(&changed).rules(&rules()).previous(Some(&store)).run(&mut fake).unwrap();
+    let again = Compile::new(&changed).rules(&rules()).lang(Lang::Es).previous(Some(&store)).run(&mut fake).unwrap();
     assert_eq!(fake.asked - before, 2, "only the changed file is asked about: its note and its questions");
     assert_eq!(again.docs[0].note, store.docs[0].note);
 }
@@ -144,7 +144,11 @@ fn lean_options_trim_tables_to_the_rows_that_touch_the_query() {
         "# Catálogo\n\n| SKU | Producto | Precio |\n|---|---|---|\n{}\n| AH-9 | Taladro TX-405 | $ 319.900 COP |",
         rows.join("\n")
     );
-    let store = Compile::new(&[File::new("catalogo.md", table)]).rules(&rules()).run(&mut Fake::default()).unwrap();
+    let store = Compile::new(&[File::new("catalogo.md", table)])
+        .rules(&rules())
+        .lang(Lang::Es)
+        .run(&mut Fake::default())
+        .unwrap();
     let base = Options { whole: Some(0), one_tool: false, rules_by_number: false, ..Options::default() };
     let full = Rein::new(store.clone(), Options { list_paths: true, ..base.clone() });
     let lean = Rein::new(store, Options { compact_tools: true, trim_tables: true, ..base });
@@ -258,7 +262,7 @@ impl Ask for Rambling {
 
 #[test]
 fn a_note_never_runs_past_eight_times_the_words_asked_for() {
-    let store = Compile::new(&docs()).run(&mut Rambling).unwrap();
+    let store = Compile::new(&docs()).lang(Lang::Es).run(&mut Rambling).unwrap();
     assert!(store.docs.iter().all(|doc| doc.note.split(' ').count() == 12 * 8));
 }
 
@@ -275,7 +279,8 @@ fn an_index_written_once_is_read_back_and_answers_the_same() {
 
     let mut changed = docs();
     changed[0].text.push_str(" Electrodomésticos: 30 días.");
-    let other = Compile::new(&changed).rules(&rules()).previous(Some(&store)).run(&mut Fake::default()).unwrap();
+    let other =
+        Compile::new(&changed).rules(&rules()).lang(Lang::Es).previous(Some(&store)).run(&mut Fake::default()).unwrap();
     let stale: rein::Index = serde_json::from_str(&written).unwrap();
     assert!(!stale.fits(&other), "an index of another store is not trusted");
     let rebuilt = Rein::with_index(other.clone(), stale, Options::default());
@@ -453,28 +458,14 @@ fn puts_the_newer_version_first() {
 }
 
 #[test]
-fn reads_a_word_and_its_plural_as_one() {
-    for (single, plural) in [
-        ("cliente", "clientes"),
-        ("papel", "papeles"),
-        ("ciudad", "ciudades"),
-        ("mes", "meses"),
-        ("file", "files"),
-        ("type", "types"),
-        ("match", "matches"),
-        ("class", "classes"),
-        ("box", "boxes"),
-        ("status", "statuses"),
-        ("alias", "aliases"),
-        ("país", "países"),
-        ("house", "houses"),
-        ("database", "databases"),
-        ("bus", "buses"),
-        ("process", "processes"),
-    ] {
-        assert_eq!(words(single), words(plural), "{single} and {plural}");
-    }
-    assert_ne!(words("cliente"), words("client"));
+fn reads_every_word_as_written_whatever_its_language() {
+    // no word is dropped, no ending folded, no mark taken off: Rein knows no language
+    assert_eq!(words("The clientes de Quito"), ["the", "clientes", "de", "quito"]);
+    assert_ne!(words("cliente"), words("clientes"));
+    assert_ne!(words("año"), words("ano"));
+    assert_ne!(words("йод"), words("иод"));
+    // one Unicode form: a letter typed whole or as a letter and its mark is one
+    assert_eq!(words("ac\u{327}a\u{303}o"), words("ação"));
 }
 
 /// Two files that say «control», «select» and «agents», one of them beside «disease»; the short one ranks first.
@@ -505,8 +496,7 @@ fn reads_a_word_no_file_says_by_its_meaning_where_the_rest_of_the_request_is_sai
     let bare = english(store.clone()).context(request).first;
     assert!(!bare.contains("searched as") && bare.find("[desk.md]") < bare.find("[cdc.md]"), "{bare}");
     let read = english(store.clone().with_meaning(table.clone())).context(request).first;
-    // the near word is named as the index keeps it, folded: «disease» is «disea»
-    assert!(read.contains("«enfermedad» is in none of your files: searched as «disea»."), "{read}");
+    assert!(read.contains("«enfermedad» is in none of your files: searched as «disease»."), "{read}");
     assert!(read.find("[cdc.md]") < read.find("[desk.md]"), "the file that says it all comes first: {read}");
 
     // no file says the rest of the request together: the word is not out of place, and is not read

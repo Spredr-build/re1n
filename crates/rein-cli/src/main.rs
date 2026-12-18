@@ -1,7 +1,7 @@
 //! Rein's command line.
 //!
 //! ```text
-//! rein compile <folder> [--store .rein] [--rules rules.md] [--lang es] [--model claude-haiku-5-5]
+//! rein compile <folder> [--store .rein] [--rules rules.md] [--lang en|es] [--model claude-haiku-5-5]
 //! rein context "<request>" [--subject name] [--store .rein]
 //! rein serve [--store .rein]       for the harness that calls the model (--store -: no store, only what it opens)
 //! rein mcp [--store .rein]         for an MCP client
@@ -69,7 +69,7 @@ fn compile(args: &Args, dir: &Path) -> Result<(), String> {
     let previous = files::load_store(dir).map_err(|error| error.to_string())?;
     let compile = Compile::new(&docs)
         .rules(&rules)
-        .lang(Lang::from_code(args.flag("lang").unwrap_or("es")))
+        .lang(Lang::from_code(args.flag("lang").unwrap_or("en")))
         .previous(previous.as_ref());
     let store = match model.as_mut() {
         Some(ask) => compile.run(ask),
@@ -111,7 +111,7 @@ fn context(args: &Args, dir: &Path) -> Result<(), String> {
 fn serve(dir: &Path, start: impl FnOnce(Store, Option<Index>, Memory) -> Server) -> Result<(), String> {
     if dir == Path::new("-") {
         // nothing on disk: the harness opens what it holds (rein/open), and memory is the harness's own
-        let mut server = start(Store::uncompiled(Vec::new(), Vec::new(), "es"), None, Memory::default());
+        let mut server = start(Store::uncompiled(Vec::new(), Vec::new(), "en"), None, Memory::default());
         return server.serve(std::io::stdin().lock(), std::io::stdout().lock()).map_err(|error| error.to_string());
     }
     let memory = files::load_memory(dir).map_err(|error| error.to_string())?;

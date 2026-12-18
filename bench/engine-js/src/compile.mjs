@@ -6,6 +6,7 @@
 
 import { createHash } from 'node:crypto';
 import { WORDS } from './words.mjs';
+import { plain } from './text.mjs';
 
 export const STORE_VERSION = 1;
 const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
@@ -22,8 +23,8 @@ const TOPICS_SCHEMA = {
  *   ask    async (system, content, { schema }) => text, or the parsed object when a schema is given
  *   previous  a store compiled before: what did not change is kept as it was
  */
-export async function compile({ docs, rules = [], ask, lang = 'es', noteWords = 12, previous = null }) {
-  const say = WORDS[lang] ?? WORDS.es;
+export async function compile({ docs, rules = [], ask, lang = 'en', noteWords = 12, previous = null }) {
+  const say = WORDS[lang] ?? WORDS.en;
   const kept = new Map((previous?.docs ?? []).map((doc) => [doc.path, doc]));
   const compiledDocs = [];
   let asked = 0;
@@ -43,7 +44,7 @@ export async function compile({ docs, rules = [], ask, lang = 'es', noteWords = 
   if (changed.length) {
     const answer = await ask(say.topics, changed.map((rule) => `${rule.id}: ${rule.text}`).join('\n'), { schema: TOPICS_SCHEMA });
     asked += 1;
-    for (const one of answer.rules ?? []) topics.set(one.id, one.topics.map((word) => word.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')));
+    for (const one of answer.rules ?? []) topics.set(one.id, one.topics.map(plain));
   }
   const compiledRules = rules.map((rule) => ({
     id: rule.id, text: rule.text, always: Boolean(rule.always), hash: hash(rule.text),

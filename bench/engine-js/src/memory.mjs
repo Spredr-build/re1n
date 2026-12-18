@@ -17,12 +17,12 @@ export function remember(memory, subject, text, day = new Date().toISOString().s
 }
 
 /** Makes a subject's notes into what is true today, unless they did not change since the last time. */
-export async function consolidate(memory, subject, { ask, today = new Date().toISOString().slice(0, 10), lang = 'es' }) {
+export async function consolidate(memory, subject, { ask, today = new Date().toISOString().slice(0, 10), lang = 'en' }) {
   const entry = memory.subjects[subject];
   if (!entry?.notes.length) return null;
   const digest = hash(entry.notes);
   if (entry.compiled?.from === digest && entry.compiled?.today === today) return entry.compiled.text;
-  const say = WORDS[lang] ?? WORDS.es;
+  const say = WORDS[lang] ?? WORDS.en;
   const listed = [...entry.notes].sort((a, b) => b.noted.localeCompare(a.noted)).map((note) => `- (${note.noted}) ${note.text}`).join('\n');
   const text = String(await ask(say.consolidate(today), `${subject}\n${listed}`)).trim();
   entry.compiled = { text, from: digest, today };
@@ -30,10 +30,10 @@ export async function consolidate(memory, subject, { ask, today = new Date().toI
 }
 
 /** What to tell the model about a subject: the consolidated text when it is current, else the notes with their days. */
-export function recallSubject(memory, subject, lang = 'es') {
+export function recallSubject(memory, subject, lang = 'en') {
   const entry = memory?.subjects?.[subject];
   if (!entry?.notes.length) return '';
-  const say = WORDS[lang] ?? WORDS.es;
+  const say = WORDS[lang] ?? WORDS.en;
   if (entry.compiled && entry.compiled.from === hash(entry.notes)) return `${say.memory}\n${entry.compiled.text}`;
   return [say.notes, ...[...entry.notes].sort((a, b) => b.noted.localeCompare(a.noted)).map((note) => `- (${note.noted}) ${note.text}`)].join('\n');
 }

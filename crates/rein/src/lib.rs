@@ -32,5 +32,5 @@ pub use memory::{Consolidated, Memory, Note, Subject};
 pub use search::{Bm25, Effort, Hit, Search, effort};
 pub use shelf::{Shelf, Shelving};
 pub use store::{Doc, File, Rule, RuleSource, STORE_VERSION, Source, Store, digest};
-pub use text::{plain, tokens, tokens_of, words};
+pub use text::{plain, tokens_of, words};
 pub use tools::Tool;

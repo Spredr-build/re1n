@@ -1,6 +1,6 @@
 //! The resident process as its callers meet it, one JSON-RPC message at a time: an MCP client, and a harness.
 
-use rein::{Ask, AskError, Compile, File, Memory, Options, RuleSource, Store};
+use rein::{Ask, AskError, Compile, File, Lang, Memory, Options, RuleSource, Store};
 use rein_server::Server;
 use serde_json::{Value, json};
 
@@ -20,7 +20,7 @@ impl Ask for Fake {
 fn store() -> Store {
     let docs = [File::new("politicas/devoluciones.md", "# Devoluciones\n\nEl reembolso llega en 5 a 10 días hábiles.")];
     let rules = [RuleSource::new("R1", "Nunca prometas un reembolso el mismo día.")];
-    Compile::new(&docs).rules(&rules).run(&mut Fake).unwrap()
+    Compile::new(&docs).rules(&rules).lang(Lang::Es).run(&mut Fake).unwrap()
 }
 
 fn server() -> Server {
@@ -211,7 +211,7 @@ fn a_harness_compiles_with_its_own_model_and_the_store_reads_its_notes() {
         { "path": "precios-2025.md", "text": "# Lista de precios\nEl sofá Lino cuesta 900 dólares." },
         { "path": "precios-2026.md", "text": "# Lista de precios\nEl sofá Lino cuesta 1.100 dólares." }
     ]);
-    let asked = request(&mut server, 1, "rein/asks", &json!({ "docs": docs }));
+    let asked = request(&mut server, 1, "rein/asks", &json!({ "docs": docs, "lang": "es" }));
     let asks = asked["asks"].as_array().unwrap();
     assert_eq!(asks.len(), 2);
     assert!(asks[0]["note"].as_str().unwrap().contains("12 palabras"), "the compiler's own instructions");

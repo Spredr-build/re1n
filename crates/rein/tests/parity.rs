@@ -3,7 +3,7 @@
 
 use rein::{
     Ask, AskError, Bm25, Compile, File, Index, Lang, Memory, Options, Piece, Rein, Request, RuleSource, Store, chunk,
-    digest, tokens, tokens_of, words,
+    digest, tokens_of, words,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -138,7 +138,7 @@ fn check(fixture: &Fixture) -> Vec<String> {
     let mut wrong = Vec::new();
     for case in &fixture.words {
         if words(&case.text) != case.words
-            || tokens(&case.text) != case.tokens
+            || words(&case.text) != case.tokens
             || tokens_of(&case.text) != case.tokens_of
         {
             wrong.push(format!("words of {:?}: {:?}", case.text, words(&case.text)));

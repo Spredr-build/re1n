@@ -1,23 +1,16 @@
-//! Words as the search and the rule triggers read them: no accents, lower case, small words dropped, plurals folded.
-//! Any script: scripts written without spaces (Chinese, Japanese, Korean, Thai) are read as overlapping pairs of
-//! characters, and code names are split where their case changes (`getUserName` says get, user, name).
+//! Words as the search and the rule triggers read them: lower case, in one Unicode form. Rein knows no language: it
+//! drops no word, folds no ending and keeps every mark a letter carries («й» is not «и», «año» is not «ano»). A store
+//! that wants a word read as another says so in its table of meaning ([`crate::Store::meaning`]). Any script: scripts
+//! written without spaces (Chinese, Japanese, Thai, Lao, Khmer, Myanmar; Korean too, whose words join long compounds)
+//! are read as overlapping pairs of characters, and code names are split where their case changes (`getUserName` says
+//! get, user, name).
 
 use regex::Regex;
-use std::collections::HashSet;
 use std::sync::LazyLock;
 use unicode_normalization::UnicodeNormalization;
 
-const STOP: &[&str] = &[
-    "a", "al", "ante", "con", "de", "del", "el", "en", "es", "la", "las", "lo", "los", "me", "mi", "mis", "o", "para",
-    "por", "que", "se", "si", "su", "sus", "un", "una", "uno", "y", "yo", "tu", "te", "le", "les", "como", "cual",
-    "cuanto", "cuantos", "hay", "ya", "hace", "the", "an", "and", "or", "of", "to", "in", "on", "for", "is", "are",
-    "was", "were", "be", "it", "this", "that", "with", "as", "at", "by", "from", "my", "your", "our", "their", "do",
-    "does", "how", "what", "which",
-];
+const UNSPACED: &str = r"\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}";
 
-const UNSPACED: &str = r"\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\p{Thai}";
-
-static STOP_WORDS: LazyLock<HashSet<&'static str>> = LazyLock::new(|| STOP.iter().copied().collect());
 static UNSPACED_ONE: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!("^[{UNSPACED}]$")).expect("valid"));
 static WORD_ONE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[\p{L}\p{N}]$").expect("valid"));
 static CASE_CHANGE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(\p{Ll}|\p{N})(\p{Lu})").expect("valid"));
@@ -94,7 +87,7 @@ pub(crate) fn length(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
-/// Lower case with the accents of the Latin alphabet removed.
+/// Lower case, in Unicode's composed form (NFC): a letter typed as one character or as a letter and its mark is one.
 ///
 /// Only the stretches around non-ASCII characters are normalized. That is exact: combining marks attach to the
 /// character before them, an ASCII character never composes with what precedes it, and it blocks what follows it from
@@ -111,7 +104,7 @@ pub fn plain(text: &str) -> String {
         if stretch.is_ascii() {
             bare.push_str(stretch);
         } else {
-            bare.extend(stretch.nfd().filter(|c| !('\u{300}'..='\u{36F}').contains(c)).nfc());
+            bare.extend(stretch.nfc());
         }
         rest = after;
     }
@@ -127,58 +120,18 @@ fn pairs(run: &str, into: &mut Vec<String>) {
     }
 }
 
-/// The letters after which a plural takes «es» (papel, ciudad, color, mes, reloj, ley in Spanish; box, buzz, match and
-/// wish in English): an «e» left after them, once the «s» goes, is the plural's own.
-const BEFORE_ES: &str = "lnrdsxzjy";
-
-/// One word in the singular, as far as its end says: an «s» goes (not the second of «ss»), then an «e» left after the
-/// letters a plural takes «es» after, and when that «e» followed an «s», the «s» too. A word and its plural are one
-/// whether it took «s» or «es»: cliente and clientes, papel and papeles, match and matches, and a singular that ends in
-/// «s» itself, status and statuses, país and países. A singular that ends the same way loses its «e» too (file and
-/// files are both «fil», house and houses «hou»), and a few short words meet others (care and car); before, every
-/// plural of a word ending in «e» missed it.
-fn fold(word: &str) -> String {
-    let length = |word: &str| if word.is_ascii() { word.len() } else { length(word) };
-    let single = |word: &str| length(word) > 3 && word.ends_with('s') && !word.ends_with("ss");
-    let mut folded = word;
-    if single(folded) {
-        folded = &folded[..folded.len() - 1];
-    }
-    if length(folded) > 3
-        && let Some(stem) = folded.strip_suffix('e')
-        && (stem.ends_with("ch") || stem.ends_with("sh") || stem.ends_with(|letter| BEFORE_ES.contains(letter)))
-    {
-        folded = if single(stem) { &stem[..stem.len() - 1] } else { stem };
-    }
-    folded.to_owned()
-}
-
-/// The words a text says, as the search compares them.
+/// The words a text says, as the search compares them: every one, as written but in lower case.
 pub fn words(text: &str) -> Vec<String> {
     let bare = bare(text);
     let mut words = Vec::new();
     for run in runs_of(&bare) {
         if run.unspaced {
             pairs(run.text, &mut words);
-        } else if !STOP_WORDS.contains(run.text) {
-            words.push(fold(run.text));
+        } else {
+            words.push(run.text.to_owned());
         }
     }
     words
-}
-
-/// Every word as written, small ones too: «¿Hay?» says «hay».
-pub fn tokens(text: &str) -> Vec<String> {
-    let bare = bare(text);
-    let mut tokens = Vec::new();
-    for run in runs_of(&bare) {
-        if run.unspaced {
-            pairs(run.text, &mut tokens);
-        } else {
-            tokens.push(run.text.to_owned());
-        }
-    }
-    tokens
 }
 
 /// About how many tokens a text costs a model: a character each in the unspaced scripts, four characters elsewhere.

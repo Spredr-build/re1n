@@ -21,7 +21,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 /// Raised when the way an index is built changes, so an index written before is built again instead of trusted.
-const INDEX_VERSION: u32 = 9;
+const INDEX_VERSION: u32 = 10;
 /// How an index's file starts: these bytes, then where its head is (its first byte and its length, 8 bytes each).
 const MAGIC: &[u8; 8] = b"REINIDX1";
 const START: usize = 24;

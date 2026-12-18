@@ -28,7 +28,7 @@ impl Server {
             around: number("around", base.around),
             ..base.clone()
         };
-        let lang = params["lang"].as_str().unwrap_or("es");
+        let lang = params["lang"].as_str().unwrap_or("en");
         let store = stored(files(&params["docs"])?, rules(&params["rules"], 0), lang)
             .with_meaning(meaning(&params["meaning"])?);
         let rein = Rein::new(store, options);
@@ -97,7 +97,7 @@ impl Server {
 /// What the compiler would ask a model about each file, for a harness that compiles with its own: the hash says when
 /// an answer it kept still holds.
 pub(crate) fn asks(params: &Value) -> Answer {
-    let lang = Lang::from_code(params["lang"].as_str().unwrap_or("es"));
+    let lang = Lang::from_code(params["lang"].as_str().unwrap_or("en"));
     let asks: Vec<Value> = files(&params["docs"])?
         .iter()
         .map(|one| {
